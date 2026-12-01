@@ -1384,3 +1384,51 @@ Chronological log of all features, UI redesigns, bug fixes, root-cause analyses,
 - **Files Modified**:
   - `src/components/shared/segmented-tabs.module.css`
   - `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-01 12:55 IST — Full change audit, dead-code cleanup and docs sync
+
+- **User Prompt**: `"saare changes sahi tarike se check kar lena ... unused codes, bugs ya functionality issue"`
+- **Root Cause**:
+  - `getMyOrderStatusCounts()` and the `statusCounts` prop of `CustomerOrdersFilterBar` were never wired (orders page never passed them), and `StoreSettingsForm` was an unused wrapper. Docs still listed migrations up to 0077 and 897 tests.
+- **Solution / Changes Made**:
+  - Removed the dead status-count query/type/prop and the unused `StoreSettingsForm`; un-exported `PromoCodeManager`. Added `/.vitest/` to `.gitignore`.
+  - Synced README, CLAUDE.md, REGRESSION_CHECKLIST, supabase-production-db-setup and `docs/` (migrations up to 0079, 36 files / 927 tests, profile hub + orders period filter + top-products pool notes).
+  - Verified `tsc`, `eslint` and `vitest` clean; remote DB confirmed up to date (0079 applied).
+- **Files Modified**:
+  - `src/features/orders/queries.ts`, `src/components/account/account-views.tsx`, `src/components/account/customer-orders-filter.tsx`, `src/components/admin/store-settings-form.tsx`
+  - `.gitignore`, `README.md`, `CLAUDE.md`, `REGRESSION_CHECKLIST.md`, `supabase-production-db-setup.md`, `docs/ui-patterns.md`, `docs/orders-and-payments.md`, `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-01 14:10 IST — Promo offers at checkout + edit / extend promo codes
+
+- **User Prompt**: `"promocode vale me user ko pata kese chalega ki kon kon sa promo code available h ... expire hone par date extend karne ka option nahi h"`
+- **Root Cause**:
+  - Customers could only type a code they already knew (`promo_codes` is admin-only), and the admin could only create / toggle / delete codes, so an expired code could never get a new date.
+- **Solution / Changes Made**:
+  - Migration `0080_promo_public_offers.sql`: `promo_codes.is_public` (default off) and RPC `list_public_promo_codes()` (applied to production, verified with the anon key). Customers see only public, active, unexpired, not-used-up codes and never the usage counters.
+  - Checkout: `PromoOffersDialog` ("Save more with coupons" bottom sheet: code field with Apply, collapsible Available Coupons tray, ticket cards with save / unlock / applied strips, best-saving tag) opened from the promo row; the inline typed-code flow is kept for shops with no public offers.
+  - Admin: `PromoCodeManager` split out of `store-settings-form.tsx`; new Edit dialog (all fields except the code, Show to customers switch) and Extend dialog (+7/+30/+90 days, custom date, no expiry, re-enable), expired banner and primary Extend button on expired cards; `updatePromoCode` / `extendPromoCode` server actions with audit log.
+  - Pure helpers `promo-expiry.ts` and `promo-offers.ts` with tests; 26 new tests (40 files / 953 tests).
+- **Files Modified**:
+  - `supabase/migrations/0080_promo_public_offers.sql`, `src/features/settings/{schema,actions,types,queries,defaults,promo-expiry,promo-offers}.ts` (+ tests), `src/features/orders/actions.ts`
+  - `src/components/admin/{promo-code-manager,promo-code-dialogs}.tsx` + `promo-code-dialogs.module.css`, `src/components/admin/store-settings-form.tsx`
+  - `src/components/store/{promo-offers-dialog.tsx,promo-offers-dialog.module.css,checkout-form.tsx,checkout-form.module.css}`
+  - `CLAUDE.md`, `README.md`, `REGRESSION_CHECKLIST.md`, `supabase-production-db-setup.md`, `docs/ui-patterns.md`, `docs/orders-and-payments.md`, `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-01 15:05 IST — Applied-promo card layout and repeated savings
+
+- **User Prompt**: `"btns ki placement sahi karo or save 49 rs multiple time aa raha h"`
+- **Root Cause**:
+  - The same promo saving was printed four times in checkout (applied card, a "CODE applied · Saving" pill in the summary, the Promo discount line, and the "You saved" banner), and the card had Offers/Remove squeezed side by side.
+- **Solution / Changes Made**:
+  - Applied card now shows code + description with Remove on the right and a full-width "Browse other offers" row; no amount. Removed the three summary pills. `PriceBreakdown` shows "You saved" only when delivery savings add to the promo.
+- **Files Modified**:
+  - `src/components/store/checkout-form.tsx`, `src/components/store/checkout-form.module.css`, `src/components/shared/price-breakdown.tsx`, `docs/ui-patterns.md`, `DEVELOPMENT_LOG.md`

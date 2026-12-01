@@ -233,15 +233,18 @@
 .settingsNavEnd .settingsNavCountPill { border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 12%, transparent); padding: 2px 8px; font-size: 11px; line-height: 16px; font-weight: 700; color: var(--primary); }
 .settingsNavEnd .settingsNavChevron { width: 16px; height: 16px; color: var(--muted-foreground); }
 .settingsWorkspace .settingsPaneCol { display: none; min-width: 0; flex-direction: column; gap: 16px; }
-.settingsPaneCol .settingsUnsavedBanner, .settingsMobileDialogBody .settingsUnsavedBanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 12px 14px; }
+.settingsPaneCol .settingsUnsavedBanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 12px 14px; }
 .settingsUnsavedBanner .settingsUnsavedText { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tone-warning-fg-strong); }
 .settingsUnsavedBanner .settingsUnsavedBtn { min-height: 36px; border-radius: var(--radiusControl); }
-.settingsPaneCol .settingsSectionStack, .settingsMobileDialogBody .settingsSectionStack { display: flex; flex-direction: column; gap: 16px; animation: settingsFadeIn 180ms ease; }
-.settingsPaneCol .settingsSectionStack[hidden], .settingsPaneCol .settingsPanelHidden, .settingsMobileDialogBody .settingsSectionStack[hidden] { display: none; }
-.settingsMobileDialog { width: 100%; }
-.settingsMobileDialog .settingsMobileTitleRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
-.settingsMobileDialog .settingsMobileDialogBody { display: flex; flex-direction: column; gap: 16px; }
-.settingsMobileFooterBtn { flex: 1 1 0%; min-height: 44px; border-radius: var(--radiusControl); }
+.settingsPaneCol .settingsSectionStack { display: flex; flex-direction: column; gap: 16px; animation: settingsFadeIn 180ms ease; }
+.settingsPaneCol .settingsSectionStack[hidden], .settingsPaneCol .settingsPanelHidden { display: none; }
+/* Section: Settings hub on a phone: ?section= open shows only the section (with a Back button), closed shows only the list */
+.settingsWorkspace[data-detail="open"] .settingsNavCol { display: none; }
+.settingsWorkspace[data-detail="open"] .settingsPaneCol { display: flex; }
+.settingsPaneCol .settingsPaneHeader { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.settingsPaneHeader .settingsBackBtn { display: inline-flex; flex: 0 0 100%; align-items: center; gap: 4px; align-self: flex-start; min-height: 44px; margin-left: -6px; border: 0; background-color: transparent; padding: 0 8px; font-size: 14px; font-weight: 600; color: var(--primary); cursor: pointer; text-align: left; }
+.settingsPaneHeader .settingsBackBtn:hover { text-decoration: underline; text-underline-offset: 4px; }
+.settingsPaneHeader .settingsPaneTitle { margin: 0; font-family: var(--font-heading); font-size: 20px; line-height: 28px; font-weight: 600; color: var(--foreground); }
 .settingsNavCol .settingsHubUnsavedBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 12px 14px; }
 .settingsHubUnsavedBar .settingsUnsavedText { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tone-warning-fg-strong); }
 .settingsHubUnsavedBar .settingsUnsavedBtn { min-height: 40px; border-radius: var(--radiusControl); }
@@ -366,7 +369,9 @@
   .settingsNavList .settingsNavBtn { min-height: 54px; padding: 10px 12px; }
   .settingsNavBtn .settingsNavIcon { width: 34px; height: 34px; border-radius: 9px; }
   .settingsNavEnd .settingsNavChevron { display: none; }
+  .settingsWorkspace[data-detail] .settingsNavCol { display: flex; }
   .settingsWorkspace .settingsPaneCol { display: flex; max-width: 860px; }
+  .settingsPaneCol .settingsPaneHeader { display: none; }
   .settingsPaneCol .settingsSectionStack { gap: 20px; }
 }
 @media (min-width: 1024px) {

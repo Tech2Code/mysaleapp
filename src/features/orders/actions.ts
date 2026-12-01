@@ -5,11 +5,13 @@ import { z } from "zod"
 import { addAddressFromOrder } from "@/features/addresses/server"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { normalizeIndianPhone } from "@/lib/format"
+import { todayIST } from "@/lib/validation"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { CACHE_TAGS, getActiveProducts } from "@/features/products/queries"
 import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { getStoreSettings } from "@/features/settings/queries"
+import type { PublicPromoOffer } from "@/features/settings/types"
 import { joinCityState } from "@/features/location/states"
 import { cancelReasonText } from "./reasons"
 import { getGatewayAdapter, getServiceRoleSupabase, isGatewayConfigured } from "./payment-gateway"
@@ -56,6 +58,34 @@ type CreateOrderRow = {
   discount_amount?: number | string | null
   promo_code?: string | null
   total: number | string
+}
+
+/**
+ * Promo codes the admin chose to show customers ("Show to customers"), already filtered by the database
+ * (public, active, not expired, not used up). `today` (India date) lets the client word "Ends today" without reading the clock.
+ * Applying a code still goes through `validatePromoCode` / `create_order`, so a stale list can never give a wrong discount.
+ */
+export async function listPublicPromoOffers(): Promise<{ offers: PublicPromoOffer[]; today: string }> {
+  const today = todayIST()
+  if (!isSupabaseConfigured) return { offers: [], today }
+  const supabase = await getServerSupabase()
+  const { data, error } = await supabase.rpc("list_public_promo_codes")
+  if (error || !Array.isArray(data)) return { offers: [], today }
+  const offers: PublicPromoOffer[] = []
+  for (const r of data as Record<string, unknown>[]) {
+    const discountValue = Number(r.discountValue)
+    if (typeof r.code !== "string" || (r.discountType !== "percent" && r.discountType !== "flat") || !Number.isFinite(discountValue)) continue
+    offers.push({
+      code: r.code,
+      description: typeof r.description === "string" && r.description ? r.description : null,
+      discountType: r.discountType,
+      discountValue,
+      minOrderAmount: Number(r.minOrderAmount ?? 0) || 0,
+      maxDiscountAmount: r.maxDiscountAmount == null ? null : Number(r.maxDiscountAmount),
+      expiresAt: typeof r.expiresAt === "string" ? r.expiresAt : null,
+    })
+  }
+  return { offers, today }
 }
 
 export async function validatePromoCode(input: unknown): Promise<ActionResult<ValidatedPromo>> {

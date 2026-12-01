@@ -369,18 +369,20 @@
 .gaugeSvg .gaugeArc { stroke: var(--primary); }
 .gaugeSvg .gaugeRateText { fill: var(--foreground); font-family: var(--font-heading); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .gaugeSvg .gaugeSubText { fill: var(--muted-foreground); font-size: 10px; font-weight: 500; }
-.dashboardBento { display: flex; flex-direction: column; gap: 14px; }
+.dashboardBento { display: flex; flex-direction: column; gap: 28px; }
+/* Section: dashboard zones (grouped by relationship: attention, performance, orders) */
+.dashZone { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.dashZoneHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.dashZoneHead .dashZoneTitle { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted-foreground); }
+.dashZoneHead .dashZoneLink { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; font-size: 13px; font-weight: 500; color: var(--primary); }
+.dashZoneHead .dashZoneLink:hover { text-decoration: underline; }
+.dashZoneGrid { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .bentoSpan12 { min-width: 0; }
 .bentoCol8 { min-width: 0; }
 .bentoCol6 { min-width: 0; }
 .bentoCol4 { min-width: 0; }
-.order1Mobile { order: 1; }
-.order2Mobile { order: 2; }
-.order3Mobile { order: 3; }
-.order4Mobile { order: 4; }
-.order5Mobile { order: 5; }
-.order6Mobile { order: 6; }
-.order7Mobile { order: 7; }
+.bentoCol5 { min-width: 0; }
+.bentoCol7 { min-width: 0; }
 .queueTotalPill { display: inline-flex; height: 24px; min-width: 24px; align-items: center; justify-content: center; border-radius: 9999px; padding: 0 8px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .queueTotalActive { background-color: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--primary); }
 .queueTotalIdle { background-color: var(--muted); color: var(--muted-foreground); }
@@ -539,12 +541,15 @@
   .adminTopbar .mobileLogoWrap { display: none; }
   .mobileBottomNav { display: none; }
   .stickySaveBar { bottom: 16px; }
-  .dashboardBento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+  .dashboardBento { gap: 36px; }
+  .dashZone { gap: 14px; }
+  .dashZoneGrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
   .bentoSpan12 { grid-column: span 12 / span 12; }
   .bentoCol8 { grid-column: span 8 / span 8; }
   .bentoCol6 { grid-column: span 6 / span 6; }
   .bentoCol4 { grid-column: span 4 / span 4; }
-  .order1Mobile, .order2Mobile, .order3Mobile, .order4Mobile, .order5Mobile, .order6Mobile, .order7Mobile { order: 0; }
+  .bentoCol5 { grid-column: span 5 / span 5; }
+  .bentoCol7 { grid-column: span 7 / span 7; }
 }
 @media (min-width: 1280px) {
   .accountSettingsGrid { columns: 2; column-gap: 20px; }

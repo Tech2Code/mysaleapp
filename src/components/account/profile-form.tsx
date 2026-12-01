@@ -1,9 +1,9 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ChevronRightIcon, DownloadIcon, KeyRoundIcon, Loader2Icon, MailCheckIcon, ShieldAlertIcon, ShieldCheckIcon, UserIcon, UserXIcon, XIcon, type LucideIcon } from "lucide-react"
+import { DownloadIcon, KeyRoundIcon, Loader2Icon, MailCheckIcon, ShieldAlertIcon, ShieldCheckIcon, UserXIcon, XIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { SelectField, TextAreaField, TextField } from "@/components/form"
@@ -11,6 +11,7 @@ import { applyClientProfileUpdate, applyClientSignOut } from "@/components/share
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { changeCustomerPassword, deactivateMyAccount, exportMyAccountData, updateProfile } from "@/features/account/actions"
+import type { ExportFormat } from "@/features/account/schema"
 import {
   customerPasswordSchema,
   DEACTIVATION_REASONS,
@@ -23,178 +24,72 @@ import { cancelReasonText, OTHER_DETAIL_MESSAGE, OTHER_REASON, otherNeedsDetail 
 import { normalizeIndianPhone } from "@/lib/format"
 import { LIMITS } from "@/lib/validation"
 import { useBlockWhile } from "@/components/shared/busy-overlay"
-import { useMediaQuery } from "@/hooks/use-media-query"
 import { useToastAfter } from "@/hooks/use-toast-after"
 import { getBrowserSupabase } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import styles from "./account.module.css"
 
-type CustomerProfileSectionId = "details" | "password" | "privacy" | "deactivate"
-
-export function ProfileForm({ profile }: { profile: Profile }) {
-  const isMobile = useMediaQuery("(max-width: 899.98px)")
+/** Remount a form when its cached page is shown again (Next keeps visited routes mounted), so stale unsaved edits never come back. */
+function useVisitKey(): number {
   const [visitKey, setVisitKey] = useState(0)
-  const [activeSection, setActiveSection] = useState<CustomerProfileSectionId>("details")
-  const [mobileDetailOpen, setMobileDetailOpen] = useState(false)
-  const [hasPassword, setHasPassword] = useState(profile.hasPassword ?? true)
-  const [saved, setSaved] = useState({
-    fullName: profile.fullName,
-    email: profile.email,
-    phone: profile.phone,
-  })
-  const [prevProfile, setPrevProfile] = useState(profile)
+  useLayoutEffect(() => {
+    return () => setVisitKey((k) => k + 1)
+  }, [])
+  return visitKey
+}
 
-  if (
-    profile.fullName !== prevProfile.fullName ||
-    profile.email !== prevProfile.email ||
-    profile.phone !== prevProfile.phone ||
-    profile.hasPassword !== prevProfile.hasPassword
-  ) {
+/** Keeps the header avatar / name store in step with the server profile shown on any /account/profile page. */
+export function ProfileAuthSync({ profile }: { profile: Profile }) {
+  useEffect(() => {
+    applyClientProfileUpdate({ name: profile.fullName, email: profile.email, avatarUrl: profile.avatarUrl })
+  }, [profile.fullName, profile.email, profile.avatarUrl])
+  return null
+}
+
+/** /account/profile/personal: name, email, mobile. */
+export function PersonalDetailsSection({ profile }: { profile: Profile }) {
+  const visitKey = useVisitKey()
+  const [saved, setSaved] = useState({ fullName: profile.fullName, email: profile.email, phone: profile.phone })
+  const [prevProfile, setPrevProfile] = useState(profile)
+  if (profile.fullName !== prevProfile.fullName || profile.email !== prevProfile.email || profile.phone !== prevProfile.phone) {
     setPrevProfile(profile)
     setSaved({ fullName: profile.fullName, email: profile.email, phone: profile.phone })
-    if (profile.hasPassword !== undefined) setHasPassword(profile.hasPassword)
   }
-
-  useEffect(() => {
-    applyClientProfileUpdate({
-      name: profile.fullName,
-      email: profile.email,
-      avatarUrl: profile.avatarUrl,
-    })
-  }, [profile.fullName, profile.email, profile.avatarUrl])
-
-  // Auto-open Your details on mobile when returning from an email confirmation link
-  useEffect(() => {
-    if (!isMobile || typeof window === "undefined") return
-    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""))
-    const searchParams = new URLSearchParams(window.location.search)
-    const hasEmailCallback =
-      searchParams.get("email_changed") === "1" ||
-      Boolean(hashParams.get("error_description") ?? searchParams.get("error_description")) ||
-      Boolean(hashParams.get("message") ?? searchParams.get("message")) ||
-      hashParams.get("type") === "email_change"
-    if (hasEmailCallback) {
-      queueMicrotask(() => {
-        setActiveSection("details")
-        setMobileDetailOpen(true)
-      })
-    }
-  }, [isMobile])
-
-  useLayoutEffect(() => {
-    return () => {
-      setVisitKey((k) => k + 1)
-      setMobileDetailOpen(false)
-    }
-  }, [])
-
-  const openMobileSection = useCallback((id: CustomerProfileSectionId) => {
-    setActiveSection(id)
-    setMobileDetailOpen(true)
-  }, [])
-
-  const mobileSections: {
-    id: CustomerProfileSectionId
-    title: string
-    meta: string
-    icon: LucideIcon
-    danger?: boolean
-  }[] = [
-    {
-      id: "details",
-      title: "Personal details",
-      meta: saved.fullName.trim() || saved.email || "Name, email & phone",
-      icon: UserIcon,
-    },
-    {
-      id: "password",
-      title: hasPassword ? "Password & security" : "Set account password",
-      meta: hasPassword ? "Change your login password" : "Add a password for email sign-in",
-      icon: KeyRoundIcon,
-    },
-    {
-      id: "privacy",
-      title: "Your data & privacy",
-      meta: "Download a copy of your account data",
-      icon: ShieldCheckIcon,
-    },
-    {
-      id: "deactivate",
-      title: "Deactivate account",
-      meta: "Temporarily disable sign-in on this account",
-      icon: UserXIcon,
-      danger: true,
-    },
-  ]
-
-  const activeMobileMeta = mobileSections.find((s) => s.id === activeSection) ?? mobileSections[0]
-
-  if (!isMobile) {
-    return (
-      <div className={styles.profileFormsStack}>
-        <ProfileFormInner key={`details-${visitKey}`} saved={saved} onSaved={setSaved} />
-        <CustomerPasswordForm
-          key={`password-${visitKey}-${hasPassword ? "change" : "set"}`}
-          hasPassword={hasPassword}
-          onPasswordSet={() => setHasPassword(true)}
-        />
-        <DataPrivacyCard />
-        <DeactivateAccountCard key={`deactivate-${visitKey}`} />
-      </div>
-    )
-  }
-
   return (
     <>
-      <nav aria-label="Profile sections" className={styles.mobileProfileHub}>
-        {mobileSections.map((item) => {
-          const Icon = item.icon
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => openMobileSection(item.id)}
-              className={cn(styles.mobileProfileRow, item.danger && styles.mobileProfileRowDanger)}
-            >
-              <span className={cn(styles.mobileProfileIcon, item.danger && styles.mobileProfileIconDanger)} aria-hidden>
-                <Icon className={styles.icon18} />
-              </span>
-              <span className={styles.mobileProfileText}>
-                <span className={styles.mobileProfileTitle}>{item.title}</span>
-                <span className={styles.mobileProfileMeta}>{item.meta}</span>
-              </span>
-              <ChevronRightIcon className={styles.mobileProfileChevron} aria-hidden />
-            </button>
-          )
-        })}
-      </nav>
-
-      <Dialog open={mobileDetailOpen} onOpenChange={setMobileDetailOpen}>
-        <DialogContent mobileFullScreen className={styles.mobileProfileDialog}>
-          <DialogHeader>
-            <DialogTitle>{activeMobileMeta.title}</DialogTitle>
-            <DialogDescription className={styles.srOnly}>
-              Manage {activeMobileMeta.title}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogBody resetScrollKey={activeSection} className={styles.mobileProfileDialogBody}>
-            {activeSection === "details" && (
-              <ProfileFormInner key={`details-${visitKey}`} saved={saved} onSaved={setSaved} />
-            )}
-            {activeSection === "password" && (
-              <CustomerPasswordForm
-                key={`password-${visitKey}-${hasPassword ? "change" : "set"}`}
-                hasPassword={hasPassword}
-                onPasswordSet={() => setHasPassword(true)}
-              />
-            )}
-            {activeSection === "privacy" && <DataPrivacyCard />}
-            {activeSection === "deactivate" && <DeactivateAccountCard key={`deactivate-${visitKey}`} />}
-          </DialogBody>
-        </DialogContent>
-      </Dialog>
+      <ProfileAuthSync profile={profile} />
+      <ProfileFormInner key={`details-${visitKey}`} saved={saved} onSaved={setSaved} />
     </>
   )
+}
+
+/** /account/profile/password: change, or first-time set for Google-only accounts. */
+export function PasswordSection({ profile }: { profile: Profile }) {
+  const visitKey = useVisitKey()
+  const [hasPassword, setHasPassword] = useState(profile.hasPassword ?? true)
+  const [prevHasPassword, setPrevHasPassword] = useState(profile.hasPassword)
+  if (profile.hasPassword !== prevHasPassword) {
+    setPrevHasPassword(profile.hasPassword)
+    if (profile.hasPassword !== undefined) setHasPassword(profile.hasPassword)
+  }
+  return (
+    <CustomerPasswordForm
+      key={`password-${visitKey}-${hasPassword ? "change" : "set"}`}
+      hasPassword={hasPassword}
+      onPasswordSet={() => setHasPassword(true)}
+    />
+  )
+}
+
+/** /account/profile/privacy */
+export function PrivacySection() {
+  return <DataPrivacyCard />
+}
+
+/** /account/profile/deactivate */
+export function DeactivateSection() {
+  const visitKey = useVisitKey()
+  return <DeactivateAccountCard key={`deactivate-${visitKey}`} />
 }
 
 function ProfileFormInner({
@@ -261,16 +156,23 @@ function ProfileFormInner({
     }
   }, [router])
 
-  const hasChanges =
-    (fullNameVal ?? "").trim() !== saved.fullName.trim() ||
-    (emailVal ?? "").trim().toLowerCase() !== saved.email.trim().toLowerCase() ||
+  const nameChanged = (fullNameVal ?? "").trim() !== saved.fullName.trim()
+  const emailChanged = (emailVal ?? "").trim().toLowerCase() !== saved.email.trim().toLowerCase()
+  const phoneChanged =
     (normalizeIndianPhone(phoneVal ?? "") ?? (phoneVal ?? "").trim()) !==
-      (normalizeIndianPhone(saved.phone) ?? saved.phone.trim())
+    (normalizeIndianPhone(saved.phone) ?? saved.phone.trim())
+  const hasChanges = nameChanged || emailChanged || phoneChanged
 
   const onSubmit = form.handleSubmit((values) => {
     if (!hasChanges) return
+    // Send only what the customer actually changed.
+    const patch: Partial<ProfileInput> = {
+      ...(nameChanged ? { fullName: values.fullName } : {}),
+      ...(emailChanged ? { email: values.email } : {}),
+      ...(phoneChanged ? { phone: values.phone ?? "" } : {}),
+    }
     startTransition(async () => {
-      const res = await updateProfile(values)
+      const res = await updateProfile(patch)
       if (res.ok) {
         const rawPhone = values.phone ?? ""
         const nextSaved = {
@@ -488,19 +390,27 @@ function CustomerPasswordForm({
   )
 }
 
+const EXPORT_FORMAT_OPTIONS = [
+  { value: "html", label: "Readable report (HTML, print / save as PDF)" },
+  { value: "json", label: "Machine-readable data (JSON)" },
+  { value: "csv", label: "Spreadsheet (CSV, opens in Excel)" },
+] as const
+
 function DataPrivacyCard() {
   const [pending, startTransition] = useTransition()
   useBlockWhile(pending)
 
+  const [format, setFormat] = useState<ExportFormat>("html")
+
   const handleDownload = () => {
     startTransition(async () => {
       try {
-        const res = await exportMyAccountData()
+        const res = await exportMyAccountData(format)
         if (!res.ok) {
           toast.error(res.error)
           return
         }
-        const blob = new Blob([res.data.htmlReport], { type: "text/html;charset=utf-8" })
+        const blob = new Blob([res.data.content], { type: res.data.mimeType })
         const url = URL.createObjectURL(blob)
         const a = document.createElement("a")
         a.href = url
@@ -509,7 +419,7 @@ function DataPrivacyCard() {
         a.click()
         a.remove()
         URL.revokeObjectURL(url)
-        toast.success("Your readable account data summary has been downloaded.")
+        toast.success("Your account data has been downloaded.")
       } catch {
         toast.error("Couldn't download your data right now. Please try again.")
       }
@@ -528,21 +438,33 @@ function DataPrivacyCard() {
           Your data &amp; privacy
         </h3>
         <p className={styles.privacyCopy}>
-          Download an easy-to-read, printable summary of your profile details, saved addresses, wishlist items, order history, and product reviews at any time.
+          Download your profile details, saved addresses, wishlist items, order history, and product reviews at any time. Pick the format that suits you.
         </p>
       </div>
 
-      <Button
-
-        type="button"
-        variant="outline"
-        disabled={pending}
-        onClick={handleDownload}
-        className={styles.downloadDataBtn}
-      >
-        {pending ? <Loader2Icon className={styles.spinSvg} /> : <DownloadIcon className={styles.icon16} />}
-        {pending ? "Preparing export…" : "Download my data"}
-      </Button>
+      <div className={styles.downloadControls}>
+        <SelectField
+          label="Download format"
+          hideLabel
+          fieldSize="lg"
+          noErrorSpace
+          containerClassName={styles.downloadSelect}
+          options={EXPORT_FORMAT_OPTIONS}
+          value={format}
+          onValueChange={(next) => setFormat(next as ExportFormat)}
+          disabled={pending}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending}
+          onClick={handleDownload}
+          className={styles.downloadDataBtn}
+        >
+          {pending ? <Loader2Icon className={styles.spinSvg} /> : <DownloadIcon className={styles.icon16} />}
+          {pending ? "Preparing export…" : "Download my data"}
+        </Button>
+      </div>
     </section>
   )
 }

@@ -100,7 +100,7 @@ export function PaymentControl({ order }: { order: PaymentOrder }) {
   // Which action is waiting for "are you sure?" (verify / reject / refund change money records).
   const [refundValues, setRefundValues] = useState<Omit<PaymentValues, "otherMethod"> | null>(null)
   const [refundOpen, setRefundOpen] = useState(false)
-  const [ask, setAsk] = useState<"verify" | "reject" | null>(null)
+  const [ask, setAsk] = useState<"verify" | null>(null)
 
   // Paid and the order is closed: the amount / UTR / method are locked and the only thing left is a refund,
   // so the manual form turns into a small "Refund this payment" form (nothing to edit is shown).
@@ -175,7 +175,6 @@ export function PaymentControl({ order }: { order: PaymentOrder }) {
       },
       (confirmed) => {
         setAsk(null)
-        setRejecting(false)
         later(() => toast.success(confirmed ? "Payment verified. Order confirmed." : "Payment marked as paid"))
       }
     )
@@ -189,13 +188,23 @@ export function PaymentControl({ order }: { order: PaymentOrder }) {
     run(
       { status: "failed", method: order.paymentMethod ?? "upi", reference: order.paymentReference ?? "", amount: "", note: trimmedReason },
       () => {
-        setAsk(null)
-        setRejecting(false)
-        setReason("")
-        setReasonTouched(false)
-        later(() => toast.success("Payment rejected. The customer can submit it again."))
+        later(() => {
+          setRejecting(false)
+          setReason("")
+          setReasonTouched(false)
+          toast.success("Payment rejected. The customer can submit it again.")
+        })
       }
     )
+  }
+
+  const handleRejectOpenChange = (nextOpen: boolean) => {
+    if (pending) return
+    setRejecting(nextOpen)
+    if (!nextOpen) {
+      setReason("")
+      setReasonTouched(false)
+    }
   }
 
   const onSave = form.handleSubmit((values) => {
@@ -339,15 +348,21 @@ export function PaymentControl({ order }: { order: PaymentOrder }) {
                 )}
               </div>
             ) : null}
-            <p className={styles.refundHelperStep}>
+            <div className={styles.refundHelperStep}>
               {order.paymentReference ? (
                 <>
-                  <strong>Original UTR lookup:</strong> Search UTR <CopyableReference value={order.paymentReference} /> in your Bank / Merchant UPI app, open the incoming transaction, and tap <strong>Refund / Pay to sender</strong>.
+                  <div className={styles.refundStepText}>
+                    <strong className={styles.refundHelperLabel}>Original UTR lookup</strong>
+                    <span>Search this UTR in your Bank / Merchant UPI app, open the incoming transaction, and tap <strong>Refund / Pay to sender</strong>.</span>
+                  </div>
+                  <div className={styles.refundUtrRow}>
+                    <CopyableReference value={order.paymentReference} />
+                  </div>
                 </>
               ) : (
-                "Check the incoming payment in your UPI/bank statement and send the refund back to the sender account."
+                <span>Check the incoming payment in your UPI/bank statement and send the refund back to the sender account.</span>
               )}
-            </p>
+            </div>
           </div>
           <Button
 
@@ -378,47 +393,55 @@ export function PaymentControl({ order }: { order: PaymentOrder }) {
             {pending ? <Loader2Icon className={styles.spinIcon} /> : <CheckIcon className={styles.iconMd} />}{" "}
             {order.status === "cancelled" ? "Payment received (mark paid)" : "Verify payment & confirm order"}
           </Button>
-          {needsVerification && !rejecting && (
-            <Button
-              type="button"
-              variant="destructiveOutline"
-              onClick={() => {
-                setRejecting(true)
-                requestAnimationFrame(() => {
-                  document.querySelector<HTMLElement>("[placeholder*='UTR']")?.scrollIntoView({ behavior: "smooth", block: "nearest" })
-                })
-              }}
-              className={styles.rejectTriggerBtn}
-            >
+          {needsVerification && (
+            <Button type="button" variant="destructiveOutline" onClick={() => setRejecting(true)} disabled={pending} className={styles.rejectTriggerBtn}>
               <BanIcon className={styles.iconMd} /> Reject
             </Button>
           )}
         </div>
       )}
 
-      {rejecting && (
-        <div className={styles.rejectBox}>
-          <TextAreaField
-            label="Reason (shown to the customer)"
-            required
-            maxLength={LIMITS.paymentNote.max}
-            rows={2}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            onBlur={() => setReasonTouched(true)}
-            placeholder="e.g. We couldn't find this UTR. Please check and resend."
-            error={reasonTouched && reason.trim().length < 5 ? "Please write at least 5 characters" : undefined}
-          />
-          <div className={styles.rejectBtnRow}>
-            <Button type="button" variant="destructive" onClick={() => setAsk("reject")} disabled={pending || reason.trim().length < 5} className={styles.rejectConfirmBtn}>
-              {pending ? <Loader2Icon className={styles.spinIcon} /> : <BanIcon className={styles.iconMd} />} Reject payment
-            </Button>
-            <Button type="button" variant="outline" onClick={() => { setRejecting(false); setReason(""); setReasonTouched(false) }} className={styles.rejectCancelBtn}>
-              <XIcon className={styles.iconMd} /> Cancel
-            </Button>
-          </div>
-        </div>
-      )}
+      <Dialog open={rejecting} onOpenChange={handleRejectOpenChange}>
+        <DialogContent className={styles.dialogSmMax}>
+          <form
+            noValidate
+            className={styles.dialogForm}
+            onSubmit={(e) => {
+              e.preventDefault()
+              setReasonTouched(true)
+              reject()
+            }}
+          >
+            <DialogHeader showCloseButton={!pending}>
+              <DialogTitle>Reject this payment?</DialogTitle>
+              <DialogDescription>
+                The customer is told the payment was not found and can submit it again. Nothing is refunded or cancelled.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogBody>
+              <TextAreaField
+                label="Reason (shown to the customer)"
+                required
+                maxLength={LIMITS.paymentNote.max}
+                rows={3}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                onBlur={() => setReasonTouched(true)}
+                placeholder="e.g. We couldn't find this UTR. Please check and resend."
+                error={reasonTouched && reason.trim().length < 5 ? "Please write at least 5 characters" : undefined}
+              />
+            </DialogBody>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => handleRejectOpenChange(false)} disabled={pending} className={styles.pillBtnGap}>
+                <XIcon className={styles.iconMd} /> Cancel
+              </Button>
+              <Button type="submit" variant="destructive" disabled={pending || reason.trim().length < 5} className={styles.pillBtnGap}>
+                {pending ? <Loader2Icon className={styles.spinIcon} /> : <BanIcon className={styles.iconMd} />} Reject payment
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* A refunded payment is final: nothing left to edit. For a cancelled paid order, the orange "Mark as refunded" button above opens this dialog. */}
       {(showManual || (refundOnly && order.status === "cancelled" && owedBack)) && (
@@ -589,22 +612,15 @@ export function PaymentControl({ order }: { order: PaymentOrder }) {
       <ConfirmDialog
         open={ask !== null}
         onOpenChange={(o) => !o && !pending && setAsk(null)}
-        destructive={ask === "reject"}
-        title={ask === "verify" ? "Verify this payment?" : "Reject this payment?"}
+        title="Verify this payment?"
         description={
-          ask === "verify"
-            ? order.status === "cancelled"
-              ? `Mark ${formatPrice(order.total)} as received on this cancelled order so you can record the refund. Only do this after you see the money in your UPI/bank app.`
-              : `Mark ${formatPrice(order.total)} as received and confirm the order. Only do this after you see the money in your UPI/bank app.`
-            : "The customer is told the payment was not found and can submit it again."
+          order.status === "cancelled"
+            ? `Mark ${formatPrice(order.total)} as received on this cancelled order so you can record the refund. Only do this after you see the money in your UPI/bank app.`
+            : `Mark ${formatPrice(order.total)} as received and confirm the order. Only do this after you see the money in your UPI/bank app.`
         }
-        confirmLabel={ask === "verify" ? "Yes, verify" : "Yes, reject"}
+        confirmLabel="Yes, verify"
         pending={pending}
-        onConfirm={() => {
-          const which = ask
-          if (which === "verify") verify()
-          else if (which === "reject") reject()
-        }}
+        onConfirm={verify}
       />
     </div>
   )

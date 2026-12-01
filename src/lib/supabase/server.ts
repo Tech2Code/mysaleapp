@@ -1,9 +1,9 @@
 import "server-only"
 import { createServerClient } from "@supabase/ssr"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { connection } from "next/server"
 import { cache } from "react"
-import { supabaseConfig } from "./config"
+import { AUTH_AREA_HEADER, authCookieOptions, parseAuthArea, supabaseConfig } from "./config"
 
 /**
  * Request-scoped client that acts as the signed-in user (RLS applies).
@@ -14,9 +14,11 @@ export const getServerSupabase = cache(async () => {
   // Supabase's auth code checks token expiry with Date.now(). Cache Components
   // forbids that during prerender, so always defer to real request time first.
   await connection()
-  const cookieStore = await cookies()
+  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()])
+  const cookieOptions = authCookieOptions(parseAuthArea(headerStore.get(AUTH_AREA_HEADER)))
 
   return createServerClient(supabaseConfig.url, supabaseConfig.anonKey, {
+    ...(cookieOptions ? { cookieOptions } : {}),
     cookies: {
       getAll() {
         return cookieStore.getAll()

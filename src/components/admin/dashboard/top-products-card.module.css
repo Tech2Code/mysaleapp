@@ -1,0 +1,23 @@
+/* Section: Card shell */
+.topCard { height: 100%; }
+.emptyState { margin: 0; padding: 24px 0; text-align: center; font-size: 13px; color: var(--muted-foreground); }
+/* Section: Filters */
+.filterBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.segmented { display: inline-flex; padding: 2px; gap: 2px; border-radius: 9999px; background-color: var(--muted); }
+.segmented .segment { min-height: 32px; padding: 0 12px; border: 0; border-radius: 9999px; background: transparent; font-size: 12px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.segmented .segment:hover { color: var(--foreground); }
+.segmented .segment:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.segmented .segmentActive { background-color: var(--card); color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color); }
+/* Section: Product rows */
+.productList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.productList .productRow { display: flex; align-items: center; gap: 12px; }
+.productRow .rankNum { width: 20px; text-align: center; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+.productRow .thumb { position: relative; width: 40px; height: 40px; flex-shrink: 0; overflow: hidden; border-radius: 8px; background-color: var(--muted); container-type: inline-size; }
+.productRow .meta { min-width: 0; flex: 1 1 0%; }
+.meta .name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--foreground); }
+.meta .secondary { margin: 0; font-size: 11px; color: var(--muted-foreground); }
+.productRow .primary { margin: 0; font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
+/* Section: Responsive Media Queries */
+@media (pointer: coarse) {
+  .segmented .segment { min-height: 44px; padding: 0 14px; }
+}

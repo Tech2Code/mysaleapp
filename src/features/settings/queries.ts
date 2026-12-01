@@ -136,6 +136,7 @@ type PromoCodeRow = {
   max_uses: number | null
   used_count: number
   is_active: boolean
+  is_public: boolean
   expires_at: string | null
   created_at: string
 }
@@ -147,7 +148,7 @@ export async function listPromoCodes(): Promise<PromoCode[]> {
     adminCheck,
     supabase
       .from("promo_codes")
-      .select("id, code, description, discount_type, discount_value, min_order_amount, max_discount_amount, max_uses, used_count, is_active, expires_at, created_at")
+      .select("id, code, description, discount_type, discount_value, min_order_amount, max_discount_amount, max_uses, used_count, is_active, is_public, expires_at, created_at")
       .order("created_at", { ascending: false })
       .returns<PromoCodeRow[]>(),
   ])
@@ -163,6 +164,7 @@ export async function listPromoCodes(): Promise<PromoCode[]> {
     maxUses: r.max_uses,
     usedCount: Number(r.used_count ?? 0),
     isActive: Boolean(r.is_active),
+    isPublic: Boolean(r.is_public),
     expiresAt: r.expires_at,
     createdAt: r.created_at,
   }))

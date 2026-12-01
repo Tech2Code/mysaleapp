@@ -85,9 +85,15 @@ export function RefundReturnButton({
             </div>
           )}
           {paymentReference && (
-            <p className={styles.refundHelperStep}>
-              <strong>Original UTR lookup:</strong> Search UTR <CopyableReference value={paymentReference} /> in your Bank / UPI app and pay back to sender.
-            </p>
+            <div className={styles.refundHelperStep}>
+              <div className={styles.refundStepText}>
+                <strong className={styles.refundHelperLabel}>Original UTR lookup</strong>
+                <span>Search this UTR in your Bank / UPI app and pay back to sender.</span>
+              </div>
+              <div className={styles.refundUtrRow}>
+                <CopyableReference value={paymentReference} />
+              </div>
+            </div>
           )}
         </div>
       )}

@@ -43,7 +43,7 @@ function buildLoginHref(pathname: string | null): string {
 }
 
 export function AccountMenu() {
-  const { user, ready } = useAuth()
+  const { user, ready, verified } = useAuth()
   const router = useRouter()
   const [pathname, setPathname] = useState<string | null>(null)
   const [askSignOut, setAskSignOut] = useState(false)
@@ -52,7 +52,8 @@ export function AccountMenu() {
   const showSuccess = useBusySuccess()
   const later = useToastAfter(signingOut)
 
-  if (!ready) {
+  // Signed-in but name/avatar not confirmed by the server yet: neutral placeholder, never a stale letter.
+  if (!ready || (user && !verified)) {
     return (
       <Skeletonize label="Loading account">
         <span className={styles.skeletonAvatar}>

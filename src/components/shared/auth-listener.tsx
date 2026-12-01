@@ -8,7 +8,7 @@ import { getMyReviewEligibilitySnapshot } from "@/features/products/actions"
 import { syncWishlist } from "@/features/wishlist/actions"
 import { clearUserReviewStateCache, primeUserReviewStateCache } from "@/components/store/product-actions"
 import { getBrowserSupabase } from "@/lib/supabase/client"
-import { cleanMetaName, safeAvatarUrl } from "@/lib/supabase/config"
+import { authAreaForPath, cleanMetaName, safeAvatarUrl } from "@/lib/supabase/config"
 import { readCachedAuthSnapshot, useAuth, type SessionUser } from "@/store/auth"
 import { useCart } from "@/store/cart"
 import { useWishlist } from "@/store/wishlist"
@@ -28,11 +28,26 @@ function clearOrderSession() {
 function toSessionUser(user: User): SessionUser {
   const meta = user.user_metadata ?? {}
   const override = profileOverrides.get(user.id)
+  // The login token's metadata can be stale after a profile edit (it only refreshes with the token), so
+  // for the same person prefer what the app already shows (cached / last saved) over the token's name.
+  const known = useAuth.getState().user
+  const sameUser = known?.id === user.id ? known : null
   return {
     id: user.id,
     email: override?.email || user.email || "",
-    name: override?.name || cleanMetaName(meta.full_name) || cleanMetaName(meta.name) || user.email?.split("@")[0] || "You",
-    avatarUrl: override?.avatarUrl !== undefined ? override.avatarUrl : safeAvatarUrl(meta.avatar_url),
+    name:
+      override?.name ||
+      sameUser?.name ||
+      cleanMetaName(meta.full_name) ||
+      cleanMetaName(meta.name) ||
+      user.email?.split("@")[0] ||
+      "You",
+    avatarUrl:
+      override?.avatarUrl !== undefined
+        ? override.avatarUrl
+        : sameUser
+          ? sameUser.avatarUrl
+          : safeAvatarUrl(meta.avatar_url),
   }
 }
 
@@ -78,6 +93,7 @@ function runBackgroundAccountSync(userId: string, skipWishlist = false) {
       getMyReviewEligibilitySnapshot().catch(() => null),
     ])
     if (useAuth.getState().user?.id !== userId) return
+    if (!profile) useAuth.getState().markVerified()
     if (reviewSnapshot) {
       primeUserReviewStateCache(userId, reviewSnapshot)
     }
@@ -176,7 +192,8 @@ function handleSessionChange(user: User | null, isSignedOutEvent = false) {
   }
 
   const nextUser = toSessionUser(user)
-  useAuth.getState().setUser(nextUser)
+  const wasVerified = useAuth.getState().verified && currentUser?.id === user.id
+  useAuth.getState().setUser(nextUser, wasVerified)
 
   if (user.id !== lastSyncedUserId) {
     lastSyncedUserId = user.id
@@ -234,6 +251,7 @@ function AuthRouteSync() {
         pathname !== "/admin/login" &&
         pathname !== "/admin/account" &&
         pathname !== "/account/profile" &&
+        pathname !== "/account/profile/personal" &&
         (errCode || errDesc || (rawErr && hashParams.has("error")))
       ) {
         const isExpired =
@@ -254,6 +272,25 @@ function AuthRouteSync() {
     void syncAuthSession()
   }, [pathname, router, search])
 
+  // Admin pages and the storefront use separate login sessions (see AuthArea), so the
+  // subscription follows whichever area the current page belongs to.
+  const area = authAreaForPath(pathname ?? "/")
+  useEffect(() => {
+    const supabase = getBrowserSupabase()
+    if (!supabase) return
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      handleSessionChange(session?.user ?? null, event === "SIGNED_OUT")
+      if (event === "PASSWORD_RECOVERY" && typeof window !== "undefined") {
+        const currentPath = window.location.pathname
+        if (currentPath !== "/login" && currentPath !== "/admin/reset-password") {
+          window.history.replaceState(null, "", currentPath)
+          router.replace("/login?mode=reset-password")
+        }
+      }
+    })
+    return () => data.subscription.unsubscribe()
+  }, [area, router])
+
   return null
 }
 
@@ -269,26 +306,17 @@ export function AuthListener() {
     if (!useAuth.getState().ready) {
       const cached = readCachedAuthSnapshot()
       if (cached.known) {
-        setUser(cached.user)
+        // The cache can hold an old name: show it only as unverified until the server profile arrives.
+        setUser(cached.user, false)
+        // Safety net (offline / slow server): never keep the placeholder forever.
+        window.setTimeout(() => useAuth.getState().markVerified(), 4000)
       }
     }
 
-    const supabase = getBrowserSupabase()
-    if (!supabase) {
+    if (!getBrowserSupabase()) {
       setUser(null)
       return
     }
-
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      handleSessionChange(session?.user ?? null, event === "SIGNED_OUT")
-      if (event === "PASSWORD_RECOVERY" && typeof window !== "undefined") {
-        const currentPath = window.location.pathname
-        if (currentPath !== "/login" && currentPath !== "/admin/reset-password") {
-          window.history.replaceState(null, "", currentPath)
-          router.replace("/login?mode=reset-password")
-        }
-      }
-    })
 
     const onStorage = (e: StorageEvent) => {
       if (e.key === "kk-cart") void useCart.persist.rehydrate()
@@ -303,7 +331,6 @@ export function AuthListener() {
     window.addEventListener("focus", onFocus)
 
     return () => {
-      data.subscription.unsubscribe()
       window.removeEventListener("storage", onStorage)
       window.removeEventListener("focus", onFocus)
     }

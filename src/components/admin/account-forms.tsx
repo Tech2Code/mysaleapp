@@ -1,9 +1,9 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ChevronRightIcon, KeyRoundIcon, Loader2Icon, LockIcon, MailCheckIcon, MailIcon, ShieldOffIcon, UserRoundIcon, type LucideIcon } from "lucide-react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { Suspense, useCallback, useEffect, useLayoutEffect, useState, useTransition, type ReactNode } from "react"
+import { ChevronLeftIcon, ChevronRightIcon, KeyRoundIcon, Loader2Icon, LockIcon, MailCheckIcon, MailIcon, ShieldOffIcon, UserRoundIcon, type LucideIcon } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { useEffect, useLayoutEffect, useState, useTransition, type ReactNode } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import type { z } from "zod"
@@ -11,7 +11,6 @@ import { notifyAdminPinChanged } from "@/components/admin/admin-account-menu"
 import { TextField } from "@/components/form"
 import { applyClientProfileUpdate } from "@/components/shared/auth-listener"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
   changeAdminPassword,
   changeAdminPin,
@@ -33,7 +32,7 @@ import { normalizeIndianPhone } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { LIMITS } from "@/lib/validation"
 import { useBlockWhile } from "@/components/shared/busy-overlay"
-import { useMediaQuery } from "@/hooks/use-media-query"
+import { useSectionNav } from "@/hooks/use-section-nav"
 import { useToastAfter } from "@/hooks/use-toast-after"
 import styles from "./admin-core.module.css"
 import viewStyles from "./admin-views.module.css"
@@ -127,9 +126,10 @@ function ProfileForm({ name, phone, onSaved }: { name: string; phone: string; on
   const phoneStr = typeof phoneVal === "string" ? phoneVal : ""
   const { pending, run, later } = useSubmit<{ name: string; phone: string }>((n, m) => form.setError(n, { message: m }))
 
-  const hasChanges =
-    (nameVal ?? "").trim() !== saved.name.trim() ||
+  const nameChanged = (nameVal ?? "").trim() !== saved.name.trim()
+  const phoneChanged =
     (normalizeIndianPhone(phoneStr) ?? phoneStr.trim()) !== (normalizeIndianPhone(saved.phone) ?? saved.phone.trim())
+  const hasChanges = nameChanged || phoneChanged
 
   return (
     <form
@@ -139,7 +139,12 @@ function ProfileForm({ name, phone, onSaved }: { name: string; phone: string; on
       onSubmit={form.handleSubmit((values) => {
         if (!hasChanges) return
         run(
-          () => updateAdminProfile(values),
+          // Send only what changed.
+          () =>
+            updateAdminProfile({
+              ...(nameChanged ? { name: values.name } : {}),
+              ...(phoneChanged ? { phone: values.phone ?? "" } : {}),
+            }),
           () => {
             const nextSaved = { name: values.name, phone: values.phone ?? "" }
             setSaved(nextSaved)
@@ -821,34 +826,7 @@ function PinLockForm({ initialStatus }: { initialStatus?: AdminPinStatus }) {
 
 type AccountSectionId = "details" | "pin" | "email" | "password"
 
-const ALL_ACCOUNT_SECTIONS: ReadonlySet<string> = new Set(["details", "pin", "email", "password"])
-
-function AccountSectionQuerySync({ onSelect }: { onSelect: (id: AccountSectionId) => void }) {
-  const searchParams = useSearchParams()
-  const sectionParam = searchParams.get("section")
-  const hasEmailCallback =
-    searchParams.get("email_changed") === "1" ||
-    Boolean(searchParams.get("error_description")) ||
-    Boolean(searchParams.get("message"))
-
-  useEffect(() => {
-    const target = sectionParam && ALL_ACCOUNT_SECTIONS.has(sectionParam)
-      ? sectionParam
-      : hasEmailCallback
-        ? "email"
-        : null
-    if (!target) return
-    onSelect(target as AccountSectionId)
-    if (sectionParam && typeof window !== "undefined") {
-      const next = new URLSearchParams(window.location.search)
-      next.delete("section")
-      const qs = next.toString()
-      window.history.replaceState(window.history.state, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
-    }
-  }, [sectionParam, hasEmailCallback, onSelect])
-
-  return null
-}
+const ACCOUNT_SECTION_IDS = ["details", "pin", "email", "password"] as const satisfies readonly AccountSectionId[]
 
 /** Everything about the signed-in admin: details, login email, password, and 12-hour Quick PIN lock. */
 export function AccountSettings({
@@ -856,16 +834,17 @@ export function AccountSettings({
   phone,
   email,
   pinStatus,
+  initialSection,
 }: {
   name: string
   phone: string
   email: string
   pinStatus?: AdminPinStatus
+  /** `?section=` from the URL, read on the server so a refresh renders the same screen. */
+  initialSection?: string | null
 }) {
-  const isMobile = useMediaQuery("(max-width: 959.98px)")
   const [visitKey, setVisitKey] = useState(0)
-  const [activeSection, setActiveSection] = useState<AccountSectionId>("details")
-  const [mobileDetailOpen, setMobileDetailOpen] = useState(false)
+  const { activeSection, detailOpen, select: selectSection, closeDetail } = useSectionNav(ACCOUNT_SECTION_IDS, "details", initialSection)
   const [savedProfile, setSavedProfile] = useState({ name, phone })
   const [livePinEnabled, setLivePinEnabled] = useState(Boolean(pinStatus?.mode === "enabled" && pinStatus?.hasPin))
   const [prevProps, setPrevProps] = useState({ name, phone, pinStatus })
@@ -895,13 +874,7 @@ export function AccountSettings({
   useLayoutEffect(() => {
     return () => {
       setVisitKey((k) => k + 1)
-      setMobileDetailOpen(false)
     }
-  }, [])
-
-  const selectSection = useCallback((id: AccountSectionId) => {
-    setActiveSection(id)
-    setMobileDetailOpen(true)
   }, [])
 
   const navGroups: {
@@ -986,11 +959,7 @@ export function AccountSettings({
   }
 
   return (
-    <div className={viewStyles.settingsWorkspace}>
-      <Suspense fallback={null}>
-        <AccountSectionQuerySync onSelect={selectSection} />
-      </Suspense>
-
+    <div className={viewStyles.settingsWorkspace} data-detail={detailOpen ? "open" : "closed"}>
       <nav aria-label="Account sections" className={viewStyles.settingsNavCol}>
         {navGroups.map((group) => (
           <div key={group.label} className={viewStyles.settingsNavGroup}>
@@ -1054,32 +1023,20 @@ export function AccountSettings({
         ))}
       </nav>
 
-      {!isMobile && (
-        <div
-          id={`account-panel-${activeSection}`}
-          role="tabpanel"
-          aria-labelledby={`account-tab-${activeSection}`}
-          className={viewStyles.settingsPaneCol}
-        >
-          <div className={viewStyles.settingsSectionStack}>{renderSectionContent()}</div>
-        </div>
-      )}
-
-      {isMobile && (
-        <Dialog open={mobileDetailOpen} onOpenChange={setMobileDetailOpen}>
-          <DialogContent mobileFullScreen className={viewStyles.settingsMobileDialog}>
-            <DialogHeader>
-              <DialogTitle>{activeNavItem.title}</DialogTitle>
-              <DialogDescription className={viewStyles.srOnly}>
-                Manage {activeNavItem.title}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogBody resetScrollKey={activeSection} className={viewStyles.settingsMobileDialogBody}>
-              {renderSectionContent()}
-            </DialogBody>
-          </DialogContent>
-        </Dialog>
-      )}
+      <div
+        id={`account-panel-${activeSection}`}
+        role="tabpanel"
+        aria-labelledby={`account-tab-${activeSection}`}
+        className={viewStyles.settingsPaneCol}
+      >
+          <div className={viewStyles.settingsPaneHeader}>
+            <button type="button" onClick={closeDetail} className={viewStyles.settingsBackBtn}>
+              <ChevronLeftIcon className={viewStyles.iconMd} aria-hidden="true" /> My account
+            </button>
+            <h2 className={viewStyles.settingsPaneTitle}>{activeNavItem.title}</h2>
+          </div>
+        <div className={viewStyles.settingsSectionStack}>{renderSectionContent()}</div>
+      </div>
     </div>
   )
 }

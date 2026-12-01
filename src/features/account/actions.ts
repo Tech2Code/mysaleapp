@@ -13,7 +13,15 @@ import { fail, type ActionResult } from "@/lib/action-result"
 import { formatDate, formatPrice, normalizeIndianPhone } from "@/lib/format"
 import { cleanMetaName, safeAvatarUrl } from "@/lib/supabase/config"
 import { getServerSupabase } from "@/lib/supabase/server"
-import { customerPasswordSchema, deactivateAccountSchema, profileSchema, type Profile } from "./schema"
+import { saveProfileFields } from "./profile-row"
+import {
+  customerPasswordSchema,
+  deactivateAccountSchema,
+  exportFormatSchema,
+  profileSchema,
+  type ExportFormat,
+  type Profile,
+} from "./schema"
 
 async function trustedOrigin(): Promise<string | undefined> {
   if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(siteConfig.url)) return siteConfig.url
@@ -72,12 +80,16 @@ export async function updateProfile(
   if (!auth.ok) return fail(auth.error)
   const user = auth.user
 
-  const parsed = profileSchema.safeParse(input)
+  // The client sends ONLY the fields that changed (a patch); absent keys are never written.
+  const parsed = profileSchema.partial().safeParse(input)
   if (!parsed.success) {
     return fail("Please fix the highlighted fields.", z.flattenError(parsed.error).fieldErrors)
   }
 
   const p = parsed.data
+  if (p.fullName === undefined && p.email === undefined && p.phone === undefined) {
+    return { ok: true, data: { email: user.email ?? "", emailConfirmationSentTo: null } }
+  }
   const normalizedPhone = p.phone ? normalizeIndianPhone(p.phone) : null
   const currentEmail = (user.email ?? "").trim()
   const requestedEmail = p.email?.trim().toLowerCase()
@@ -94,7 +106,7 @@ export async function updateProfile(
     isEmailChanged && requestedEmail
       ? await supabase.auth.updateUser(
           { email: requestedEmail },
-          origin ? { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/account/profile?email_changed=1")}` } : undefined
+          origin ? { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/account/profile/personal?email_changed=1")}` } : undefined
         )
       : { data: { user }, error: null }
 
@@ -135,12 +147,19 @@ export async function updateProfile(
     return fail("Could not change your email address. Please try again.")
   }
 
-  const profileRes = await supabase.from("profiles").upsert({
-    id: user.id,
-    full_name: p.fullName,
-    phone: normalizedPhone,
+  const profileError = await saveProfileFields(supabase, user.id, {
+    ...(p.fullName !== undefined ? { full_name: p.fullName } : {}),
+    ...(p.phone !== undefined ? { phone: normalizedPhone } : {}),
   })
-  if (profileRes.error) return fail("Could not save your profile")
+  if (profileError) {
+    if (profileError.code === "23505") {
+      return fail("That mobile number is already used by another account.", {
+        phone: ["Mobile number already in use."],
+      })
+    }
+    console.error("[updateProfile] profile save failed:", profileError.code, profileError.message)
+    return fail("Could not save your profile")
+  }
 
   const updatedEmail = authRes.data.user?.email?.trim() || currentEmail
   const emailAppliedImmediately =
@@ -268,7 +287,22 @@ export async function deactivateMyAccount(input: unknown): Promise<ActionResult>
 export type AccountDataExport = {
   exportedAt: string
   fileName: string
-  htmlReport: string
+  mimeType: string
+  content: string
+}
+
+/** One CSV cell: quoted, and neutralised against spreadsheet formula injection (=, +, -, @). */
+function csvCell(value: unknown): string {
+  let s = String(value ?? "")
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`
+  return `"${s.replace(/"/g, '""')}"`
+}
+
+function csvSection(title: string, header: string[], rows: unknown[][]): string {
+  const lines = [csvCell(title), header.map(csvCell).join(",")]
+  if (rows.length === 0) lines.push(csvCell("(none)"))
+  for (const row of rows) lines.push(row.map(csvCell).join(","))
+  return lines.join("\r\n")
 }
 
 function escapeHtml(value: unknown): string {
@@ -285,7 +319,10 @@ function escapeHtml(value: unknown): string {
  * printable HTML Account Statement (with a built-in "Print / Save as PDF" button) so any customer
  * can open and read their data effortlessly on mobile or desktop.
  */
-export async function exportMyAccountData(): Promise<ActionResult<AccountDataExport>> {
+export async function exportMyAccountData(formatInput?: unknown): Promise<ActionResult<AccountDataExport>> {
+  const formatParsed = exportFormatSchema.safeParse(formatInput ?? undefined)
+  if (!formatParsed.success) return fail("Choose a valid download format.")
+  const format: ExportFormat = formatParsed.data
   const auth = await assertActiveCustomer()
   if (!auth.ok) {
     return fail(auth.error === "Not signed in" ? "Please sign in to download your account data." : auth.error)
@@ -368,6 +405,79 @@ export async function exportMyAccountData(): Promise<ActionResult<AccountDataExp
     if (!rel) return "Product"
     if (Array.isArray(rel)) return rel[0]?.name ?? "Product"
     return rel.name ?? "Product"
+  }
+
+  const baseName = `my-account-data-${exportedIso.slice(0, 10)}`
+
+  if (format === "json") {
+    const payload = {
+      exportedAt: exportedIso,
+      profile: { fullName, email, mobile: phone, accountCreated: user.created_at ?? null },
+      addresses,
+      orders,
+      reviews: reviews.map((r) => ({
+        product: productNameFromJoin(r.products),
+        rating: r.rating,
+        title: r.title,
+        comment: r.comment,
+        createdAt: r.created_at,
+      })),
+      wishlist: wishlist.map((w) => ({ product: productNameFromJoin(w.products), savedAt: w.created_at })),
+    }
+    return {
+      ok: true,
+      data: {
+        exportedAt: exportedIso,
+        fileName: `${baseName}.json`,
+        mimeType: "application/json;charset=utf-8",
+        content: JSON.stringify(payload, null, 2),
+      },
+    }
+  }
+
+  if (format === "csv") {
+    const content = [
+      csvSection("Profile", ["Full name", "Email", "Mobile", "Account created"], [[fullName, email, phone, createdAt]]),
+      csvSection(
+        "Saved addresses",
+        ["Label", "Recipient", "Phone", "Address", "City", "Pincode", "Default"],
+        addresses.map((a) => [a.label, a.full_name, a.phone, a.address, a.city, a.pincode, a.is_default ? "Yes" : "No"])
+      ),
+      csvSection(
+        "Orders",
+        ["Order code", "Date", "Items", "Order status", "Payment status", "UTR", "Total", "Refunded"],
+        orders.map((o) => [
+          o.order_code,
+          formatDate(o.created_at),
+          Array.isArray(o.items) ? o.items.map((i) => `${i.name ?? "Item"} x ${Number(i.quantity ?? 1)}`).join("; ") : "",
+          o.status,
+          o.payment_status,
+          o.payment_reference ?? "",
+          Number(o.total),
+          Number(o.refunded_amount ?? 0),
+        ])
+      ),
+      csvSection(
+        "Reviews",
+        ["Product", "Rating", "Title", "Review", "Date"],
+        reviews.map((r) => [productNameFromJoin(r.products), r.rating, r.title ?? "", r.comment, formatDate(r.created_at)])
+      ),
+      csvSection(
+        "Wishlist",
+        ["Product", "Saved on"],
+        wishlist.map((w) => [productNameFromJoin(w.products), formatDate(w.created_at)])
+      ),
+    ].join("\r\n\r\n")
+    return {
+      ok: true,
+      data: {
+        exportedAt: exportedIso,
+        fileName: `${baseName}.csv`,
+        // BOM so Excel opens ₹/non-ASCII text correctly.
+        mimeType: "text/csv;charset=utf-8",
+        content: `﻿${content}`,
+      },
+    }
   }
 
   const addressRows =
@@ -487,8 +597,9 @@ export async function exportMyAccountData(): Promise<ActionResult<AccountDataExp
     ok: true,
     data: {
       exportedAt: exportedIso,
-      fileName: `my-account-data-${exportedIso.slice(0, 10)}.html`,
-      htmlReport,
+      fileName: `${baseName}.html`,
+      mimeType: "text/html;charset=utf-8",
+      content: htmlReport,
     },
   }
 }

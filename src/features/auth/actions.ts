@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { cookies, headers } from "next/headers"
 import { z } from "zod"
 import { siteConfig } from "@/config/site"
+import { saveProfileFields } from "@/features/account/profile-row"
 import { hasValidPasswordResetCookie, signAdminPinCookie } from "@/features/auth/guards"
 import { generateResetToken, getServerRpcSecret, hashResetToken } from "@/features/email/crypto"
 import { resolveMailerPayload, sendEmailWithGmailSmtp, type EncryptedMailerPayload } from "@/features/email/mailer"
@@ -109,11 +110,7 @@ export async function signInCustomer(
   const resolvedPhone = existing?.phone || metaPhone || null
 
   if ((metaName && !existing?.full_name) || (metaPhone && !existing?.phone)) {
-    await supabase.from("profiles").upsert({
-      id: user.id,
-      full_name: resolvedName,
-      phone: resolvedPhone,
-    })
+    await saveProfileFields(supabase, user.id, { full_name: resolvedName, phone: resolvedPhone })
   }
 
   const wishRes = await syncWishlistForUser(user.id, parsed.data.wishlistIds)
@@ -190,11 +187,7 @@ export async function signUpCustomer(
   }
 
   if (data.user && data.session) {
-    await supabase.from("profiles").upsert({
-      id: data.user.id,
-      full_name: parsed.data.fullName,
-      phone: parsed.data.phone,
-    })
+    await saveProfileFields(supabase, data.user.id, { full_name: parsed.data.fullName, phone: parsed.data.phone })
     const wishRes = await syncWishlistForUser(data.user.id, parsed.data.wishlistIds)
     const wishlistIds = wishRes.ok ? wishRes.data : (parsed.data.wishlistIds ?? [])
 
@@ -614,11 +607,7 @@ export async function signInAdmin(input: unknown): Promise<ActionResult<{ user: 
   const resolvedPhone = existing?.phone || metaPhone || null
 
   if ((metaName && !existing?.full_name) || (metaPhone && !existing?.phone)) {
-    await supabase.from("profiles").upsert({
-      id: user.id,
-      full_name: resolvedName,
-      phone: resolvedPhone,
-    })
+    await saveProfileFields(supabase, user.id, { full_name: resolvedName, phone: resolvedPhone })
   }
 
   const cookieStore = await cookies()

@@ -1,0 +1,57 @@
+/* Section: filter card (search + filter icon + summary) */
+.filterCard { margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
+.filterCard .topRow { display: flex; align-items: center; gap: 10px; }
+.topRow .searchWrap { min-width: 0; flex: 1 1 0%; }
+.topRow .filterBtn { position: relative; display: inline-flex; height: 44px; min-width: 44px; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 0; color: var(--foreground); font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.topRow .filterBtn:hover { background-color: var(--muted); }
+.topRow .filterBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.topRow .filterBtnActive { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); color: var(--primary); }
+.filterBtn .filterIcon { width: 18px; height: 18px; flex-shrink: 0; }
+.filterBtn .filterBtnText { display: none; }
+.filterBtn .filterBadge { position: absolute; top: -4px; right: -4px; display: inline-flex; height: 18px; min-width: 18px; align-items: center; justify-content: center; border-radius: 9999px; background-color: var(--primary); padding: 0 5px; font-size: 11px; line-height: 1; font-weight: 700; color: var(--primary-foreground); font-variant-numeric: tabular-nums; }
+.filterCard .summaryRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
+.summaryRow .summaryText { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.summaryText .summaryChip { display: inline-flex; align-items: center; height: 26px; border-radius: 9999px; background-color: var(--muted); padding: 0 10px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--foreground); }
+.summaryRow .resetLink { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; height: 28px; border: 0; background: none; padding: 0 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--primary); cursor: pointer; }
+.resetLink:hover { text-decoration: underline; }
+.resetLink:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+.resetLink .resetIcon { width: 12px; height: 12px; }
+/* Section: filter popup */
+.dialogSections { display: flex; flex-direction: column; gap: 24px; }
+.dialogSections .sectionTitle { margin: 0 0 10px; font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.02em; color: var(--muted-foreground); text-transform: uppercase; }
+.chipGrid { display: flex; flex-wrap: wrap; gap: 8px; }
+.chipGrid .chip { display: inline-flex; height: 44px; align-items: center; justify-content: center; gap: 6px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 0 16px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.chipGrid .chip:hover { border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); background-color: var(--muted); }
+.chipGrid .chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.chipGrid .chipSelected { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); color: var(--primary); font-weight: 600; }
+.chip .chipCheck { width: 14px; height: 14px; flex-shrink: 0; }
+.dialogSections .yearRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.yearRow .yearBtn { height: 44px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.yearRow .yearBtn:hover { background-color: var(--muted); color: var(--foreground); }
+.yearRow .yearBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.yearRow .yearBtnSelected { border-color: var(--foreground); background-color: var(--foreground); color: var(--background); }
+.yearRow .yearBtnSelected:hover { background-color: var(--foreground); color: var(--background); }
+.dialogSections .monthGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.monthGrid .monthBtn { height: 44px; border-radius: 12px; border: 1px solid var(--border); background-color: var(--card); padding: 0 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.monthGrid .monthBtn:hover:not(:disabled) { border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); background-color: var(--muted); }
+.monthGrid .monthBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.monthGrid .monthBtn:disabled { cursor: not-allowed; opacity: 0.4; }
+.monthGrid .wholeYearBtn { grid-column: 1 / -1; }
+.monthGrid .monthBtnSelected { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); color: var(--primary); font-weight: 600; }
+.dialogSections .selectionNote { margin: 0; border-radius: 12px; background-color: var(--muted); padding: 10px 12px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+.selectionNote strong { color: var(--foreground); font-weight: 600; }
+.pillBtn { border-radius: 9999px; gap: 6px; }
+.pillBtn .btnIcon { width: 16px; height: 16px; flex-shrink: 0; }
+/* Section: results */
+.ordersList { display: flex; flex-direction: column; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.noMatchBox { display: flex; flex-direction: column; align-items: center; gap: 12px; border-radius: var(--radiusCard); border: 1px dashed var(--border); padding: 48px 16px; text-align: center; }
+.noMatchBox .noMatchTitle { margin: 0; font-family: var(--font-heading); font-size: 20px; line-height: 28px; }
+.noMatchBox .noMatchSub { margin: 0; max-width: 384px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+.noMatchBox .noMatchActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@media (min-width: 640px) {
+  .filterDialog { max-width: 440px; }
+  .filterCard { margin-bottom: 24px; }
+  .topRow .filterBtn { padding: 0 18px; }
+  .filterBtn .filterBtnText { display: inline; }
+  .filterBtn .filterBadge { position: static; }
+}

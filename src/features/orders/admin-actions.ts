@@ -786,7 +786,7 @@ const createRequestSchema = z.object({
     ),
   reason: v.reason(),
   details: v.note(LIMITS.returnDetail.max).optional(),
-  pickupAddress: v.note(160).optional(),
+  pickupAddress: v.note(240).optional(),
   refundUpiId: v.note(100).optional(),
   resolutionType: z.enum(["refund", "exchange"]).default("refund"),
   exchangePreference: v.note(200).optional(),

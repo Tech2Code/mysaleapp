@@ -2,13 +2,21 @@
 
 import { createBrowserClient } from "@supabase/ssr"
 import type { SupabaseClient } from "@supabase/supabase-js"
-import { isSupabaseConfigured, supabaseConfig } from "./config"
+import { authAreaForPath, authCookieOptions, isSupabaseConfigured, supabaseConfig, type AuthArea } from "./config"
 
-let client: SupabaseClient | null = null
+const clients: Partial<Record<AuthArea, SupabaseClient>> = {}
 
-/** Browser client (singleton). Returns null in demo mode. */
+/**
+ * Browser client (one per login area, see `AuthArea`): `/admin/*` pages use the admin session,
+ * everything else the customer session. Returns null in demo mode.
+ */
 export function getBrowserSupabase(): SupabaseClient | null {
   if (!isSupabaseConfigured) return null
-  client ??= createBrowserClient(supabaseConfig.url, supabaseConfig.anonKey)
-  return client
+  const area = authAreaForPath(typeof window === "undefined" ? "/" : window.location.pathname)
+  const cookieOptions = authCookieOptions(area)
+  clients[area] ??= createBrowserClient(supabaseConfig.url, supabaseConfig.anonKey, {
+    isSingleton: false,
+    ...(cookieOptions ? { cookieOptions } : {}),
+  })
+  return clients[area] ?? null
 }

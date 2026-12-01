@@ -1,0 +1,29 @@
+@keyframes promoSpin { to { transform: rotate(360deg); } }
+/* Section: shared bits */
+.btnIcon { width: 16px; height: 16px; flex-shrink: 0; }
+.spin { animation: promoSpin 1s linear infinite; }
+.noteIcon { width: 14px; height: 14px; flex-shrink: 0; }
+.publicNote { display: flex; align-items: center; gap: 6px; margin-top: -8px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.warnNote { border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 10px 12px; font-size: 13px; line-height: 18px; color: var(--tone-warning-fg); }
+.errorNote { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--destructive); }
+/* Section: manager cards */
+.visibilityNote { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.expiredBanner { border-radius: 10px; border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 8%, transparent); padding: 8px 12px; font-size: 13px; line-height: 18px; color: var(--foreground); }
+.cardActions { flex-wrap: wrap; }
+.actionIcon { width: 13px; height: 13px; flex-shrink: 0; }
+/* Section: extend dialog */
+.optionSet { min-width: 0; margin: 0; border: 0; padding: 0; }
+.optionLegend { padding: 0; margin-bottom: 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); }
+.optionGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.optionBtn { display: flex; min-height: 56px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; border-radius: 12px; border: 1px solid var(--border); background-color: var(--card); padding: 8px 12px; text-align: left; color: var(--foreground); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+.optionBtn:hover:not(:disabled) { border-color: var(--primary); }
+.optionBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.optionBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+.optionBtnOn { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); box-shadow: inset 0 0 0 1px var(--primary); }
+.optionTitle { font-size: 14px; line-height: 18px; font-weight: 700; }
+.optionSub { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.preview { border-radius: 12px; background-color: color-mix(in oklab, var(--muted) 55%, transparent); padding: 10px 12px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); }
+/* Section: responsive */
+@media (min-width: 640px) {
+  .optionGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

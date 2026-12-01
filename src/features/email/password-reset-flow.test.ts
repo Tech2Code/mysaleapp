@@ -100,7 +100,9 @@ describe("end-to-end Gmail SMTP forgot & reset password flows", () => {
           maybeSingle: async () => ({ data: { full_name: "Aarav Sharma", avatar_url: null } }),
         }),
       }),
-      upsert: async () => ({ error: null }),
+      // saveProfileFields(): update(...).eq(...).select(...) -> one row updated; insert as the fallback
+      update: () => ({ eq: () => ({ select: async () => ({ data: [{ id: "u1" }], error: null }) }) }),
+      insert: async () => ({ error: null }),
     })
   })
 

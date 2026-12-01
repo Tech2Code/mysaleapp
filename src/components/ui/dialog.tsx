@@ -222,6 +222,9 @@ function DialogOverlay({
 }: DialogPrimitive.Backdrop.Props) {
   return (
     <DialogPrimitive.Backdrop
+      // Base UI skips the backdrop of a dialog opened INSIDE another dialog (e.g. a ConfirmDialog on top of
+      // the mobile full-screen settings dialog), which left no dimmed overlay. Always render it.
+      forceRender
       data-slot="dialog-overlay"
       className={cn(styles.dialogOverlay, className)}
       {...props}

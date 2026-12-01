@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import { connection } from "next/server"
 import { MyOrdersView } from "@/components/account/account-views"
-import { istDayKey, resolveOrderPeriod } from "@/features/orders/dashboard-range"
+import { resolveCustomerPeriod } from "@/features/orders/customer-period"
+import { istDayKey } from "@/features/orders/dashboard-range"
 import { getMyOrders } from "@/features/orders/queries"
 import { getStoreSettings } from "@/features/settings/queries"
 import { firstParam } from "@/lib/validation"
@@ -12,10 +13,9 @@ export default async function MyOrdersPage({ searchParams }: PageProps<"/account
   const sp = await searchParams
   await connection()
   const today = istDayKey(new Date())
-  const period = resolveOrderPeriod({ year: firstParam(sp.year), month: firstParam(sp.month) }, today)
+  const period = resolveCustomerPeriod({ period: firstParam(sp.period) }, today)
   const filters = {
-    year: period.year,
-    month: period.month,
+    period: period.value,
     status: firstParam(sp.status),
     today,
   }

@@ -3,7 +3,7 @@ import { requireUser } from "@/features/auth/guards"
 import { getActiveProducts } from "@/features/products/queries"
 import { getStoreSettings } from "@/features/settings/queries"
 import { getServerSupabase } from "@/lib/supabase/server"
-import { resolveOrderPeriod } from "./dashboard-range"
+import { resolveCustomerPeriod } from "./customer-period"
 import { mapOrder, mapOrderWithHistory, type Order, type OrderRow, type OrderWithHistory } from "./types"
 
 const WITH_HISTORY_BASE = "*, history:order_status_history(status, changed_at), returns:order_returns(id, items, reason, refunded, resolution_type, created_at), return_requests(id, items, reason, details, status, admin_note, created_at, decided_at, pickup_date, picked_up_at, resolution_type, exchange_preference)"
@@ -18,14 +18,8 @@ const isMissingExchangeCol = (err: { message?: string } | null | undefined) =>
       err.message.includes("does not exist")
   )
 
-export type CustomerOrderStatusCounts = {
-  active: number
-  delivered: number
-  cancelled: number
-}
-
 /** Orders of the signed-in customer for the selected period (status tabs filter client-side for 0ms switching). */
-export async function getMyOrders(filters?: { year?: string; month?: string; status?: string; today?: string }): Promise<Order[]> {
+export async function getMyOrders(filters: { period?: string; today: string }): Promise<Order[]> {
   const user = await requireUser("/account/orders")
   const supabase = await getServerSupabase()
   const buildQuery = (selectStr: string) => {
@@ -36,10 +30,9 @@ export async function getMyOrders(filters?: { year?: string; month?: string; sta
       .order("created_at", { ascending: false })
       .limit(100)
 
-    const period = resolveOrderPeriod({ year: filters?.year, month: filters?.month }, filters?.today)
-    if (period.startIso && period.endIso) {
-      query = query.gte("created_at", period.startIso).lt("created_at", period.endIso)
-    }
+    const period = resolveCustomerPeriod({ period: filters.period }, filters.today)
+    if (period.startIso) query = query.gte("created_at", period.startIso)
+    if (period.endIso) query = query.lt("created_at", period.endIso)
     return query.returns<OrderRow[]>()
   }
 
@@ -49,23 +42,6 @@ export async function getMyOrders(filters?: { year?: string; month?: string; sta
   }
   if (error) throw new Error(error.message)
   return (data ?? []).map(mapOrder)
-}
-
-export async function getMyOrderStatusCounts(): Promise<CustomerOrderStatusCounts> {
-  const user = await requireUser("/account/orders")
-  const supabase = await getServerSupabase()
-  const head = () => supabase.from("orders").select("id", { count: "exact", head: true }).eq("user_id", user.id)
-
-  const [active, delivered, cancelled] = await Promise.all([
-    head().in("status", ["pending", "confirmed", "packed", "shipped"]),
-    head().eq("status", "delivered"),
-    head().eq("status", "cancelled"),
-  ])
-  return {
-    active: active.count ?? 0,
-    delivered: delivered.count ?? 0,
-    cancelled: cancelled.count ?? 0,
-  }
 }
 
 export async function getMyOrder(code: string, nextPath = `/account/orders/${code}`): Promise<OrderWithHistory | null> {

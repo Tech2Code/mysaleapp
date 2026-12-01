@@ -69,11 +69,11 @@ export function CategoriesView({ categories }: { categories: (Category & { produ
   )
 }
 
-export function LaunchView({ counts, checklist }: { counts: LaunchCounts; checklist: ChecklistItem[] }) {
+export function LaunchView({ counts, checklist, initialSection }: { counts: LaunchCounts; checklist: ChecklistItem[]; initialSection?: string | null }) {
   return (
     <>
       <AdminPageHeader eyebrow="Store" title="Data & launch" description="Check you're ready to go live, and clear the practice data from testing." />
-      <LaunchPanel counts={counts} checklist={checklist} />
+      <LaunchPanel counts={counts} checklist={checklist} initialSection={initialSection} />
     </>
   )
 }
@@ -84,12 +84,14 @@ export function SettingsView({
   configuredGateways = [],
   emailSettings = DEFAULT_EMAIL_SETTINGS,
   adminEmail,
+  initialSection,
 }: {
   settings: StoreSettings
   promoCodes?: PromoCode[]
   configuredGateways?: PaymentGatewayProvider[]
   emailSettings?: EmailSettingsPublic
   adminEmail?: string | null
+  initialSection?: string | null
 }) {
   return (
     <>
@@ -104,6 +106,7 @@ export function SettingsView({
         configuredGateways={configuredGateways}
         emailSettings={emailSettings}
         adminEmail={adminEmail}
+        initialSection={initialSection}
       />
     </>
   )
@@ -114,16 +117,18 @@ export function AdminAccountView({
   phone,
   email,
   pinStatus,
+  initialSection,
 }: {
   name: string
   phone: string
   email: string
   pinStatus?: AdminPinStatus
+  initialSection?: string | null
 }) {
   return (
     <>
       <AdminPageHeader eyebrow="Store" title="My account" description="Manage your display name, 4-digit Quick PIN, login email, and password." />
-      <AccountSettings name={name} phone={phone} email={email} pinStatus={pinStatus} />
+      <AccountSettings name={name} phone={phone} email={email} pinStatus={pinStatus} initialSection={initialSection} />
     </>
   )
 }

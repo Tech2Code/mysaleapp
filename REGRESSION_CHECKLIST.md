@@ -8,7 +8,7 @@ Use this checklist before every major release, database migration, payment/auth 
 
 - [ ] `npx --no-install tsc --noEmit --incremental false` passes with **0 errors**
 - [ ] `npm run lint` passes with **0 errors and 0 warnings**
-- [ ] `npm test` passes **100%** (currently 33 files / 897 tests)
+- [ ] `npm test` passes **100%** (currently 40 files / 953 tests)
 - [ ] `npm run build` succeeds cleanly (all static + PPR routes prerendered)
 - [ ] If any `supabase/migrations/00NN_*.sql` was added: `npm run db:dry` reviewed and `npm run db:push` applied
 

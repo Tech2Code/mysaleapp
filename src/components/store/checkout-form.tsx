@@ -8,6 +8,7 @@ import {
   CheckCircle2Icon,
   CheckIcon,
   ChevronDownIcon,
+  ChevronRightIcon,
   CopyIcon,
   CreditCardIcon,
   HomeIcon,
@@ -50,10 +51,12 @@ import { getMyProfile } from "@/features/account/actions"
 import type { Profile } from "@/features/account/schema"
 import { listMyAddresses, saveAddress as saveAccountAddress } from "@/features/addresses/actions"
 import { ADDRESS_LABELS, MAX_ADDRESSES, type Address } from "@/features/addresses/types"
-import { cancelOrder, createGatewayCheckoutSession, placeOrder, trackOrder, validatePromoCode, verifyGatewayPayment } from "@/features/orders/actions"
+import { cancelOrder, createGatewayCheckoutSession, listPublicPromoOffers, placeOrder, trackOrder, validatePromoCode, verifyGatewayPayment } from "@/features/orders/actions"
 import { openGatewayCheckout } from "@/features/orders/gateway-client"
 import { applyPromoToCharges, calculateCharges, computePromoDiscount, formatWeightGrams, type ValidatedPromo } from "@/features/orders/pricing"
 import { placeholderCartLines } from "@/features/products/placeholders"
+import type { PublicPromoOffer } from "@/features/settings/types"
+import { PromoOffersDialog } from "./promo-offers-dialog"
 import { checkoutSchema, paymentReferenceSchema, type CheckoutInput } from "@/features/orders/schema"
 import { buildUpiUrl } from "@/features/orders/upi"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
@@ -443,6 +446,25 @@ export function CheckoutForm({
   const [frozenAvailable, setFrozenAvailable] = useState<typeof available | null>(null)
   useBlockWhile(pending || redirecting || savingAddr)
   const [promoPending, startPromoTransition] = useTransition()
+  // Codes the shop lists for customers (Admin → Promo codes → "Show to customers"). Loaded once; applying still re-validates on the server.
+  const [offers, setOffers] = useState<PublicPromoOffer[]>([])
+  const [offersToday, setOffersToday] = useState("")
+  const [offersOpen, setOffersOpen] = useState(false)
+  const [applyingCode, setApplyingCode] = useState<string | null>(null)
+  useEffect(() => {
+    if (preview) return
+    let cancelled = false
+    listPublicPromoOffers()
+      .then((res) => {
+        if (cancelled) return
+        setOffers(res.offers)
+        setOffersToday(res.today)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [preview])
   const fetchedForUser = useRef<string | null>(null)
   const prevUserId = useRef<string | null>(user?.id ?? null)
   const wasSignedIn = useRef(signedIn)
@@ -1056,13 +1078,15 @@ export function CheckoutForm({
     })
   }
 
-  const handleApplyPromo = () => {
-    const code = promoInput.trim().toUpperCase()
+  /** Check a code on the server and apply it (typed in, or tapped from the offers list). */
+  const applyPromoCode = (rawCode: string, onApplied?: () => void) => {
+    const code = rawCode.trim().toUpperCase()
     if (!code) {
       setPromoError("Enter a promo code")
       return
     }
     setPromoError(null)
+    setApplyingCode(code)
     startPromoTransition(async () => {
       try {
         const res = await validatePromoCode({ code, subtotal: charges.subtotal })
@@ -1074,13 +1098,18 @@ export function CheckoutForm({
         setAppliedPromo(res.data)
         setPromoInput("")
         setPromoOpen(false)
+        onApplied?.()
         toast.success(`Promo code ${res.data.code} applied! You saved ${formatPrice(res.data.discountAmount)}.`)
       } catch {
         setPromoError("Couldn't validate promo code. Please try again.")
         toast.error("Couldn't validate promo code. Please try again.")
+      } finally {
+        setApplyingCode(null)
       }
     })
   }
+
+  const handleApplyPromo = () => applyPromoCode(promoInput)
 
   const handleRemovePromo = () => {
     const prev = appliedPromo
@@ -1324,11 +1353,7 @@ export function CheckoutForm({
               <span className={styles.monoCode}>{appliedPromo.code}</span>
               <span>applied</span>
             </p>
-            <p className={styles.promoSavingsNote}>
-              {appliedPromo.description
-                ? `${appliedPromo.description} · Saving ${formatPrice(shownCharges.discountAmount ?? 0)}`
-                : `Saving ${formatPrice(shownCharges.discountAmount ?? 0)} on this order`}
-            </p>
+            <p className={styles.promoSavingsNote}>{appliedPromo.description || "Discount added to your order"}</p>
           </div>
           <button
             type="button"
@@ -1338,18 +1363,28 @@ export function CheckoutForm({
           >
             <XIcon className={styles.xSmallSvg} aria-hidden /> Remove
           </button>
+          {offers.length > 0 && (
+            <button type="button" onClick={() => setOffersOpen(true)} className={styles.browseOffersBtn}>
+              Browse other offers <ChevronRightIcon className={styles.xSmallSvg} aria-hidden />
+            </button>
+          )}
         </div>
-      ) : !promoOpen && !promoError && !promoBelowMin ? (
+      ) : !promoOpen && (!promoError || offersOpen) && !promoBelowMin ? (
         <button
           type="button"
-          onClick={() => setPromoOpen(true)}
+          onClick={() => (offers.length > 0 ? setOffersOpen(true) : setPromoOpen(true))}
           className={styles.promoToggleBtn}
         >
           <span className={styles.promoToggleLeft}>
             <TagIcon className={styles.promoTagSvg} aria-hidden />
-            <span>Have a promo code?</span>
+            <span>{offers.length > 0 ? "Offers & promo codes" : "Have a promo code?"}</span>
+            {offers.length > 0 && (
+              <span className={styles.offersCountBadge}>
+                {offers.length} {offers.length === 1 ? "offer" : "offers"}
+              </span>
+            )}
           </span>
-          <span className={styles.promoToggleAction}>Apply</span>
+          <span className={styles.promoToggleAction}>{offers.length > 0 ? "View" : "Apply"}</span>
         </button>
       ) : (
         <div className={styles.promoInputStack}>
@@ -1393,6 +1428,11 @@ export function CheckoutForm({
               {promoError}
             </p>
           )}
+          {offers.length > 0 && (
+            <button type="button" onClick={() => setOffersOpen(true)} className={styles.viewOffersLink}>
+              <TagIcon className={styles.promoTagSvg} aria-hidden /> View {offers.length} available {offers.length === 1 ? "offer" : "offers"}
+            </button>
+          )}
           {promoBelowMin && appliedPromo && (
             <div className={styles.promoBelowMinRow}>
               <p role="alert" className={styles.promoBelowMinMsg}>
@@ -1404,6 +1444,33 @@ export function CheckoutForm({
             </div>
           )}
         </div>
+      )}
+      {offers.length > 0 && (
+        <PromoOffersDialog
+          open={offersOpen}
+          onOpenChange={(next) => {
+            setOffersOpen(next)
+            if (!next) setPromoError(null)
+          }}
+          offers={offers}
+          today={offersToday}
+          subtotal={baseCharges.subtotal}
+          appliedCode={appliedPromo && !promoBelowMin ? appliedPromo.code : null}
+          busy={promoPending}
+          applyingCode={applyingCode}
+          disabled={pending || placeholder}
+          codeValue={promoInput}
+          onCodeChange={(value) => {
+            setPromoInput(value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""))
+            if (promoError) setPromoError(null)
+          }}
+          codeError={promoError}
+          onApply={(code) => applyPromoCode(code, () => setOffersOpen(false))}
+          onRemove={() => {
+            handleRemovePromo()
+            setOffersOpen(false)
+          }}
+        />
       )}
     </div>
   )
@@ -1517,14 +1584,6 @@ export function CheckoutForm({
                     </li>
                   ))}
                 </ul>
-                {appliedPromo && !promoBelowMin && (
-                  <p className={styles.lockedPromoBadge}>
-                    <TicketPercentIcon className={styles.ticketSvg} aria-hidden />
-                    <span>
-                      <strong className={styles.monoCode}>{appliedPromo.code}</strong> applied · Saving {formatPrice(shownCharges.discountAmount ?? 0)}
-                    </span>
-                  </p>
-                )}
                 <PriceBreakdown {...shownCharges} itemCount={shownCount} totalLabel={step === 3 ? "Final amount" : "Total"} className={styles.breakdownTopBorder} />
                 {step === 3 && (
                   <button type="button" onClick={() => moveToStep(2)} className={styles.editLockedLinkBtn}>
@@ -2086,14 +2145,6 @@ export function CheckoutForm({
                   ))}
                 </ul>
 
-                {appliedPromo && !promoBelowMin && (
-                  <p className={styles.lockedPromoBadge}>
-                    <TicketPercentIcon className={styles.ticketSvg} aria-hidden />
-                    <span>
-                      <strong className={styles.monoCode}>{appliedPromo.code}</strong> applied · Saving {formatPrice(shownCharges.discountAmount ?? 0)}
-                    </span>
-                  </p>
-                )}
 
                 <PriceBreakdown {...shownCharges} itemCount={shownCount} totalLabel="Final amount" className={styles.breakdownTopBorder} />
                 {trustAndPolicies}
@@ -2121,14 +2172,6 @@ export function CheckoutForm({
                       <li className={styles.miniMoreNote}>+{shown.length - 3} more item{shown.length - 3 === 1 ? "" : "s"}</li>
                     )}
                   </ul>
-                )}
-                {appliedPromo && !promoBelowMin && (
-                  <p className={styles.lockedPromoBadge}>
-                    <TicketPercentIcon className={styles.ticketSvg} aria-hidden />
-                    <span>
-                      <strong className={styles.monoCode}>{appliedPromo.code}</strong> applied · Saving {formatPrice(shownCharges.discountAmount ?? 0)}
-                    </span>
-                  </p>
                 )}
                 <PriceBreakdown {...shownCharges} itemCount={shownCount} totalLabel="Total to pay" className={styles.breakdownTopBorder} />
                 {trustAndPolicies}

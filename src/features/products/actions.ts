@@ -6,6 +6,7 @@ import { assertActiveCustomer, assertAdmin } from "@/features/auth/guards"
 import { logAdminAction } from "@/features/security/audit"
 import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { fail, type ActionResult } from "@/lib/action-result"
+import { changedColumns } from "@/lib/changed-columns"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { CACHE_TAGS } from "./queries"
 import { categorySchema, productReviewSchema, productSchema, stockAlertSchema, type ProductValues } from "./schema"
@@ -145,9 +146,9 @@ export async function saveProduct(
 
   const { data: before } = await supabase
     .from("products")
-    .select("images, variants")
+    .select("*")
     .eq("id", id)
-    .maybeSingle<{ images: string[]; variants?: { id?: string; stock?: number }[] | null }>()
+    .maybeSingle<Record<string, unknown> & { images: string[]; variants?: { id?: string; stock?: number }[] | null }>()
 
   const updatePayload = toRow(parsed.data)
   const hasVariants = parsed.data.variants.length > 0
@@ -177,16 +178,19 @@ export async function saveProduct(
     })
   }
 
-  let { data, error } = await supabase
-    .from("products")
-    .update(updatePayload)
-    .eq("id", id)
-    .select("id, stock")
-    .single<{ id: string; stock: number }>()
+  // Only the columns that changed are written (stock is applied separately as a delta, see below).
+  const patch = changedColumns(updatePayload, before)
+  let { data, error } =
+    Object.keys(patch).length > 0
+      ? await supabase.from("products").update(patch).eq("id", id).select("id, stock").single<{ id: string; stock: number }>()
+      : await supabase.from("products").select("id, stock").eq("id", id).single<{ id: string; stock: number }>()
   if (error && !hasVariants && /variants/i.test(error.message)) {
-    const { variants: _ignored, ...fallbackUpdate } = updatePayload
+    const { variants: _ignored, ...fallbackUpdate } = patch
     void _ignored
-    const retry = await supabase.from("products").update(fallbackUpdate).eq("id", id).select("id, stock").single<{ id: string; stock: number }>()
+    const retry =
+      Object.keys(fallbackUpdate).length > 0
+        ? await supabase.from("products").update(fallbackUpdate).eq("id", id).select("id, stock").single<{ id: string; stock: number }>()
+        : await supabase.from("products").select("id, stock").eq("id", id).single<{ id: string; stock: number }>()
     data = retry.data
     error = retry.error
   }

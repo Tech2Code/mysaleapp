@@ -16,6 +16,7 @@ import { siteConfig } from "@/config/site"
 import { generateResetToken, getServerRpcSecret, hashResetToken } from "@/features/email/crypto"
 import { resolveMailerPayload, sendEmailWithGmailSmtp, type EncryptedMailerPayload } from "@/features/email/mailer"
 import { buildPasswordChangedEmail, buildPasswordResetEmail } from "@/features/email/templates"
+import { saveProfileFields } from "@/features/account/profile-row"
 import { getStoreSettings } from "@/features/settings/queries"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
@@ -54,14 +55,14 @@ async function trustedOrigin(): Promise<string | undefined> {
 export async function updateAdminProfile(input: unknown): Promise<ActionResult> {
   const auth = await assertAdmin()
   if (!auth.ok) return fail(auth.error)
-  const parsed = profileSchema.safeParse(input)
+  // Patch: the form sends only the fields that changed; absent keys are never written.
+  const parsed = profileSchema.partial().safeParse(input)
   if (!parsed.success) return fail("Please check the highlighted fields.", z.flattenError(parsed.error).fieldErrors)
 
   const supabase = await getServerSupabase()
-  const { error } = await supabase.from("profiles").upsert({
-    id: auth.user.id,
-    full_name: parsed.data.name,
-    phone: parsed.data.phone ?? null,
+  const error = await saveProfileFields(supabase, auth.user.id, {
+    ...(parsed.data.name !== undefined ? { full_name: parsed.data.name } : {}),
+    ...(parsed.data.phone !== undefined ? { phone: parsed.data.phone ?? null } : {}),
   })
   if (error) return fail("Could not save your details. Please try again.")
   revalidatePath("/admin", "layout")

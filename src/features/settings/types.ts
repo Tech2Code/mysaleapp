@@ -99,7 +99,21 @@ export type PromoCode = {
   maxUses: number | null
   usedCount: number
   isActive: boolean
+  /** Listed to customers at checkout ("Show to customers"). */
+  isPublic: boolean
   /** ISO date YYYY-MM-DD in IST, or null for no expiry. */
   expiresAt: string | null
   createdAt: string
+}
+
+/** What a customer may see of a public promo code (no usage counters). */
+export type PublicPromoOffer = {
+  code: string
+  description: string | null
+  discountType: PromoDiscountType
+  discountValue: number
+  minOrderAmount: number
+  maxDiscountAmount: number | null
+  /** ISO date YYYY-MM-DD in IST, or null for no expiry. */
+  expiresAt: string | null
 }

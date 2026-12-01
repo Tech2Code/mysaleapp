@@ -110,30 +110,12 @@
 .browserCard .bottomFilterRow { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); padding-top: 12px; }
 .browserCard .bottomFilterRowOpen { display: grid; }
 .bottomFilterRow .resetFilterBtn { grid-column: span 2 / span 2; }
-.customerFilterCard { margin-bottom: 24px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: var(--card); padding: 14px; box-shadow: 0 1px 2px var(--shadow-color-soft); }
-.customerFilterCard .tabsRow { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); padding-top: 12px; }
-.tabsRow .statusTabsGroup { display: flex; width: 100%; align-items: center; gap: 4px; overflow-x: auto; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--border) 60%, transparent); background-color: color-mix(in oklab, var(--muted) 50%, transparent); padding: 4px; }
-.statusTabsGroup .statusTabBtn { display: inline-flex; height: 34px; flex: 1 1 0%; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 0 14px; font-size: 12px; line-height: 16px; font-weight: 500; color: color-mix(in oklab, var(--foreground) 75%, transparent); transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
-.statusTabsGroup .statusTabBtn:hover { background-color: color-mix(in oklab, var(--background) 90%, transparent); color: var(--foreground); }
-.statusTabsGroup .statusTabBtnSelected { background-color: var(--primary); font-weight: 600; color: var(--primary-foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); }
-.statusTabsGroup .statusTabBtnSelected:hover { background-color: var(--primary); color: var(--primary-foreground); }
-.statusTabBtn .tabCountBadge { display: inline-flex; height: 20px; min-width: 20px; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; padding: 0 6px; font-size: 11px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
-.statusTabBtn .tabCountSelected { background-color: var(--primary-foreground); color: var(--primary); box-shadow: 0 1px 2px var(--shadow-color-soft); }
-.statusTabBtn .tabCountAttention { background-color: color-mix(in oklab, var(--tone-warning-solid) 20%, transparent); color: var(--tone-warning-fg-strong); box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone-warning-solid) 40%, transparent); }
-.statusTabBtn .tabCountDefault { background-color: var(--background); color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color-soft), 0 0 0 1px color-mix(in oklab, var(--border) 80%, transparent); }
-.tabCountBadge .attentionDot { width: 6px; height: 6px; border-radius: 9999px; background-color: var(--tone-warning-solid); }
-.tabsRow .customerResetBtn { width: 100%; flex-shrink: 0; }
-.noSearchMatchBox { display: flex; flex-direction: column; align-items: center; gap: 12px; border-radius: var(--radiusCard); border: 1px dashed var(--border); padding: 48px 16px; text-align: center; }
-.noSearchMatchBox .noMatchTitle { font-family: var(--font-heading); font-size: 20px; line-height: 28px; }
-.noSearchMatchBox .noMatchSub { max-width: 384px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
-.noSearchMatchBox .noMatchActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .noMatchActions .allTimeBtn { display: inline-flex; height: var(--controlHMd); align-items: center; justify-content: center; border-radius: var(--radiusControl); background-color: var(--primary); padding: 0 18px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--primary-foreground); transition: background-color 180ms ease, transform 160ms ease; }
 .noMatchActions .allTimeBtn:hover { background-color: var(--store-accent-hover, color-mix(in oklab, var(--primary) 88%, black)); transform: translateY(-1px); }
 .noMatchActions .allTimeBtn:active { transform: scale(0.98); }
 .noMatchActions .clearSearchBtn { display: inline-flex; height: var(--controlHMd); align-items: center; justify-content: center; border-radius: var(--radiusControl); border: 1px solid var(--input); background-color: var(--card); padding: 0 18px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
 .noMatchActions .clearSearchBtn:hover { background-color: var(--muted); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); transform: translateY(-1px); }
 .noMatchActions .clearSearchBtn:active { transform: scale(0.98); }
-.customerOrdersList { display: flex; flex-direction: column; gap: 12px; list-style: none; padding: 0; margin: 0; }
 /* Admin Order View */
 .orderCard { overflow: clip; border-radius: 12px; border: 1px solid var(--border); }
 .orderCard .orderCardHeader { border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent); padding: 12px 16px; }
@@ -230,7 +212,10 @@
 .refundHelperCard .refundUpiHighlight { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-radius: 8px; background-color: color-mix(in oklab, var(--primary) 8%, transparent); padding: 8px 10px; }
 .refundUpiHighlight .payRefundUpiBtn { display: inline-flex; height: var(--controlHXs); align-items: center; justify-content: center; text-align: center; gap: 6px; border-radius: var(--radiusControlSm); background-color: var(--primary); padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--primary-foreground); transition: background-color 180ms ease, transform 160ms ease; }
 .refundUpiHighlight .payRefundUpiBtn:hover { background-color: color-mix(in oklab, var(--primary) 88%, black); transform: translateY(-1px); }
-.refundHelperCard .refundHelperStep { margin: 0; color: var(--muted-foreground); }
+.refundHelperCard .refundHelperStep { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; color: var(--muted-foreground); }
+.refundHelperStep .refundStepText { display: flex; flex: 1 1 220px; flex-direction: column; gap: 2px; min-width: 0; }
+.refundHelperStep .refundHelperLabel { font-weight: 600; color: var(--foreground); }
+.refundHelperStep .refundUtrRow { display: flex; align-items: center; max-width: 100%; flex: 0 0 auto; border-radius: 8px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--foreground) 4%, transparent); padding: 4px 6px 4px 10px; }
 .returnRefundActionStack { display: flex; flex-direction: column; gap: 10px; }
 .paymentRoot .verifyNoteBox { border-radius: var(--radiusCard); border: 1px solid var(--tone-info-border); background-color: var(--tone-info-bg); padding: 12px; font-size: 14px; line-height: 20px; }
 .paymentRoot .verifyActionRow { display: flex; flex-direction: column; gap: 10px; }
@@ -348,6 +333,8 @@
 .altPickupFieldCard { display: flex; flex-direction: column; gap: 8px; border-radius: 14px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 28%, transparent); padding: 14px; }
 .altPickupFieldCard .altPickupFieldTitle { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--foreground); }
 .altPickupFieldTitle .altPickupPinSvg { width: 15px; height: 15px; color: var(--primary); }
+.altPickupFieldCard .altPickupForm { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--border); padding-top: 12px; }
+.altPickupForm .altPickupGrid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 12px; row-gap: 4px; }
 .returnItemsList { display: flex; flex-direction: column; gap: 12px; list-style: none; padding: 0; margin: 0; }
 .returnItemsList .returnItemCard { display: flex; flex-direction: column; gap: 4px; border-radius: var(--radiusCard); border: 1px solid var(--border); padding: 12px; }
 .returnItemCard .returnItemName { font-size: 14px; line-height: 20px; font-weight: 500; }
@@ -425,6 +412,7 @@
   .dialogSmMax { max-width: 448px; }
   .dialogLgMax { max-width: 512px; }
   .adminReturnDialog { max-width: 576px; }
+  .altPickupForm .altPickupGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wizardStepperStrip { padding: 12px 20px; }
   .reasonCardsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .emptyCard { padding: 48px; }
@@ -439,11 +427,6 @@
   .browserCard .bottomFilterRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .browserCard .bottomFilterRowOpen { display: flex; }
   .bottomFilterRow .resetFilterBtn { grid-column: auto; margin-left: auto; width: auto; }
-  .customerFilterCard { padding: 16px; }
-  .customerFilterCard .tabsRow { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
-  .tabsRow .statusTabsGroup { width: auto; }
-  .statusTabsGroup .statusTabBtn { flex: 0 1 auto; }
-  .tabsRow .customerResetBtn { margin-left: auto; width: auto; }
   .orderCard .orderCardHeader { padding-left: 20px; padding-right: 20px; }
   .orderCard .orderCardBody { padding: 20px; }
   .orderHeaderCard { padding-left: 20px; padding-right: 20px; }

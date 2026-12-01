@@ -20,6 +20,31 @@ const supabaseHost = (() => {
 })()
 
 /**
+ * Admin and customers keep SEPARATE login sessions (separate cookies) so signing in as a customer
+ * in the same browser never signs the admin out, and vice versa. Customers keep Supabase's default
+ * cookie name (existing logins survive); the admin panel uses `sb-<ref>-admin-auth-token`.
+ */
+export type AuthArea = "admin" | "customer"
+
+/** Request header set by proxy.ts so server code knows which session cookie to use. */
+export const AUTH_AREA_HEADER = "x-kk-area"
+
+export function authAreaForPath(pathname: string): AuthArea {
+  return pathname === "/admin" || pathname.startsWith("/admin/") ? "admin" : "customer"
+}
+
+export function parseAuthArea(raw: string | null | undefined): AuthArea {
+  return raw === "admin" ? "admin" : "customer"
+}
+
+/** `undefined` keeps Supabase's default cookie name (customer). */
+export function authCookieOptions(area: AuthArea): { name: string } | undefined {
+  if (area !== "admin") return undefined
+  const ref = supabaseHost?.split(".")[0] || "local"
+  return { name: `sb-${ref}-admin-auth-token` }
+}
+
+/**
  * Only return avatar URLs whose host/path match next.config.ts `images.remotePatterns`,
  * so an unexpected or tampered `user_metadata.avatar_url` never crashes `<Image>` at render time.
  */

@@ -198,7 +198,7 @@
 .returnCardLi .returnReasonText { margin: 0; font-size: 14px; color: var(--muted-foreground); }
 .returnCardLi .refundSuccessText { margin: 0; font-size: 14px; font-weight: 500; color: var(--success); }
 .returnCardLi .exchangeBadgeText { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--tone-exchange-pill-fg); }
-.returnCardLi .adminRefundRow { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 6px; }
+.returnCardLi .adminRefundRow { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
 .adminRefundRow .noRefundText { margin: 0; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
 /* Section: Theme Toggle & Segmented Control */
 .themeToggleBtn { border-radius: 9999px; }

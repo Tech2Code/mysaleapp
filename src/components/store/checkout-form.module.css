@@ -190,14 +190,19 @@
 .promoToggleBtn .promoToggleLeft { display: inline-flex; align-items: center; gap: 8px; }
 .promoToggleLeft .promoTagSvg { width: 15px; height: 15px; color: var(--primary); }
 .promoToggleBtn .promoToggleAction { font-size: 12px; font-weight: 700; color: var(--primary); }
-.promoSection .appliedPromoCard { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; border-radius: 14px; border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 12px; font-size: 12px; }
+.promoToggleLeft .offersCountBadge { border-radius: 9999px; background-color: var(--primary); padding: 1px 8px; font-size: 11px; line-height: 16px; font-weight: 700; color: var(--primary-foreground); }
+.promoInputStack .viewOffersLink { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--primary); }
+.viewOffersLink:hover { text-decoration: underline; }
+.promoSection .appliedPromoCard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 8px; border-radius: 14px; border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 12px; font-size: 12px; }
 .appliedPromoCard .promoInfoCol { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .promoInfoCol .promoCodeRow { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--tone-success-fg-strong); }
 .ticketSvg { width: 15px; height: 15px; flex-shrink: 0; }
 .monoCode { font-family: var(--font-mono); letter-spacing: 0.6px; }
 .promoInfoCol .promoSavingsNote { margin: 0; color: var(--muted-foreground); }
-.appliedPromoCard .removePromoBtn { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; border-radius: 9999px; border: 0; background: transparent; padding: 4px 8px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.appliedPromoCard .removePromoBtn { display: inline-flex; min-height: 36px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: 9999px; border: 0; background: transparent; padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .appliedPromoCard .removePromoBtn:hover { background-color: var(--background); color: var(--foreground); }
+.appliedPromoCard .browseOffersBtn { grid-column: 1 / -1; display: inline-flex; min-height: 36px; align-items: center; justify-self: start; gap: 2px; border-top: 1px solid var(--tone-success-border); width: 100%; padding-top: 4px; font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.appliedPromoCard .browseOffersBtn:hover { text-decoration: underline; }
 .removePromoBtn .xSmallSvg { width: 14px; height: 14px; }
 .promoSection .promoInputStack { display: flex; flex-direction: column; gap: 6px; }
 .promoInputStack .promoInputRow { display: flex; align-items: flex-end; gap: 8px; }
@@ -235,7 +240,6 @@
 .miniItemTextCol .miniItemVariant { align-self: flex-start; border-radius: 5px; background-color: var(--muted); padding: 1px 6px; font-size: 10.5px; line-height: 15px; font-weight: 600; color: var(--muted-foreground); }
 .miniItemRow .miniItemPrice { flex-shrink: 0; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
 .miniItemsList .miniMoreNote { font-size: 11.5px; font-weight: 500; color: var(--muted-foreground); }
-.lockedPromoBadge { margin: 0; display: flex; align-items: center; gap: 6px; border-radius: 10px; border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 8px 10px; font-size: 12px; font-weight: 500; color: var(--tone-success-fg-strong); }
 .breakdownTopBorder { border-top: 1px solid var(--border); padding-top: 14px; }
 .payBtnBusySpan { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
 .trustChecklistBox { display: flex; flex-direction: column; gap: 8px; border-radius: 12px; background-color: color-mix(in oklab, var(--muted) 42%, transparent); padding: 12px 14px; font-size: 12px; color: var(--muted-foreground); }

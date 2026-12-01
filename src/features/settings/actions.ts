@@ -7,10 +7,19 @@ import { isGatewayConfigured } from "@/features/orders/payment-gateway"
 import { PAYMENT_GATEWAY_LABEL } from "@/features/orders/types"
 import { logAdminAction } from "@/features/security/audit"
 import { fail, type ActionResult } from "@/lib/action-result"
+import { changedColumns } from "@/lib/changed-columns"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { SETTINGS_TAG } from "./queries"
 import { parseCustomTheme } from "./theme"
-import { createPromoCodeSchema, deletePromoCodeSchema, storeSettingsSchema, togglePromoCodeSchema } from "./schema"
+import { todayIST } from "@/lib/validation"
+import {
+  createPromoCodeSchema,
+  deletePromoCodeSchema,
+  extendPromoCodeSchema,
+  storeSettingsSchema,
+  togglePromoCodeSchema,
+  updatePromoCodeSchema,
+} from "./schema"
 
 export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
   const auth = await assertAdmin()
@@ -69,42 +78,22 @@ export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
   }
 
   const normalizedCustomTheme = parseCustomTheme(s.themeCustom)
-  const withPincodePayload = { ...basePayload, contact_pincode: s.pincode }
 
-  let { data: saved, error } = await supabase
-    .from("store_settings")
-    .update({
-      ...withPincodePayload,
-      theme_preset: s.themePreset,
-      theme_custom: normalizedCustomTheme,
-    })
-    .eq("id", true)
-    .select("id")
-
-  // Graceful fallback if migration 0078 (theme_preset/theme_custom) is not yet pushed (keep contact_pincode!)
-  if (
-    error &&
-    (error.code === "42703" ||
-      error.code === "PGRST204" ||
-      error.message.toLowerCase().includes("theme_preset") ||
-      error.message.toLowerCase().includes("theme_custom"))
-  ) {
-    const retryTheme = await supabase.from("store_settings").update(withPincodePayload).eq("id", true).select("id")
-    saved = retryTheme.data
-    error = retryTheme.error
+  // Write only the columns that actually changed (the whole form is validated above, but the UPDATE
+  // carries just the touched fields). Falls back to every column if the current row can't be read.
+  const { data: currentRow } = await supabase.from("store_settings").select("*").eq("id", true).maybeSingle<Record<string, unknown>>()
+  const fullPayload = {
+    ...basePayload,
+    contact_pincode: s.pincode,
+    theme_preset: s.themePreset,
+    theme_custom: normalizedCustomTheme,
   }
-
-  // Graceful fallback if migration 0076 (contact_pincode) is also not yet pushed
-  if (
-    error &&
-    (error.code === "42703" ||
-      error.code === "PGRST204" ||
-      error.message.toLowerCase().includes("contact_pincode"))
-  ) {
-    const retryBase = await supabase.from("store_settings").update(basePayload).eq("id", true).select("id")
-    saved = retryBase.data
-    error = retryBase.error
+  const patch = changedColumns(fullPayload, currentRow)
+  if (currentRow && Object.keys(patch).length === 0) {
+    updateTag(SETTINGS_TAG)
+    return { ok: true }
   }
+  const { data: saved, error } = await supabase.from("store_settings").update(patch).eq("id", true).select("id")
 
   if (error) {
     return fail("Could not save settings.")
@@ -148,6 +137,7 @@ export async function createPromoCode(input: unknown): Promise<ActionResult> {
       max_discount_amount: p.discountType === "percent" ? p.maxDiscountAmount : null,
       max_uses: p.maxUses,
       expires_at: p.expiresAt,
+      is_public: p.isPublic,
       is_active: true,
     })
     .select("id, code")
@@ -171,6 +161,112 @@ export async function createPromoCode(input: unknown): Promise<ActionResult> {
       discountValue: p.discountValue,
       minOrderAmount: p.minOrderAmount,
     },
+  })
+
+  revalidatePath("/admin/settings")
+  revalidatePath("/checkout")
+  return { ok: true }
+}
+
+export async function updatePromoCode(input: unknown): Promise<ActionResult> {
+  const auth = await assertAdmin()
+  if (!auth.ok) return fail(auth.error)
+
+  const parsed = updatePromoCodeSchema.safeParse(input)
+  if (!parsed.success) {
+    return fail("Please fix the highlighted fields.", z.flattenError(parsed.error).fieldErrors)
+  }
+  const p = parsed.data
+
+  const supabase = await getServerSupabase()
+  const { data: current } = await supabase
+    .from("promo_codes")
+    .select("id, code, used_count, expires_at")
+    .eq("id", p.id)
+    .maybeSingle<{ id: string; code: string; used_count: number; expires_at: string | null }>()
+  if (!current) return fail("That promo code no longer exists.")
+
+  // An expired code may keep its old date while other fields are edited; a NEW date must be today or later.
+  if (p.expiresAt !== null && p.expiresAt !== current.expires_at && p.expiresAt < todayIST()) {
+    return fail("Pick today or a future expiry date.", { expiresAt: ["Pick today or a future expiry date"] })
+  }
+  if (p.maxUses !== null && p.maxUses < current.used_count) {
+    return fail("The usage limit is below the times this code was already used.", {
+      maxUses: [`Already used ${current.used_count} times, so the limit must be at least ${current.used_count}`],
+    })
+  }
+
+  const { data, error } = await supabase
+    .from("promo_codes")
+    .update({
+      description: p.description,
+      discount_type: p.discountType,
+      discount_value: p.discountValue,
+      min_order_amount: p.minOrderAmount,
+      max_discount_amount: p.discountType === "percent" ? p.maxDiscountAmount : null,
+      max_uses: p.maxUses,
+      expires_at: p.expiresAt,
+      is_public: p.isPublic,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", p.id)
+    .select("id")
+    .maybeSingle<{ id: string }>()
+  if (error || !data) return fail("Could not update promo code. Please try again.")
+
+  await logAdminAction(supabase, {
+    actorId: auth.user.id,
+    action: "promo_code.update",
+    targetType: "promo_code",
+    targetId: current.id,
+    metadata: {
+      code: current.code,
+      discountType: p.discountType,
+      discountValue: p.discountValue,
+      minOrderAmount: p.minOrderAmount,
+      expiresAt: p.expiresAt,
+      isPublic: p.isPublic,
+    },
+  })
+
+  revalidatePath("/admin/settings")
+  revalidatePath("/checkout")
+  return { ok: true }
+}
+
+/** Move a code's expiry (or remove it). Works on expired codes: that is how an offer is brought back. */
+export async function extendPromoCode(input: unknown): Promise<ActionResult> {
+  const auth = await assertAdmin()
+  if (!auth.ok) return fail(auth.error)
+
+  const parsed = extendPromoCodeSchema.safeParse(input)
+  if (!parsed.success) {
+    return fail("Pick today or a future date.", z.flattenError(parsed.error).fieldErrors)
+  }
+  const { id, expiresAt, enable } = parsed.data
+
+  const supabase = await getServerSupabase()
+  const { data: current } = await supabase
+    .from("promo_codes")
+    .select("id, code, expires_at")
+    .eq("id", id)
+    .maybeSingle<{ id: string; code: string; expires_at: string | null }>()
+  if (!current) return fail("That promo code no longer exists.")
+
+  const { data, error } = await supabase
+    .from("promo_codes")
+    .update({ expires_at: expiresAt, ...(enable ? { is_active: true } : {}), updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("id")
+    .maybeSingle<{ id: string }>()
+  if (error || !data) return fail("Could not extend promo code. Please try again.")
+
+  await logAdminAction(supabase, {
+    actorId: auth.user.id,
+    action: "promo_code.extend",
+    targetType: "promo_code",
+    targetId: current.id,
+    metadata: { code: current.code, from: current.expires_at, to: expiresAt, enabled: enable },
   })
 
   revalidatePath("/admin/settings")

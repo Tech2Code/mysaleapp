@@ -2,7 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto"
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { ADMIN_SESSION_MAX_AGE_MS } from "@/features/auth/account-schema"
-import { isSupabaseConfigured, supabaseConfig } from "./config"
+import { AUTH_AREA_HEADER, authAreaForPath, authCookieOptions, isSupabaseConfigured, supabaseConfig } from "./config"
 
 const PROD_FALLBACK_SECRET =
   process.env.NODE_ENV === "production" &&
@@ -101,6 +101,20 @@ export function parseAdminPinCookie(
 export async function updateSession(request: NextRequest) {
   const { pathname, search, searchParams } = request.nextUrl
 
+  // Tell server code which login session (admin vs customer cookie) this request uses. Always
+  // overwritten here, so a client-sent header can never pick the session. /auth/callback has no
+  // /admin prefix, so its `next` target (or the admin recovery cookie) decides.
+  const callbackNext = pathname === "/auth/callback" ? searchParams.get("next") ?? "" : ""
+  const area =
+    authAreaForPath(pathname) === "admin" ||
+    (pathname === "/auth/callback" &&
+      (authAreaForPath(callbackNext.split("?")[0]) === "admin" ||
+        request.cookies.get("kk_recovery_intent")?.value === "admin"))
+      ? "admin"
+      : "customer"
+  request.headers.set(AUTH_AREA_HEADER, area)
+  const authCookies = authCookieOptions(area)
+
   // If Supabase falls back to the Site URL root (e.g. /?code=... or /?error=access_denied&error_code=otp_expired),
   // forward immediately to /auth/callback so the user lands on the proper UI with a clean URL.
   // Never intercept /order-placed?code=... or /track?code=... where `code` is an order code!
@@ -126,6 +140,7 @@ export async function updateSession(request: NextRequest) {
   if (!isSupabaseConfigured) return response
 
   const supabase = createServerClient(supabaseConfig.url, supabaseConfig.anonKey, {
+    ...(authCookies ? { cookieOptions: authCookies } : {}),
     cookies: {
       getAll() {
         return request.cookies.getAll()

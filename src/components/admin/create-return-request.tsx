@@ -19,8 +19,10 @@ import {
 import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useRef, useState, useTransition } from "react"
 import { toast } from "sonner"
-import { TextAreaField, TextField } from "@/components/form"
+import { SelectField, SwitchField, TextAreaField, TextField } from "@/components/form"
 import { useBlockWhile } from "@/components/shared/busy-overlay"
+import { usePincodeLookup } from "@/components/shared/use-pincode-lookup"
+import { joinCityState, STATE_OPTIONS, type IndianState } from "@/features/location/states"
 import { ProductImage } from "@/components/store/product-image"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -31,7 +33,7 @@ import { netReturnRefund } from "@/features/orders/refund"
 import { returnableQuantities, returnLineKey } from "@/features/orders/returns"
 import type { OrderItem, OrderReturn, ReturnResolutionType } from "@/features/orders/types"
 import { useToastAfter } from "@/hooks/use-toast-after"
-import { formatPrice } from "@/lib/format"
+import { formatPrice, normalizeIndianPhone } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { LIMITS, PATTERNS } from "@/lib/validation"
 import styles from "./admin-orders.module.css"
@@ -87,7 +89,14 @@ export function CreateReturnRequest({
   const [reason, setReason] = useState<string>("")
   const [details, setDetails] = useState("")
   const [refundUpiId, setRefundUpiId] = useState("")
-  const [altPickupAddress, setAltPickupAddress] = useState("")
+  const [useAltPickup, setUseAltPickup] = useState(false)
+  const [pickupName, setPickupName] = useState("")
+  const [pickupPhone, setPickupPhone] = useState("")
+  const [pickupPincode, setPickupPincode] = useState("")
+  const [pickupCity, setPickupCity] = useState("")
+  const [pickupState, setPickupState] = useState<IndianState | "">("")
+  const [pickupLine, setPickupLine] = useState("")
+  const [step3Attempted, setStep3Attempted] = useState(false)
   const [step1Attempted, setStep1Attempted] = useState(false)
   const [step2Attempted, setStep2Attempted] = useState(false)
   const [touched, setTouched] = useState<Record<string, boolean>>({})
@@ -114,12 +123,57 @@ export function CreateReturnRequest({
     setReason("")
     setDetails("")
     setRefundUpiId("")
-    setAltPickupAddress("")
+    setUseAltPickup(false)
+    setPickupName("")
+    setPickupPhone("")
+    setPickupPincode("")
+    setPickupCity("")
+    setPickupState("")
+    setPickupLine("")
+    setStep3Attempted(false)
     setStep1Attempted(false)
     setStep2Attempted(false)
     setTouched({})
     setServerFieldErrors({})
   }, [])
+
+  const pickupArea = usePincodeLookup({
+    pincode: pickupPincode,
+    getCity: () => pickupCity,
+    setCity: (city) => setPickupCity(city),
+    getState: () => pickupState,
+    setState: (state) => setPickupState(state as IndianState),
+  })
+  const pickupPhoneDigits = normalizeIndianPhone(pickupPhone)
+  const pickupErrors = {
+    name:
+      pickupName.trim().length < LIMITS.personName.min
+        ? "Enter contact name"
+        : !PATTERNS.personName.test(pickupName.trim())
+          ? "Use letters, spaces and basic punctuation only"
+          : undefined,
+    phone: !pickupPhoneDigits ? "Enter a valid 10-digit mobile number" : undefined,
+    pincode: !/^\d{6}$/.test(pickupPincode.trim()) ? "Enter a valid 6-digit pincode" : (pickupArea.error ?? undefined),
+    city:
+      pickupCity.trim().length < LIMITS.city.min
+        ? "Enter city / district"
+        : !PATTERNS.city.test(pickupCity.trim())
+          ? "Letters, spaces and basic punctuation only"
+          : undefined,
+    state: !pickupState ? "Select state" : undefined,
+    address:
+      pickupLine.trim().length < LIMITS.address.min
+        ? `Enter the full address (at least ${LIMITS.address.min} characters): house / flat, street, area`
+        : undefined,
+  }
+  const pickupInvalid = useAltPickup && Object.values(pickupErrors).some(Boolean)
+  const pickupSummary = (() => {
+    if (!useAltPickup || pickupInvalid || !pickupPhoneDigits || !pickupState) return undefined
+    const prefix = `${pickupName.trim().slice(0, 40)} (+91 ${pickupPhoneDigits}), `
+    const suffix = `, ${joinCityState(pickupCity.trim(), pickupState).slice(0, 45)} - ${pickupPincode.trim()}`
+    const maxAddr = Math.max(30, 215 - prefix.length - suffix.length)
+    return `${prefix}${pickupLine.trim().slice(0, maxAddr)}${suffix}`
+  })()
 
   const left = useMemo(() => returnableQuantities(items, returns), [items, returns])
   const lines = useMemo(() => {
@@ -254,6 +308,16 @@ export function CreateReturnRequest({
       setStep(2)
       return
     }
+    if (pickupInvalid) {
+      setErrorShakeKey((k) => k + 1)
+      setStep3Attempted(true)
+      setTimeout(() => {
+        const el = document.querySelector<HTMLElement>("[data-slot='alt-pickup-form'] [aria-invalid='true']")
+        el?.scrollIntoView({ behavior: "smooth", block: "center" })
+        el?.focus({ preventScroll: true })
+      }, 50)
+      return
+    }
     startTransition(async () => {
       const formattedPref =
         resolutionType === "exchange"
@@ -268,7 +332,7 @@ export function CreateReturnRequest({
         items: payload,
         reason,
         details: details.trim() || undefined,
-        pickupAddress: altPickupAddress.trim() || undefined,
+        pickupAddress: pickupSummary,
         refundUpiId: resolutionType === "refund" && cleanRefundUpi ? cleanRefundUpi : undefined,
         resolutionType,
         exchangePreference: formattedPref,
@@ -756,21 +820,92 @@ export function CreateReturnRequest({
                           : `Exchange · ${cleanExchangePref}`}
                     </dd>
                   </div>
+                  <div className={styles.reviewSummaryRow}>
+                    <dt className={styles.reviewSummaryTerm}>Pickup</dt>
+                    <dd className={styles.reviewSummaryVal}>{pickupSummary ?? "Order's delivery address"}</dd>
+                  </div>
                 </dl>
               </div>
 
               <div className={styles.altPickupFieldCard}>
                 <p className={styles.altPickupFieldTitle}>
-                  <MapPinIcon className={styles.altPickupPinSvg} aria-hidden /> Pickup address (optional)
+                  <MapPinIcon className={styles.altPickupPinSvg} aria-hidden /> Pickup address
                 </p>
-                <TextAreaField
-                  label="Alternate pickup address"
-                  rows={2}
-                  maxLength={160}
-                  placeholder="Leave blank to use the order's delivery address"
-                  value={altPickupAddress}
-                  onChange={(e) => setAltPickupAddress(e.target.value)}
+                <SwitchField
+                  label="Pick up from a different address"
+                  description="Off: the courier collects from the order's delivery address."
+                  checked={useAltPickup}
+                  onCheckedChange={(on) => {
+                    setUseAltPickup(on)
+                    if (!on) setStep3Attempted(false)
+                  }}
                 />
+                {useAltPickup && (
+                  <div className={styles.altPickupForm} data-slot="alt-pickup-form">
+                    <div className={styles.altPickupGrid}>
+                      <TextField
+                        label="Contact name *"
+                        kind="personName"
+                        fieldSize="md"
+                        value={pickupName}
+                        onChange={(e) => setPickupName(e.target.value)}
+                        onBlur={() => markTouched("pickupName")}
+                        error={step3Attempted || touched.pickupName ? pickupErrors.name : undefined}
+                      />
+                      <TextField
+                        label="Mobile number *"
+                        kind="phone"
+                        leading="+91"
+                        fieldSize="md"
+                        value={pickupPhone}
+                        onChange={(e) => setPickupPhone(e.target.value)}
+                        onBlur={() => markTouched("pickupPhone")}
+                        error={step3Attempted || touched.pickupPhone ? pickupErrors.phone : undefined}
+                      />
+                      <TextField
+                        label="Pincode *"
+                        kind="pincode"
+                        fieldSize="md"
+                        value={pickupPincode}
+                        onChange={(e) => setPickupPincode(e.target.value)}
+                        onBlur={() => markTouched("pickupPincode")}
+                        hint={pickupArea.hint}
+                        error={step3Attempted || touched.pickupPincode || pickupPincode.length === 6 ? pickupErrors.pincode : undefined}
+                      />
+                      <TextField
+                        label="City / District *"
+                        kind="city"
+                        fieldSize="md"
+                        value={pickupCity}
+                        onChange={(e) => setPickupCity(e.target.value)}
+                        onBlur={() => markTouched("pickupCity")}
+                        error={step3Attempted || touched.pickupCity ? pickupErrors.city : undefined}
+                      />
+                    </div>
+                    <SelectField
+                      label="State *"
+                      placeholder="Select state"
+                      fieldSize="md"
+                      value={pickupState}
+                      onValueChange={(val) => {
+                        setPickupState(val as IndianState)
+                        markTouched("pickupState")
+                      }}
+                      options={STATE_OPTIONS}
+                      error={step3Attempted || touched.pickupState ? pickupErrors.state : undefined}
+                    />
+                    <TextAreaField
+                      label="Full address *"
+                      rows={2}
+                      maxLength={120}
+                      placeholder="House / flat no., building, street, area & landmark"
+                      value={pickupLine}
+                      onChange={(e) => setPickupLine(e.target.value)}
+                      onBlur={() => markTouched("pickupLine")}
+                      error={step3Attempted || touched.pickupLine ? pickupErrors.address : undefined}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           )}

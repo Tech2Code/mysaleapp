@@ -5,6 +5,7 @@ import { z } from "zod"
 import { assertActiveCustomer, getCurrentUser } from "@/features/auth/guards"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { normalizeIndianPhone } from "@/lib/format"
+import { changedColumns } from "@/lib/changed-columns"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { joinCityState } from "@/features/location/states"
 import { addressSchema } from "./schema"
@@ -53,14 +54,16 @@ export async function saveAddress(id: string | null, input: unknown): Promise<Ac
     pincode: a.pincode,
   }
 
+  // Editing: write only the columns that changed.
+  const current = id
+    ? (await supabase.from("addresses").select("*").eq("id", id).eq("user_id", user.id).maybeSingle<Record<string, unknown>>()).data
+    : null
+  const patch = changedColumns({ ...row, ...(a.isDefault ? {} : { is_default: false }) }, current)
+
   const { data: saved, error } = id
-    ? await supabase
-        .from("addresses")
-        .update({ ...row, ...(a.isDefault ? {} : { is_default: false }) })
-        .eq("id", id)
-        .eq("user_id", user.id)
-        .select("id")
-        .maybeSingle<{ id: string }>()
+    ? Object.keys(patch).length === 0 && current
+      ? { data: { id }, error: null }
+      : await supabase.from("addresses").update(patch).eq("id", id).eq("user_id", user.id).select("id").maybeSingle<{ id: string }>()
     : await supabase.from("addresses").insert({ ...row, user_id: user.id, is_default: false }).select("id").single<{ id: string }>()
 
   if (error) {

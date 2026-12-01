@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js"
 import { NextResponse, type NextRequest } from "next/server"
 import { siteConfig } from "@/config/site"
+import { saveProfileFields } from "@/features/account/profile-row"
 import { signPasswordResetCookie } from "@/features/auth/guards"
 import { normalizeIndianPhone } from "@/lib/format"
 import { safeNextPath } from "@/lib/safe-redirect"
@@ -47,7 +48,7 @@ export async function GET(request: NextRequest) {
     userId?: string
   ) => {
     const targetUrl = new URL(target, base)
-    if (otpType === "email_change" && (targetUrl.pathname === "/admin/account" || targetUrl.pathname === "/account/profile")) {
+    if (otpType === "email_change" && (targetUrl.pathname === "/admin/account" || targetUrl.pathname === "/account/profile" || targetUrl.pathname === "/account/profile/personal")) {
       targetUrl.searchParams.set("email_changed", "1")
     }
     if (mode === "admin-recovery") {
@@ -100,8 +101,7 @@ export async function GET(request: NextRequest) {
         .eq("id", user.id)
         .maybeSingle<{ full_name: string | null; phone: string | null }>()
       if ((!existing?.full_name && metaName) || (!existing?.phone && metaPhone)) {
-        await supabase.from("profiles").upsert({
-          id: user.id,
+        await saveProfileFields(supabase, user.id, {
           full_name: cleanMetaName(existing?.full_name) || metaName,
           phone: existing?.phone || metaPhone,
         })
@@ -191,7 +191,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Step 1 of Supabase's two-step email change redirects with `?message=...` (or `#message=...`) and neither `code` nor `error`.
-  if (!code && !tokenHash && !oauthError && (nextPathname === "/admin/account" || nextPathname === "/account/profile")) {
+  if (!code && !tokenHash && !oauthError && (nextPathname === "/admin/account" || nextPathname === "/account/profile" || nextPathname === "/account/profile/personal")) {
     const accountUrl = new URL(nextPathname, base)
     if (infoMessage && /confirmation link|other email|confirm/i.test(infoMessage)) {
       accountUrl.searchParams.set("message", "email_step_1")
@@ -207,7 +207,7 @@ export async function GET(request: NextRequest) {
     Boolean(tokenHash)
 
   // Email-change confirmation links return to the profile page where EmailForm / ProfileFormInner shows the banner.
-  if (nextPathname === "/admin/account" || nextPathname === "/account/profile") {
+  if (nextPathname === "/admin/account" || nextPathname === "/account/profile" || nextPathname === "/account/profile/personal") {
     const errUrl = new URL(nextPathname, base)
     errUrl.searchParams.set("error_description", errorDescription || "expired")
     return clearIntentAndRedirect(errUrl)

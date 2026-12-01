@@ -4,8 +4,9 @@ import { ArrowLeftIcon, ChevronRightIcon, PackageIcon, ReceiptTextIcon } from "l
 import Link from "next/link"
 import { AddressBook } from "@/components/account/address-book"
 import { ProfileOrSettingsView } from "@/components/account/account-nav"
-import { ProfileForm } from "@/components/account/profile-form"
-import { CustomerOrdersFilterBar, type CustomerOrderFilters, type CustomerOrderRenderItem } from "@/components/admin/order-filters"
+import { DeactivateSection, PasswordSection, PersonalDetailsSection, PrivacySection, ProfileAuthSync } from "@/components/account/profile-form"
+import { ProfileHub, ProfileSectionShell, type ProfileSectionSlug } from "@/components/account/profile-sections"
+import { CustomerOrdersFilterBar, type CustomerOrderFilters, type CustomerOrderRenderItem } from "@/components/account/customer-orders-filter"
 import { CancellationNotice } from "@/components/shared/cancellation-notice"
 import { CopyButton } from "@/components/shared/copy-button"
 import { RefreshButton } from "@/components/shared/refresh-button"
@@ -23,7 +24,6 @@ import type { Profile } from "@/features/account/schema"
 import type { Address } from "@/features/addresses/types"
 import { describeHours, formatDeadline, paymentDeadline } from "@/features/orders/deadline"
 import { placeholderOrders } from "@/features/orders/placeholders"
-import type { CustomerOrderStatusCounts } from "@/features/orders/queries"
 import { canRequestAgain, customerStatusLine, stageInputOf } from "@/features/orders/returns"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
 import { isAwaitingPayment, STATUS_META, stripOrderPrefix, type Order, type OrderWithHistory } from "@/features/orders/types"
@@ -89,14 +89,14 @@ function MyOrdersEmpty({
       <p className={styles.emptyCopy}>
         {isFiltered
           ? showAllTimeButton
-            ? "Try switching the status tab above, or select Full FY / All time to see older orders."
-            : "Try switching the status tab above or clearing your search query."
+            ? "No orders found in this period. Open the filter and choose a longer period, or view all-time orders."
+            : "Open the filter and try a different status, or clear your search."
           : "Orders you place while signed in appear here. Guest orders can be tracked with their order code."}
       </p>
       {(showAllTimeButton || !isFiltered) && (
         <div className={styles.emptyActionsRow}>
           {showAllTimeButton && (
-            <Link href="/account/orders?year=all" className={cn(buttonVariants({ variant: "secondary" }), styles.pillBtnPx20)}>
+            <Link href="/account/orders?period=all" className={cn(buttonVariants({ variant: "secondary" }), styles.pillBtnPx20)}>
               View all-time orders
             </Link>
           )}
@@ -115,14 +115,12 @@ export function MyOrdersView({
   orders,
   shop,
   filters,
-  statusCounts,
 }: {
   orders: Order[]
   shop: StoreSettings
   filters?: CustomerOrderFilters
-  statusCounts?: CustomerOrderStatusCounts
 }) {
-  const isPeriodFiltered = Boolean(filters?.year && filters.year !== "all")
+  const isPeriodFiltered = filters?.period !== "all"
   const items: CustomerOrderRenderItem[] = orders.map((o) => {
     const cancelRefundDue = o.status === "cancelled" && (o.paymentStatus === "paid" || o.paymentStatus === "submitted")
     const hasRefund =
@@ -180,11 +178,9 @@ export function MyOrdersView({
     <section>
       <h2 className={styles.ordersHeading}>My orders</h2>
       <CustomerOrdersFilterBar
-        year={filters?.year}
-        month={filters?.month}
+        period={filters?.period}
         status={filters?.status}
         today={filters?.today}
-        statusCounts={statusCounts}
         items={items}
         emptyPeriodNode={<MyOrdersEmpty isFiltered={isPeriodFiltered} showAllTimeButton={isPeriodFiltered} />}
         emptyTabNode={<MyOrdersEmpty isFiltered={true} showAllTimeButton={isPeriodFiltered} />}
@@ -348,6 +344,18 @@ export function InvoicePageView({ order, shop, backHref }: { order: Order; shop:
 
 // ---------------------------------------------------------------- profile
 
+/** One profile section as its own page (/account/profile/personal | password | privacy | deactivate). */
+export function ProfileSectionView({ section, profile }: { section: ProfileSectionSlug; profile: Profile }) {
+  return (
+    <ProfileSectionShell active={section} profile={profile}>
+      {section === "personal" && <PersonalDetailsSection profile={profile} />}
+      {section === "password" && <PasswordSection profile={profile} />}
+      {section === "privacy" && <PrivacySection />}
+      {section === "deactivate" && <DeactivateSection />}
+    </ProfileSectionShell>
+  )
+}
+
 export function ProfileView({ profile, addresses }: { profile: Profile; addresses: Address[] }) {
   return (
     <ProfileOrSettingsView
@@ -355,7 +363,8 @@ export function ProfileView({ profile, addresses }: { profile: Profile; addresse
         <section>
           <h2 className={styles.ordersHeading}>Profile</h2>
           <p className={styles.profileHeaderLead}>Manage your personal details, contact number, and login password.</p>
-          <ProfileForm profile={profile} />
+          <ProfileAuthSync profile={profile} />
+          <ProfileHub profile={profile} />
         </section>
       }
       addressesContent={

@@ -1,20 +1,19 @@
 "use client"
 
-import { CheckCircle2Icon, ChevronRightIcon, CircleDashedIcon, Loader2Icon, RocketIcon, Trash2Icon, TriangleAlertIcon, type LucideIcon } from "lucide-react"
+import { CheckCircle2Icon, ChevronLeftIcon, ChevronRightIcon, CircleDashedIcon, Loader2Icon, RocketIcon, Trash2Icon, TriangleAlertIcon, type LucideIcon } from "lucide-react"
 import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
-import { Suspense, useCallback, useEffect, useLayoutEffect, useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
+import { useCallback, useLayoutEffect, useState, useTransition } from "react"
 import { toast } from "sonner"
 import { TextField } from "@/components/form"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { resetStoreData } from "@/features/settings/launch-actions"
 import { RESET_CONFIRM_WORD, RESET_SCOPE_INFO, RESET_SCOPES, type LaunchCounts, type ResetScope } from "@/features/settings/launch"
 import type { ChecklistItem } from "@/features/settings/launch-queries"
 import { cn } from "@/lib/utils"
 import { useBlockWhile } from "@/components/shared/busy-overlay"
-import { useMediaQuery } from "@/hooks/use-media-query"
+import { useSectionNav } from "@/hooks/use-section-nav"
 import { useToastAfter } from "@/hooks/use-toast-after"
 import styles from "./admin-views.module.css"
 
@@ -26,32 +25,12 @@ const COUNT_LABEL: Record<ResetScope, (c: LaunchCounts) => string> = {
 
 type LaunchSectionId = "checklist" | "reset"
 
-const ALL_LAUNCH_SECTIONS: ReadonlySet<string> = new Set(["checklist", "reset"])
-
-function LaunchSectionQuerySync({ onSelect }: { onSelect: (id: LaunchSectionId) => void }) {
-  const searchParams = useSearchParams()
-  const sectionParam = searchParams.get("section")
-
-  useEffect(() => {
-    if (!sectionParam || !ALL_LAUNCH_SECTIONS.has(sectionParam)) return
-    onSelect(sectionParam as LaunchSectionId)
-    if (typeof window !== "undefined") {
-      const next = new URLSearchParams(window.location.search)
-      next.delete("section")
-      const qs = next.toString()
-      window.history.replaceState(window.history.state, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
-    }
-  }, [sectionParam, onSelect])
-
-  return null
-}
+const LAUNCH_SECTION_IDS = ["checklist", "reset"] as const satisfies readonly LaunchSectionId[]
 
 /** Launch checklist + the "clear test data" tool in the unified Settings Hub layout (desktop 2-col + mobile full-screen Dialog). */
-export function LaunchPanel({ counts, checklist }: { counts: LaunchCounts; checklist: ChecklistItem[] }) {
+export function LaunchPanel({ counts, checklist, initialSection }: { counts: LaunchCounts; checklist: ChecklistItem[]; initialSection?: string | null }) {
   const router = useRouter()
-  const isMobile = useMediaQuery("(max-width: 959.98px)")
-  const [activeSection, setActiveSection] = useState<LaunchSectionId>("checklist")
-  const [mobileDetailOpen, setMobileDetailOpen] = useState(false)
+  const { activeSection, detailOpen, select, closeDetail } = useSectionNav(LAUNCH_SECTION_IDS, "checklist", initialSection)
   const [scopes, setScopes] = useState<ResetScope[]>(["orders", "customers"])
   const [confirm, setConfirm] = useState("")
   const [confirmError, setConfirmError] = useState<string | null>(null)
@@ -63,7 +42,6 @@ export function LaunchPanel({ counts, checklist }: { counts: LaunchCounts; check
     return () => {
       setConfirm("")
       setConfirmError(null)
-      setMobileDetailOpen(false)
     }
   }, [])
 
@@ -72,9 +50,8 @@ export function LaunchPanel({ counts, checklist }: { counts: LaunchCounts; check
       setConfirm("")
       setConfirmError(null)
     }
-    setActiveSection(id)
-    setMobileDetailOpen(true)
-  }, [])
+    select(id)
+  }, [select])
 
   const doneCount = checklist.filter((c) => c.done).length
   const ready = checklist.every((c) => c.done)
@@ -248,11 +225,7 @@ export function LaunchPanel({ counts, checklist }: { counts: LaunchCounts; check
   }
 
   return (
-    <div className={styles.settingsWorkspace}>
-      <Suspense fallback={null}>
-        <LaunchSectionQuerySync onSelect={selectSection} />
-      </Suspense>
-
+    <div className={styles.settingsWorkspace} data-detail={detailOpen ? "open" : "closed"}>
       <nav aria-label="Data and launch sections" className={styles.settingsNavCol}>
         <div className={styles.settingsNavGroup}>
           <p className={styles.settingsGroupLabel}>Store readiness</p>
@@ -296,43 +269,20 @@ export function LaunchPanel({ counts, checklist }: { counts: LaunchCounts; check
         </div>
       </nav>
 
-      {!isMobile && (
-        <div
-          id={`launch-panel-${activeSection}`}
-          role="tabpanel"
-          aria-labelledby={`launch-tab-${activeSection}`}
-          className={styles.settingsPaneCol}
-        >
-          <div className={styles.settingsSectionStack}>{renderSectionContent()}</div>
-        </div>
-      )}
-
-      {isMobile && (
-        <Dialog
-          open={mobileDetailOpen}
-          onOpenChange={(next) => {
-            if (!pending) {
-              if (!next) {
-                setConfirm("")
-                setConfirmError(null)
-              }
-              setMobileDetailOpen(next)
-            }
-          }}
-        >
-          <DialogContent mobileFullScreen className={styles.settingsMobileDialog}>
-            <DialogHeader>
-              <DialogTitle>{activeNavItem.title}</DialogTitle>
-              <DialogDescription className={styles.srOnly}>
-                {activeNavItem.title}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogBody resetScrollKey={activeSection} className={styles.settingsMobileDialogBody}>
-              {renderSectionContent()}
-            </DialogBody>
-          </DialogContent>
-        </Dialog>
-      )}
+      <div
+        id={`launch-panel-${activeSection}`}
+        role="tabpanel"
+        aria-labelledby={`launch-tab-${activeSection}`}
+        className={styles.settingsPaneCol}
+      >
+          <div className={styles.settingsPaneHeader}>
+            <button type="button" onClick={closeDetail} className={styles.settingsBackBtn}>
+              <ChevronLeftIcon className={styles.iconMd} aria-hidden="true" /> Data &amp; launch
+            </button>
+            <h2 className={styles.settingsPaneTitle}>{activeNavItem.title}</h2>
+          </div>
+        <div className={styles.settingsSectionStack}>{renderSectionContent()}</div>
+      </div>
     </div>
   )
 }

@@ -103,7 +103,8 @@ export function PriceBreakdown({
         </div>
       </dl>
 
-      {totalSaved > 0 && (
+      {/* With only a promo the "Promo discount" line above already states the amount: repeat it only when delivery savings add to it. */}
+      {totalSaved > 0 && totalSaved !== promoSaved && (
         <p className={styles.savingsBannerRow}>
           <SparklesIcon className={styles.sparkleSvg} aria-hidden />
           <span>You saved {formatPrice(totalSaved)} on this order</span>

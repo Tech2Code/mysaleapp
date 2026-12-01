@@ -184,6 +184,44 @@ const optionalPositiveInt = (max: number, label: string) =>
       .nullable()
   )
 
+/** Everything about a promo code except its code and expiry (shared by create and edit). */
+const promoTerms = {
+  description: v.optionalText(140),
+  discountType: z.enum(["percent", "flat"]),
+  discountValue: v.money(50000, "Enter the discount value"),
+  minOrderAmount: v.money(LIMITS.money.max, "Enter the minimum order amount (0 = none)"),
+  maxDiscountAmount: optionalPositiveMoney(50000, "Enter a positive maximum discount cap"),
+  maxUses: optionalPositiveInt(100000, "Enter a positive usage limit"),
+  /** Listed to customers at checkout ("Show to customers"). */
+  isPublic: z.boolean().default(false),
+}
+
+const blankToNull = (x: unknown) => (typeof x === "string" && x.trim() === "" ? null : x)
+const futureExpiry = z.preprocess(blankToNull, v.isoDate().refine((d) => d >= todayIST(), "Pick today or a future expiry date").nullable())
+
+function checkPromoTerms(
+  val: { discountType: "percent" | "flat"; discountValue: number; minOrderAmount: number },
+  ctx: z.RefinementCtx
+) {
+  if (val.discountValue <= 0) {
+    ctx.addIssue({ code: "custom", path: ["discountValue"], message: "Discount must be greater than 0" })
+  }
+  if (val.discountType === "percent" && (val.discountValue < 1 || val.discountValue > 90)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["discountValue"],
+      message: "Percentage discount must be between 1% and 90%",
+    })
+  }
+  if (val.discountType === "flat" && val.minOrderAmount <= val.discountValue) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["minOrderAmount"],
+      message: "Minimum order must be greater than the flat ₹ discount",
+    })
+  }
+}
+
 export const createPromoCodeSchema = z
   .object({
     code: z
@@ -191,39 +229,47 @@ export const createPromoCodeSchema = z
       .trim()
       .toUpperCase()
       .regex(PROMO_CODE_PATTERN, "Use 3–24 letters, numbers, hyphens or underscores (e.g. WELCOME10)"),
-    description: v.optionalText(140),
-    discountType: z.enum(["percent", "flat"]),
-    discountValue: v.money(50000, "Enter the discount value"),
-    minOrderAmount: v.money(LIMITS.money.max, "Enter the minimum order amount (0 = none)"),
-    maxDiscountAmount: optionalPositiveMoney(50000, "Enter a positive maximum discount cap"),
-    maxUses: optionalPositiveInt(100000, "Enter a positive usage limit"),
-    expiresAt: z.preprocess(
-      (x) => (typeof x === "string" && x.trim() === "" ? null : x),
-      v.isoDate().refine((d) => d >= todayIST(), "Pick today or a future expiry date").nullable()
-    ),
+    ...promoTerms,
+    expiresAt: futureExpiry,
   })
-  .superRefine((val, ctx) => {
-    if (val.discountValue <= 0) {
-      ctx.addIssue({ code: "custom", path: ["discountValue"], message: "Discount must be greater than 0" })
-    }
-    if (val.discountType === "percent" && (val.discountValue < 1 || val.discountValue > 90)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["discountValue"],
-        message: "Percentage discount must be between 1% and 90%",
-      })
-    }
-    if (val.discountType === "flat" && val.minOrderAmount <= val.discountValue) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["minOrderAmount"],
-        message: "Minimum order must be greater than the flat ₹ discount",
-      })
-    }
-  })
+  .superRefine(checkPromoTerms)
 
 export type CreatePromoCodeInput = z.input<typeof createPromoCodeSchema>
 export type CreatePromoCodeValues = z.output<typeof createPromoCodeSchema>
+
+/**
+ * Edit a promo code (the code itself never changes: past orders and links refer to it). The expiry may stay in the past
+ * only when it is unchanged (an expired code can still have its text edited); `updatePromoCode` enforces that against the stored value.
+ */
+export const updatePromoCodeSchema = z
+  .object({
+    id: z.uuid(),
+    ...promoTerms,
+    expiresAt: z.preprocess(blankToNull, v.isoDate().nullable()),
+  })
+  .superRefine(checkPromoTerms)
+
+/** The edit form's own schema: the code is shown (read-only) and the id is added when saving. */
+export const editPromoCodeFormSchema = z
+  .object({
+    code: createPromoCodeSchema.shape.code,
+    ...promoTerms,
+    expiresAt: z.preprocess(blankToNull, v.isoDate().nullable()),
+  })
+  .superRefine(checkPromoTerms)
+
+export type UpdatePromoCodeInput = z.input<typeof updatePromoCodeSchema>
+export type UpdatePromoCodeValues = z.output<typeof updatePromoCodeSchema>
+
+/** Change only the validity of a code ("Extend"): a new date from today on, or `null` = never expires. */
+export const extendPromoCodeSchema = z.object({
+  id: z.uuid(),
+  expiresAt: futureExpiry,
+  /** Also switch the code back on when it was disabled. */
+  enable: z.boolean().default(false),
+})
+
+export type ExtendPromoCodeValues = z.output<typeof extendPromoCodeSchema>
 
 export const togglePromoCodeSchema = z.object({
   id: z.uuid(),

@@ -66,6 +66,17 @@ describe("loading.tsx coverage", () => {
   })
 })
 
+describe("loading.tsx does not leak into child routes", () => {
+  it("a loading.tsx never sits in a segment that has nested routes with their own page", () => {
+    // A segment's loading.tsx wraps every child route, so it flashes (e.g. the list skeleton) before the child's own skeleton.
+    // Fix: put the list page + its loading.tsx in a route group, e.g. products/(list)/.
+    const leaking = loadings
+      .filter((l) => pages.some((p) => dirOf(p) !== dirOf(l) && dirOf(p).startsWith(dirOf(l) + sep) && !/[\\/]\([^\\/]+\)$/.test(dirOf(l))))
+      .map(rel)
+    expect(leaking).toEqual([])
+  })
+})
+
 describe("loading.tsx content", () => {
   it.each(loadings.map((l) => [rel(l), l]))("%s only wires placeholders into the page's view", (_name, file) => {
     const code = read(file)

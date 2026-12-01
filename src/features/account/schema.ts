@@ -59,3 +59,8 @@ export const customerPasswordSchema = z
   })
 
 export type CustomerPasswordInput = z.infer<typeof customerPasswordSchema>
+
+/** Download formats for "Your data & privacy" (`exportMyAccountData`). */
+export const EXPORT_FORMATS = ["html", "json", "csv"] as const
+export type ExportFormat = (typeof EXPORT_FORMATS)[number]
+export const exportFormatSchema = z.enum(EXPORT_FORMATS).default("html")

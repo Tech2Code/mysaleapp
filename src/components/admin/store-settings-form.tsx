@@ -3,44 +3,31 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   BadgePercentIcon,
+  ChevronLeftIcon,
   ChevronRightIcon,
-  CopyIcon,
   GlobeIcon,
   IndianRupeeIcon,
-  Loader2Icon,
   MailIcon,
   PaletteIcon,
   PhoneIcon,
-  PlusIcon,
   ReceiptIcon,
   ShoppingCartIcon,
   StoreIcon,
   TicketPercentIcon,
-  Trash2Icon,
   TruckIcon,
   type LucideIcon,
 } from "lucide-react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { Suspense, useCallback, useEffect, useLayoutEffect, useState, useTransition, type ReactNode } from "react"
+import { useRouter } from "next/navigation"
+import { useEffect, useLayoutEffect, useState, useTransition, type ReactNode } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
-import { DateField, FormSelectField, SwitchField, TextAreaField, TextField } from "@/components/form"
-import { ConfirmDialog } from "@/components/shared/confirm-dialog"
+import { FormSelectField, SwitchField, TextAreaField, TextField } from "@/components/form"
 import { usePincodeLookup } from "@/components/shared/use-pincode-lookup"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { siteConfig } from "@/config/site"
 import { DEFAULT_EMAIL_SETTINGS, type EmailSettingsPublic } from "@/features/email/schema"
 import { matchState, STATE_OPTIONS } from "@/features/location/states"
-import { createPromoCode, deletePromoCode, saveStoreSettings, togglePromoCode } from "@/features/settings/actions"
+import { saveStoreSettings } from "@/features/settings/actions"
 import { DEFAULT_SETTINGS } from "@/features/settings/defaults"
 import {
   DEFAULT_CUSTOM_THEME,
@@ -50,24 +37,22 @@ import {
   type ThemePresetId,
 } from "@/features/settings/theme"
 import { EmailSettingsCard } from "./email-settings-card"
+import { PromoCodeManager } from "./promo-code-manager"
 import { ThemeSettingsSection } from "./theme-settings-section"
 import {
-  createPromoCodeSchema,
   storeSettingsSchema,
-  type CreatePromoCodeInput,
-  type CreatePromoCodeValues,
   type StoreSettingsInput,
   type StoreSettingsValues,
 } from "@/features/settings/schema"
 import type { PromoCode, StoreSettings } from "@/features/settings/types"
 import { PAYMENT_GATEWAY_LABEL, PAYMENT_GATEWAY_PROVIDERS, type PaymentGatewayProvider } from "@/features/orders/types"
 import { formatWeightGrams } from "@/features/orders/pricing"
-import { formatDate, formatPrice } from "@/lib/format"
+import { formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { StickySaveBar } from "./sticky-save-bar"
-import { LIMITS, todayIST } from "@/lib/validation"
+import { LIMITS } from "@/lib/validation"
 import { useBlockWhile } from "@/components/shared/busy-overlay"
-import { useMediaQuery } from "@/hooks/use-media-query"
+import { useSectionNav } from "@/hooks/use-section-nav"
 import { useToastAfter } from "@/hooks/use-toast-after"
 import styles from "./admin-views.module.css"
 
@@ -240,7 +225,7 @@ const STORE_FORM_SECTIONS: ReadonlySet<SettingsSectionId> = new Set([
   "shipping",
 ])
 
-const ALL_SETTINGS_SECTIONS: ReadonlySet<string> = new Set([
+const SETTINGS_SECTION_IDS = [
   "store",
   "appearance",
   "contact",
@@ -249,25 +234,7 @@ const ALL_SETTINGS_SECTIONS: ReadonlySet<string> = new Set([
   "shipping",
   "promos",
   "email",
-])
-
-function SettingsSectionQuerySync({ onSelect }: { onSelect: (id: SettingsSectionId) => void }) {
-  const searchParams = useSearchParams()
-  const sectionParam = searchParams.get("section")
-
-  useEffect(() => {
-    if (!sectionParam || !ALL_SETTINGS_SECTIONS.has(sectionParam)) return
-    onSelect(sectionParam as SettingsSectionId)
-    if (typeof window !== "undefined") {
-      const next = new URLSearchParams(window.location.search)
-      next.delete("section")
-      const qs = next.toString()
-      window.history.replaceState(window.history.state, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
-    }
-  }, [sectionParam, onSelect])
-
-  return null
-}
+] as const satisfies readonly SettingsSectionId[]
 
 /**
  * Organised Settings Hub: sticky left navigation on desktop (Shopify/Stripe style)
@@ -280,12 +247,15 @@ export function StoreSettingsWorkspace({
   configuredGateways = [],
   emailSettings = DEFAULT_EMAIL_SETTINGS,
   adminEmail,
+  initialSection,
 }: {
   settings: StoreSettings
   promoCodes?: PromoCode[]
   configuredGateways?: PaymentGatewayProvider[]
   emailSettings?: EmailSettingsPublic
   adminEmail?: string | null
+  /** `?section=` from the URL, read on the server so a refresh renders the same screen. */
+  initialSection?: string | null
 }) {
   const [visitKey, setVisitKey] = useState(0)
   const [baseline, setBaseline] = useState<StoreSettingsInput>(() => toFormValues(settings))
@@ -312,18 +282,9 @@ export function StoreSettingsWorkspace({
       promoCodes={promoCodes}
       emailSettings={emailSettings}
       adminEmail={adminEmail}
+      initialSection={initialSection}
     />
   )
-}
-
-export function StoreSettingsForm({
-  settings,
-  configuredGateways = [],
-}: {
-  settings: StoreSettings
-  configuredGateways?: PaymentGatewayProvider[]
-}) {
-  return <StoreSettingsWorkspace settings={settings} configuredGateways={configuredGateways} />
 }
 
 function StoreSettingsFormInner({
@@ -334,6 +295,7 @@ function StoreSettingsFormInner({
   promoCodes,
   emailSettings,
   adminEmail,
+  initialSection,
 }: {
   baseline: StoreSettingsInput
   onSaved: (next: StoreSettingsInput) => void
@@ -342,11 +304,10 @@ function StoreSettingsFormInner({
   promoCodes: PromoCode[]
   emailSettings: EmailSettingsPublic
   adminEmail?: string | null
+  initialSection?: string | null
 }) {
   const router = useRouter()
-  const isMobile = useMediaQuery("(max-width: 959.98px)")
-  const [activeSection, setActiveSection] = useState<SettingsSectionId>("store")
-  const [mobileDetailOpen, setMobileDetailOpen] = useState(false)
+  const { activeSection, detailOpen, select: selectSection, closeDetail } = useSectionNav(SETTINGS_SECTION_IDS, "store", initialSection)
   const [pending, startTransition] = useTransition()
   useBlockWhile(pending)
   const later = useToastAfter(pending)
@@ -386,11 +347,6 @@ function StoreSettingsFormInner({
     emailSettings.enabled &&
     Boolean(emailSettings.gmailUser) &&
     emailSettings.hasAppPassword
-
-  const selectSection = useCallback((id: SettingsSectionId) => {
-    setActiveSection(id)
-    setMobileDetailOpen(true)
-  }, [])
 
   const [fee, freeAbove, fragileFee, oversizedFee, freeWeightGrams, extraWeightFeePerKg, prefix, description, name, phoneSame, gstOn, regionVal, pincodeVal, paymentModeNow, paymentGatewayNow, themePresetNow, themeCustomNow] = useWatch({
     control: form.control,
@@ -462,8 +418,7 @@ function StoreSettingsFormInner({
     for (const key of fieldKeys) {
       if (key in FIELD_TO_SECTION) {
         const target = FIELD_TO_SECTION[key as keyof StoreSettingsInput]
-        setActiveSection(target)
-        setMobileDetailOpen(true)
+        selectSection(target)
         break
       }
     }
@@ -653,13 +608,13 @@ function StoreSettingsFormInner({
   const activeNavItem = navGroups.flatMap((g) => g.items).find((item) => item.id === activeSection) ?? navGroups[0].items[0]
 
   const handleCancelForm = () => {
-    if (isMobile && !sectionDirty[activeSection]) {
-      setMobileDetailOpen(false)
+    if (!sectionDirty[activeSection]) {
+      closeDetail()
       return
     }
     form.reset(baseline)
     primeArea(String(baseline.pincode ?? ""), String(baseline.city ?? ""), String(baseline.region ?? ""))
-    if (isMobile) setMobileDetailOpen(false)
+    closeDetail()
   }
 
   const storeFormPanels = (
@@ -1061,11 +1016,7 @@ function StoreSettingsFormInner({
   )
 
   return (
-    <div className={styles.settingsWorkspace}>
-      <Suspense fallback={null}>
-        <SettingsSectionQuerySync onSelect={selectSection} />
-      </Suspense>
-
+    <div className={styles.settingsWorkspace} data-detail={detailOpen ? "open" : "closed"}>
       <nav aria-label="Settings sections" className={styles.settingsNavCol}>
         {isDirty && firstDirtySection && (
           <div className={styles.settingsHubUnsavedBar} role="status">
@@ -1155,13 +1106,24 @@ function StoreSettingsFormInner({
         ))}
       </nav>
 
-      {!isMobile && (
-        <div
-          id={`settings-panel-${activeSection}`}
-          role="tabpanel"
-          aria-labelledby={`settings-tab-${activeSection}`}
-          className={styles.settingsPaneCol}
-        >
+      <div
+        id={`settings-panel-${activeSection}`}
+        role="tabpanel"
+        aria-labelledby={`settings-tab-${activeSection}`}
+        className={styles.settingsPaneCol}
+      >
+        <div className={styles.settingsPaneHeader}>
+          <button type="button" onClick={closeDetail} className={styles.settingsBackBtn}>
+            <ChevronLeftIcon className={styles.iconMd} aria-hidden="true" /> Settings
+          </button>
+          <h2 className={styles.settingsPaneTitle}>{activeNavItem.title}</h2>
+          {sectionDirty[activeSection] && (
+            <span className={styles.editedPill}>
+              <span className={styles.editedDot} aria-hidden />
+              Edited
+            </span>
+          )}
+        </div>
           {!isStoreFormSection && isDirty && firstDirtySection && (
             <div className={styles.settingsUnsavedBanner} role="status">
               <p className={styles.settingsUnsavedText}>
@@ -1202,503 +1164,7 @@ function StoreSettingsFormInner({
               defaultRecipient={adminEmail ?? settings.email}
             />
           )}
-        </div>
-      )}
-
-      {isMobile && (
-        <Dialog
-          open={mobileDetailOpen}
-          onOpenChange={(next) => {
-            if (!pending) setMobileDetailOpen(next)
-          }}
-        >
-          <DialogContent mobileFullScreen className={styles.settingsMobileDialog}>
-            <DialogHeader>
-              <div className={styles.settingsMobileTitleRow}>
-                <DialogTitle>{activeNavItem.title}</DialogTitle>
-                {sectionDirty[activeSection] && (
-                  <span className={styles.editedPill}>
-                    <span className={styles.editedDot} aria-hidden />
-                    Edited
-                  </span>
-                )}
-              </div>
-              <DialogDescription className={styles.srOnly}>
-                Edit {activeNavItem.title} settings
-              </DialogDescription>
-            </DialogHeader>
-
-            {isStoreFormSection ? (
-              <form onSubmit={onSubmit} noValidate>
-                <DialogBody resetScrollKey={activeSection} className={styles.settingsMobileDialogBody}>
-                  {storeFormPanels}
-                </DialogBody>
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="lg"
-                    disabled={pending}
-                    onClick={handleCancelForm}
-                    className={styles.settingsMobileFooterBtn}
-                  >
-                    {sectionDirty[activeSection] ? "Cancel" : "Close"}
-                  </Button>
-                  <Button
-                    type="submit"
-                    size="lg"
-                    disabled={pending || !isDirty}
-                    className={styles.settingsMobileFooterBtn}
-                  >
-                    {pending && <Loader2Icon className={styles.spinIcon} />} Save settings
-                  </Button>
-                </DialogFooter>
-              </form>
-            ) : (
-              <DialogBody resetScrollKey={activeSection} className={styles.settingsMobileDialogBody}>
-                {isDirty && firstDirtySection && (
-                  <div className={styles.settingsUnsavedBanner} role="status">
-                    <p className={styles.settingsUnsavedText}>
-                      <span className={styles.editedDot} aria-hidden />
-                      You have unsaved changes in Store Settings
-                    </p>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => selectSection(firstDirtySection)}
-                      className={styles.settingsUnsavedBtn}
-                    >
-                      Review &amp; save
-                    </Button>
-                  </div>
-                )}
-                {activeSection === "promos" && <PromoCodeManager promoCodes={promoCodes} />}
-                {activeSection === "email" && (
-                  <EmailSettingsCard
-                    initialSettings={emailSettings}
-                    shopName={settings.shopName}
-                    defaultRecipient={adminEmail ?? settings.email}
-                  />
-                )}
-              </DialogBody>
-            )}
-          </DialogContent>
-        </Dialog>
-      )}
-    </div>
-  )
-}
-
-const DISCOUNT_TYPE_OPTIONS = [
-  { value: "percent", label: "Percentage off (%)" },
-  { value: "flat", label: "Flat discount (₹)" },
-]
-
-export function PromoCodeManager({ promoCodes }: { promoCodes: PromoCode[] }) {
-  const router = useRouter()
-  const [createOpen, setCreateOpen] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState<PromoCode | null>(null)
-  const [pending, startTransition] = useTransition()
-  const [togglingId, setTogglingId] = useState<string | null>(null)
-  const [today, setToday] = useState<string | undefined>(undefined)
-  useBlockWhile(pending)
-  const later = useToastAfter(pending)
-
-  useEffect(() => {
-    const nowDay = todayIST()
-    queueMicrotask(() => setToday(nowDay))
-  }, [])
-
-  const form = useForm<CreatePromoCodeInput, unknown, CreatePromoCodeValues>({
-    resolver: zodResolver(createPromoCodeSchema),
-    defaultValues: {
-      code: "",
-      description: "",
-      discountType: "percent",
-      discountValue: 10,
-      minOrderAmount: 0,
-      maxDiscountAmount: null,
-      maxUses: null,
-      expiresAt: null,
-    },
-  })
-  const { errors } = form.formState
-  const discountType = useWatch({ control: form.control, name: "discountType" })
-  const expiresAtVal = useWatch({ control: form.control, name: "expiresAt" })
-
-  useEffect(() => {
-    if (discountType === "flat") {
-      form.setValue("maxDiscountAmount", null)
-      form.clearErrors("maxDiscountAmount")
-    }
-  }, [discountType, form])
-
-  useLayoutEffect(() => {
-    return () => {
-      setCreateOpen(false)
-      setDeleteTarget(null)
-      form.reset()
-    }
-  }, [form])
-
-  const onCreateSubmit = form.handleSubmit((values) => {
-    startTransition(async () => {
-      const res = await createPromoCode(values)
-      if (!res.ok) {
-        toast.error(res.error)
-        for (const [field, messages] of Object.entries(res.fieldErrors ?? {})) {
-          if (messages?.[0] && field in values) {
-            form.setError(field as keyof CreatePromoCodeInput, { message: messages[0] })
-          }
-        }
-        return
-      }
-      later(() => {
-        setCreateOpen(false)
-        form.reset({
-          code: "",
-          description: "",
-          discountType: "percent",
-          discountValue: 10,
-          minOrderAmount: 0,
-          maxDiscountAmount: null,
-          maxUses: null,
-          expiresAt: null,
-        })
-        toast.success(`Promo code ${values.code} created.`)
-      })
-      router.refresh()
-    })
-  })
-
-  const handleToggle = (promo: PromoCode, nextActive: boolean) => {
-    setTogglingId(promo.id)
-    startTransition(async () => {
-      const res = await togglePromoCode({ id: promo.id, isActive: nextActive })
-      setTogglingId(null)
-      if (!res.ok) {
-        toast.error(res.error)
-        return
-      }
-      later(() => toast.success(`${promo.code} ${nextActive ? "enabled" : "disabled"}.`))
-      router.refresh()
-    })
-  }
-
-  const handleConfirmDelete = () => {
-    if (!deleteTarget) return
-    const target = deleteTarget
-    startTransition(async () => {
-      const res = await deletePromoCode({ id: target.id })
-      if (!res.ok) {
-        toast.error(res.error)
-        return
-      }
-      later(() => {
-        setDeleteTarget(null)
-        toast.success(`Promo code ${target.code} deleted.`)
-      })
-      router.refresh()
-    })
-  }
-
-  return (
-    <section className={styles.promoSection}>
-      <div className={styles.promoHeader}>
-        <div>
-          <h2 className={styles.promoTitle}>
-            <TicketPercentIcon className={styles.promoTitleIcon} aria-hidden />
-            Promo codes &amp; discount coupons
-          </h2>
-          <p className={styles.promoSub}>
-            Create discount codes for sales or festive offers. Toggle codes on or off anytime without deleting them.
-          </p>
-        </div>
-        <Button
-
-          type="button"
-          size="sm"
-          onClick={() => setCreateOpen(true)}
-          className={styles.newPromoBtn}
-        >
-          <PlusIcon className={styles.iconMd} /> New promo code
-        </Button>
       </div>
-
-      {promoCodes.length === 0 ? (
-        <div className={styles.promoEmpty}>
-          <p className={styles.promoEmptyTitle}>No promo codes yet</p>
-          <p className={styles.promoEmptySub}>
-            Create a code like <span className={styles.codeExample}>WELCOME10</span> or <span className={styles.codeExample}>DIWALI100</span> so customers can apply it at checkout.
-          </p>
-        </div>
-      ) : (
-        <div className={styles.promoGrid}>
-          {promoCodes.map((promo) => {
-            const isExpired = Boolean(today && promo.expiresAt && promo.expiresAt < today)
-            const isLimitReached = Boolean(promo.maxUses !== null && promo.usedCount >= promo.maxUses)
-            const effectiveStatus = !promo.isActive
-              ? { label: "Disabled", tone: styles.statusDisabled }
-              : isExpired
-                ? { label: "Expired", tone: styles.statusExpired }
-                : isLimitReached
-                  ? { label: "Limit reached", tone: styles.statusLimit }
-                  : { label: "Active", tone: styles.statusActive }
-
-            const discountSummary =
-              promo.discountType === "percent"
-                ? `${promo.discountValue}% OFF${promo.maxDiscountAmount ? ` (up to ${formatPrice(promo.maxDiscountAmount)})` : ""}`
-                : `${formatPrice(promo.discountValue)} OFF`
-
-            return (
-              <div
-
-                key={promo.id}
-                className={cn(
-                  styles.promoCard,
-                  promo.isActive && !isExpired && !isLimitReached ? styles.promoCardActive : styles.promoCardInactive
-                )}
-              >
-                <div className={styles.promoCardTop}>
-                  <div className={styles.promoCardInfo}>
-                    <div className={styles.promoTagRow}>
-                      <span className={styles.promoCodeTag}>
-                        {promo.code}
-                      </span>
-                      <button
-
-                        type="button"
-                        aria-label={`Copy promo code ${promo.code}`}
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(promo.code)
-                            toast.success(`Copied ${promo.code}`)
-                          } catch {
-                            toast.error("Could not copy code")
-                          }
-                        }}
-                        className={styles.copyBtn}
-                      >
-                        <CopyIcon className={styles.iconSm} />
-                      </button>
-                      <span
-
-                        className={cn(styles.statusPill, effectiveStatus.tone)}
-                      >
-                        {effectiveStatus.label}
-                      </span>
-                    </div>
-                    <p className={styles.promoDiscountText}>
-                      {discountSummary}
-                      {promo.minOrderAmount > 0 ? ` · Min order ${formatPrice(promo.minOrderAmount)}` : " · No min order"}
-                    </p>
-                    {promo.description && (
-                      <p className={styles.promoDescText}>{promo.description}</p>
-                    )}
-                  </div>
-
-                  <button
-
-                    type="button"
-                    aria-label={`Delete promo code ${promo.code}`}
-                    disabled={pending}
-                    onClick={() => setDeleteTarget(promo)}
-                    className={styles.deletePromoBtn}
-                  >
-                    <Trash2Icon className={styles.iconMd} />
-                  </button>
-                </div>
-
-                <div className={styles.promoCardBottom}>
-                  <div className={styles.promoUsageMeta}>
-                    <span className={styles.promoUsedCount}>
-                      Used: {promo.usedCount}
-                      {promo.maxUses !== null ? ` / ${promo.maxUses}` : " (unlimited)"}
-                    </span>
-                    {promo.expiresAt && (
-                      <span>
-                        {isExpired ? "Expired" : "Expires"} {formatDate(`${promo.expiresAt}T00:00:00+05:30`)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className={styles.promoActions}>
-                    <Button
-                      type="button"
-                      variant={promo.isActive ? "destructiveOutline" : "default"}
-                      size="xs"
-                      disabled={pending}
-                      onClick={() => handleToggle(promo, !promo.isActive)}
-                      className={styles.togglePromoBtn}
-                    >
-                      {togglingId === promo.id && <Loader2Icon className={cn(styles.iconXs, styles.spinIcon)} />}
-                      {promo.isActive ? "Disable" : "Enable"}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
-
-      <Dialog
-        open={createOpen}
-        onOpenChange={(next) => {
-          if (pending) return
-          if (!next) {
-            form.reset()
-            form.clearErrors()
-          }
-          setCreateOpen(next)
-        }}
-      >
-        <DialogContent mobileFullScreen className={styles.dialogLgMax}>
-          <DialogHeader showCloseButton={!pending}>
-            <DialogTitle>Create promo code</DialogTitle>
-            <DialogDescription>
-              Customers can apply this code at checkout. You can disable or delete it anytime.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={onCreateSubmit} noValidate className={styles.dialogForm}>
-            <DialogBody className={styles.dialogBodySpace4}>
-              <div className={styles.dialogTwoCol}>
-                <TextField
-                  label="Promo code"
-                  fieldSize="md"
-                  placeholder="e.g. WELCOME10"
-                  maxLength={24}
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                  className={styles.monoUpperInput}
-                  hint="3–24 letters, numbers, - or _"
-                  error={errors.code?.message}
-                  {...form.register("code")}
-                />
-                <FormSelectField
-                  control={form.control}
-                  name="discountType"
-                  label="Discount type"
-                  fieldSize="md"
-                  options={DISCOUNT_TYPE_OPTIONS}
-                />
-              </div>
-
-              <div className={styles.dialogTwoCol}>
-                <TextField
-                  label={discountType === "percent" ? "Discount percentage (%)" : "Flat discount amount (₹)"}
-                  kind="money"
-                  fieldSize="md"
-                  inputMode="decimal"
-                  leading={discountType === "flat" ? "₹" : undefined}
-                  placeholder={discountType === "percent" ? "10" : "100"}
-                  hint={discountType === "percent" ? "Between 1% and 90%" : "Amount subtracted from items total"}
-                  error={errors.discountValue?.message}
-                  {...form.register("discountValue")}
-                />
-                <TextField
-                  label="Minimum order amount (₹)"
-                  kind="money"
-                  fieldSize="md"
-                  inputMode="decimal"
-                  leading="₹"
-                  placeholder="499"
-                  hint="0 = works on any order amount"
-                  error={errors.minOrderAmount?.message}
-                  {...form.register("minOrderAmount")}
-                />
-              </div>
-
-              <div className={styles.dialogTwoCol}>
-                {discountType === "percent" && (
-                  <TextField
-                    label="Max discount cap (optional)"
-                    kind="money"
-                    fieldSize="md"
-                    inputMode="decimal"
-                    leading="₹"
-                    placeholder="e.g. 250"
-                    hint="Leave blank for no cap"
-                    error={errors.maxDiscountAmount?.message}
-                    {...form.register("maxDiscountAmount")}
-                  />
-                )}
-                <TextField
-                  label="Total usage limit (optional)"
-                  kind="digits"
-                  fieldSize="md"
-                  inputMode="numeric"
-                  placeholder="e.g. 100"
-                  hint="Leave blank for unlimited uses"
-                  error={errors.maxUses?.message}
-                  {...form.register("maxUses")}
-                />
-                <DateField
-                  label="Expiry date (optional)"
-                  fieldSize="md"
-                  min={today}
-                  value={typeof expiresAtVal === "string" ? expiresAtVal : ""}
-                  onChange={(next) => form.setValue("expiresAt", next || null, { shouldValidate: true, shouldDirty: true })}
-                  hint="Valid through the end of this date"
-                  error={errors.expiresAt?.message}
-                />
-              </div>
-
-              <TextField
-                label="Short offer description (optional)"
-                fieldSize="md"
-                maxLength={140}
-                placeholder="e.g. Festive special — 10% off on handmade gifts"
-                hint="Shown to the customer when they apply the code at checkout"
-                error={errors.description?.message}
-                {...form.register("description")}
-              />
-            </DialogBody>
-            <DialogFooter>
-              <Button
-
-                type="button"
-                variant="outline"
-                disabled={pending}
-                onClick={() => {
-                  form.reset()
-                  form.clearErrors()
-                  setCreateOpen(false)
-                }}
-                className={styles.pillBtn}
-              >
-                Cancel
-              </Button>
-              <Button
-
-                type="submit"
-                disabled={pending}
-                className={styles.createSubmitBtn}
-              >
-                {pending && <Loader2Icon className={styles.spinIcon} />}
-                Create promo code
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmDialog
-        open={deleteTarget !== null}
-        onOpenChange={(next) => !next && !pending && setDeleteTarget(null)}
-        title={`Delete promo code ${deleteTarget?.code ?? ""}?`}
-        description={
-          <>
-            Customers will no longer be able to use <strong className={styles.monoStrong}>{deleteTarget?.code}</strong>. Past orders that used this code keep their discount history.
-          </>
-        }
-        confirmLabel="Delete promo code"
-        cancelLabel="Cancel"
-        destructive
-        pending={pending}
-        onConfirm={handleConfirmDelete}
-      />
-    </section>
+    </div>
   )
 }
