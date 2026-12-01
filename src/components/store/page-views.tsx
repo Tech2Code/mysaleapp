@@ -38,7 +38,7 @@ function Body({ children }: { children: ReactNode }) {
 export function CartPageView({ products, preview }: { products: LiveProduct[]; preview?: boolean }) {
   return (
     <>
-      <PageHeader title="Your cart" breadcrumbs={[{ name: "Home", href: "/" }, { name: "Cart" }]} />
+      <PageHeader title="Your cart" compact />
       <Body>
         <CartView products={products} preview={preview} />
       </Body>
@@ -64,8 +64,7 @@ export function CheckoutPageView({
       <div className={styles.checkoutDesktopHeader}>
         <PageHeader
           title="Checkout"
-          description="Confirm your delivery details and pay by UPI to place your order."
-          breadcrumbs={[{ name: "Home", href: "/" }, { name: "Cart", href: "/cart" }, { name: "Checkout" }]}
+          compact
         />
       </div>
       <div className={styles.checkoutBodyContainer}>

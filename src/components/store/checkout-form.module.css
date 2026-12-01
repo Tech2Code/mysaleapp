@@ -3,7 +3,7 @@
 .emptyCartBox .emptyTitle { margin: 0; font-family: var(--font-heading); font-size: 24px; color: var(--foreground); }
 .emptyCartBox .browsePillBtn { border-radius: var(--radiusControl); padding-left: 24px; padding-right: 24px; }
 /* Section: Full-View Native Mobile App Shell & Modern Stepper */
-.checkoutFlowWrap { display: flex; min-height: 100dvh; flex-direction: column; gap: 8px; background-color: color-mix(in oklab, var(--muted) 48%, var(--background)); padding-bottom: 96px; scroll-margin-top: 0; }
+.checkoutFlowWrap { display: flex; min-height: 100dvh; flex-direction: column; gap: 8px; background-color: color-mix(in oklab, var(--muted) 48%, var(--background)); padding-bottom: calc(96px + var(--kbInset, 0px)); scroll-margin-top: 0; }
 .checkoutFlowWrap .mobileAppHeader { position: sticky; top: 0; z-index: 45; display: flex; flex-direction: column; background-color: color-mix(in oklab, var(--card) 94%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding-top: env(safe-area-inset-top); box-shadow: 0 2px 12px -4px var(--shadow-color-soft); }
 .mobileAppHeader .mobileAppBarRow { display: flex; align-items: center; gap: 10px; padding: 10px 14px 8px 14px; }
 .mobileAppBarRow .mobileAppBackBtn { display: inline-grid; width: 44px; height: 44px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, transform 140ms ease; }
@@ -151,15 +151,15 @@
 .gatewayCopyCol .gatewayTitle { margin: 0; font-size: 15px; font-weight: 600; color: var(--foreground); }
 .gatewayCopyCol .gatewaySub { margin: 0; font-size: 13px; line-height: 19px; color: var(--muted-foreground); }
 .gatewayCard .gatewaySafeLine { margin: 0; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; font-size: 12px; color: var(--muted-foreground); }
-.upiInlineFlow { display: flex; flex-direction: column; gap: 20px; }
-.upiStepBlock { display: flex; flex-direction: column; gap: 14px; }
+.upiInlineFlow { display: flex; flex-direction: column; gap: 16px; }
+.upiStepBlock { display: flex; flex-direction: column; gap: 10px; }
 .dialogStepHeading { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--foreground); }
 .dialogStepHeading .solidStepNum { display: grid; width: 24px; height: 24px; flex-shrink: 0; place-items: center; border-radius: 9999px; background-color: var(--primary); font-size: 12px; font-weight: 700; color: var(--primary-foreground); }
 .upiDeepLinkBtn { display: flex; height: 50px; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radiusControl); background-color: var(--primary); padding: 0 20px; font-size: 14px; font-weight: 600; color: var(--primary-foreground); box-shadow: 0 6px 14px -4px color-mix(in oklab, var(--primary) 34%, transparent); transition: background-color 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease; }
 .upiDeepLinkBtn:hover { background-color: var(--store-accent-hover, color-mix(in oklab, var(--primary) 88%, black)); transform: translateY(-1px); box-shadow: 0 10px 20px -4px color-mix(in oklab, var(--primary) 44%, transparent); }
 .upiDeepLinkBtn:active { transform: scale(0.98); }
 .upiDeepLinkBtn .phoneSvg { width: 16px; height: 16px; }
-.qrToggleBtn { display: flex; height: 46px; width: 100%; cursor: pointer; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radiusControl); border: 1px solid var(--input); background-color: var(--card); padding: 0 16px; font-size: 13px; font-weight: 600; color: var(--foreground); transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
+.qrToggleBtn { display: flex; height: 44px; width: 100%; cursor: pointer; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radiusControl); border: 1px solid var(--input); background-color: var(--card); padding: 0 16px; font-size: 13px; font-weight: 600; color: var(--foreground); transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
 .qrToggleBtn:hover { background-color: var(--muted); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); }
 .qrToggleBtn:active { transform: scale(0.98); }
 .qrToggleBtn .qrSvg { width: 16px; height: 16px; color: var(--primary); }
@@ -171,13 +171,15 @@
 .qrCopyTitle .qrSvg { width: 16px; height: 16px; color: var(--primary); }
 .qrCopyCol .qrCopySub { margin: 0; font-size: 12px; line-height: 19px; color: var(--muted-foreground); }
 .qrCopySub .strongFg { font-weight: 600; color: var(--foreground); }
-.upiCopyRowsList { display: flex; flex-direction: column; gap: 8px; }
-.upiCopyRowsList .upiCopyRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--border) 65%, transparent); background-color: color-mix(in oklab, var(--muted) 48%, transparent); padding: 10px 14px; font-size: 12px; }
+.upiCopyRowsList { display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--border) 65%, transparent); background-color: color-mix(in oklab, var(--muted) 48%, transparent); }
+.upiCopyRowsList .upiCopyRow { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px 0 14px; font-size: 12px; }
+.upiCopyRowsList .upiCopyRow + .upiCopyRow { border-top: 1px solid color-mix(in oklab, var(--border) 65%, transparent); }
 .upiCopyRow .upiRowLabel { font-weight: 500; color: var(--muted-foreground); }
 .upiCopyRow .upiRowValueWrap { display: flex; min-width: 0; align-items: center; gap: 6px; font-family: var(--font-mono); font-weight: 600; color: var(--foreground); }
 .upiRowValueWrap .upiValueTrunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.upiRowValueWrap .copyMiniBtn { display: grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.upiRowValueWrap .copyMiniBtn { display: grid; position: relative; width: 32px; height: 32px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .upiRowValueWrap .copyMiniBtn:hover { background-color: var(--background); color: var(--foreground); }
+.upiRowValueWrap .copyMiniBtn::after { content: ""; position: absolute; inset: -6px; }
 .copyMiniBtn .copyTinySvg { width: 14px; height: 14px; }
 .upiMissingNotice { margin: 0; border-radius: 16px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 50%, transparent); padding: 16px; font-size: 14px; line-height: 22px; }
 .upiMissingNotice .waAccentLink { font-weight: 600; color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }

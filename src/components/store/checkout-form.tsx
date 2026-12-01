@@ -118,6 +118,31 @@ function sanitizeOneTimeAddress(raw: unknown): OneTimeAddress | null {
   }
 }
 
+/**
+ * While `input` is focused on a phone, scroll `el` (the field + its error line) clear of the on-screen keyboard.
+ * The keyboard shrinks only the visual viewport, so the page may have no scroll room left: `--kbInset` adds that
+ * room (see `.checkoutFlowWrap`) and is removed again on blur.
+ */
+function keepAboveKeyboard(el: HTMLElement, input: HTMLInputElement) {
+  const vv = window.visualViewport
+  if (!vv) return
+  const root = document.documentElement
+  const reveal = () => {
+    root.style.setProperty("--kbInset", `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`)
+    window.requestAnimationFrame(() => {
+      const overflow = el.getBoundingClientRect().bottom - (vv.offsetTop + vv.height - 16)
+      if (overflow > 0) window.scrollBy({ top: overflow, behavior: "smooth" })
+    })
+  }
+  const stop = () => {
+    vv.removeEventListener("resize", reveal)
+    root.style.removeProperty("--kbInset")
+  }
+  vv.addEventListener("resize", reveal)
+  input.addEventListener("blur", stop, { once: true })
+  reveal()
+}
+
 function sanitizeAppliedPromo(raw: unknown): ValidatedPromo | null {
   if (!raw || typeof raw !== "object") return null
   const r = raw as Record<string, unknown>
@@ -491,6 +516,8 @@ export function CheckoutForm({
       utrTimerRef.current = window.setTimeout(() => {
         utrTimerRef.current = 0
         input?.focus({ preventScroll: true })
+        // preventScroll stops the browser from revealing the field, so keep it above the on-screen keyboard ourselves.
+        if (input && window.innerWidth < 900) keepAboveKeyboard(container, input)
       }, 220)
     })
   }, [])
@@ -1095,11 +1122,16 @@ export function CheckoutForm({
           toast.error(res.error)
           return
         }
+        const replaced = appliedPromo && appliedPromo.code !== res.data.code ? appliedPromo.code : null
         setAppliedPromo(res.data)
         setPromoInput("")
         setPromoOpen(false)
         onApplied?.()
-        toast.success(`Promo code ${res.data.code} applied! You saved ${formatPrice(res.data.discountAmount)}.`)
+        toast.success(
+          replaced
+            ? `Promo code ${res.data.code} applied instead of ${replaced} (one code per order). You saved ${formatPrice(res.data.discountAmount)}.`
+            : `Promo code ${res.data.code} applied! You saved ${formatPrice(res.data.discountAmount)}.`
+        )
       } catch {
         setPromoError("Couldn't validate promo code. Please try again.")
         toast.error("Couldn't validate promo code. Please try again.")
@@ -1391,7 +1423,7 @@ export function CheckoutForm({
           <div className={styles.promoInputRow}>
             <TextField
               label="Promo code"
-              fieldSize="md"
+              fieldSize="lg"
               noErrorSpace
               containerClassName={styles.promoFieldContainer}
               value={promoInput}

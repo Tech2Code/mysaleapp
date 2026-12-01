@@ -41,15 +41,18 @@ export function PageHeader({
   title,
   description,
   breadcrumbs,
+  compact,
   children,
 }: {
   title: string
   description?: string
   breadcrumbs?: { name: string; href?: string }[]
+  /** Slim banner for task pages (cart, checkout): a small title, no breadcrumbs or description, so the content starts higher. */
+  compact?: boolean
   children?: ReactNode
 }) {
   return (
-    <section className={styles.pageHeaderSection}>
+    <section className={compact ? `${styles.pageHeaderSection} ${styles.pageHeaderCompact}` : styles.pageHeaderSection}>
       <div className={styles.headerContainer}>
         {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
         <h1 className={styles.pageTitle}>{title}</h1>

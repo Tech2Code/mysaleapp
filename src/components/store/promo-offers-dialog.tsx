@@ -4,7 +4,7 @@ import { CheckIcon, ChevronRightIcon, ChevronUpIcon, ClockIcon, Loader2Icon, Tic
 import Link from "next/link"
 import { useState } from "react"
 import { TextField } from "@/components/form"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { offerHeadline, offerMinimum, offerValidity, rankOffers } from "@/features/settings/promo-offers"
 import type { PublicPromoOffer } from "@/features/settings/types"
 import { formatPrice } from "@/lib/format"
@@ -60,6 +60,7 @@ export function PromoOffersDialog({
       <DialogContent className={styles.offersDialog}>
         <DialogHeader className={styles.offersHeader}>
           <DialogTitle>Save more with coupons</DialogTitle>
+          <DialogDescription>{appliedCode ? `${appliedCode} is applied. One code per order: applying another replaces it.` : "One promo code can be used per order."}</DialogDescription>
         </DialogHeader>
         <div className={styles.offersScroll}>
           <form

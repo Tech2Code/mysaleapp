@@ -5,7 +5,7 @@ import Link from "next/link"
 import { AddressBook } from "@/components/account/address-book"
 import { ProfileOrSettingsView } from "@/components/account/account-nav"
 import { DeactivateSection, PasswordSection, PersonalDetailsSection, PrivacySection, ProfileAuthSync } from "@/components/account/profile-form"
-import { ProfileHub, ProfileSectionShell, type ProfileSectionSlug } from "@/components/account/profile-sections"
+import { ProfileHub, ProfileSectionShell, ProfileSectionTabs, type ProfileSectionSlug } from "@/components/account/profile-sections"
 import { CustomerOrdersFilterBar, type CustomerOrderFilters, type CustomerOrderRenderItem } from "@/components/account/customer-orders-filter"
 import { CancellationNotice } from "@/components/shared/cancellation-notice"
 import { CopyButton } from "@/components/shared/copy-button"
@@ -364,7 +364,14 @@ export function ProfileView({ profile, addresses }: { profile: Profile; addresse
           <h2 className={styles.ordersHeading}>Profile</h2>
           <p className={styles.profileHeaderLead}>Manage your personal details, contact number, and login password.</p>
           <ProfileAuthSync profile={profile} />
-          <ProfileHub profile={profile} />
+          {/* Phones: the list of sections. From 768px the list is hidden and Personal details opens right here under the tabs. */}
+          <div className={styles.profileHubMobileOnly}>
+            <ProfileHub profile={profile} />
+          </div>
+          <div className={styles.profileDesktopDefault}>
+            <ProfileSectionTabs active="personal" profile={profile} />
+            <PersonalDetailsSection profile={profile} />
+          </div>
         </section>
       }
       addressesContent={

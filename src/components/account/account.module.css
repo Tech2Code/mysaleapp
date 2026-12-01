@@ -211,18 +211,17 @@
 .profileAppBar .profileBackBtn:hover { background-color: var(--muted); }
 .profileAppBar .profileSectionTitle { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-heading); font-size: 18px; line-height: 26px; font-weight: 600; color: var(--foreground); }
 .profileSectionPage .profileSectionBody { display: flex; flex-direction: column; gap: 16px; padding: 16px 16px max(24px, env(safe-area-inset-bottom)) 16px; }
-.profileSectionPage .profileSectionTabs { display: none; }
-.profileSectionTabs .profileSectionTab { display: inline-flex; align-items: center; height: 40px; border-radius: 9999px; padding: 0 16px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-decoration: none; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease; }
-.profileSectionTabs .profileSectionTab:hover { background-color: var(--muted); color: var(--foreground); }
-.profileSectionTabs .profileSectionTabActive { background-color: var(--primary); color: var(--primary-foreground); }
-.profileSectionTabs .profileSectionTabActive:hover { background-color: var(--primary); color: var(--primary-foreground); }
-.profileSectionTabs .profileSectionTabDanger:not(.profileSectionTabActive) { color: var(--destructive); }
+.profileTabsDesktopOnly { display: none; }
+.profileHubMobileOnly { display: block; }
+.profileDesktopDefault { display: none; }
 @media (min-width: 768px) {
+  .profileHubMobileOnly { display: none; }
+  .profileTabsDesktopOnly { display: block; }
+  .profileDesktopDefault { display: flex; flex-direction: column; gap: 16px; }
   .profileHub { max-width: 640px; }
   .profileSectionPage { position: static; inset: auto; z-index: auto; overflow: visible; background-color: transparent; display: flex; flex-direction: column; gap: 16px; }
   .profileSectionPage .profileAppBar { position: static; padding: 0; border-bottom: 0; background-color: transparent; box-shadow: none; }
   .profileAppBar .profileBackBtn { display: none; }
   .profileAppBar .profileSectionTitle { font-size: 20px; line-height: 28px; }
   .profileSectionPage .profileSectionBody { padding: 0; }
-  .profileSectionPage .profileSectionTabs { display: flex; flex-wrap: wrap; gap: 6px; }
 }

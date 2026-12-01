@@ -21,3 +21,13 @@
 @media (min-width: 1024px) {
   .pageHeaderSection .headerContainer { padding: 48px 32px 32px 32px; }
 }
+/* Section: Compact variant (cart, checkout) */
+.pageHeaderCompact .headerContainer { padding: 16px 16px 4px 16px; }
+.pageHeaderCompact .pageTitle { margin: 0; font-size: 24px; line-height: 30px; }
+@media (min-width: 640px) {
+  .pageHeaderCompact .headerContainer { padding: 20px 24px 4px 24px; }
+  .pageHeaderCompact .pageTitle { font-size: 28px; line-height: 34px; }
+}
+@media (min-width: 1024px) {
+  .pageHeaderCompact .headerContainer { padding: 24px 32px 4px 32px; }
+}

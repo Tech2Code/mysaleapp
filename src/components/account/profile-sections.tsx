@@ -1,6 +1,7 @@
 import { ChevronLeftIcon, ChevronRightIcon, KeyRoundIcon, ShieldCheckIcon, UserIcon, UserXIcon, type LucideIcon } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { PillTabs } from "@/components/shared/pill-tabs"
 import type { Profile } from "@/features/account/schema"
 import { cn } from "@/lib/utils"
 import styles from "./account.module.css"
@@ -69,6 +70,23 @@ export function ProfileHub({ profile }: { profile: Profile }) {
   )
 }
 
+/** The row of section tabs shown from 768px (hidden on phones, where the hub list and the Back link do this job). */
+export function ProfileSectionTabs({ active, profile }: { active: ProfileSectionSlug; profile: Profile }) {
+  return (
+    <div className={styles.profileTabsDesktopOnly}>
+      <PillTabs
+        role="navigation"
+        ariaLabel="Profile sections"
+        value={active}
+        items={PROFILE_SECTIONS.map((s) => {
+          const Icon = s.icon
+          return { value: s.slug, label: s.title(profile), href: profileSectionHref(s.slug), iconNode: <Icon aria-hidden="true" /> }
+        })}
+      />
+    </div>
+  )
+}
+
 /**
  * Frame of one section page: a Back link to the list on phones, a row of section tabs on desktop,
  * then the section's own content. `data-back-link` lets <ScrollReset> restore the list's scroll position.
@@ -84,18 +102,7 @@ export function ProfileSectionShell({ active, profile, children }: { active: Pro
         <h2 className={styles.profileSectionTitle}>{current.title(profile)}</h2>
       </header>
       <div className={styles.profileSectionBody}>
-        <nav aria-label="Profile sections" className={styles.profileSectionTabs}>
-          {PROFILE_SECTIONS.map((s) => (
-            <Link
-              key={s.slug}
-              href={profileSectionHref(s.slug)}
-              aria-current={s.slug === active ? "page" : undefined}
-              className={cn(styles.profileSectionTab, s.slug === active && styles.profileSectionTabActive, s.danger && styles.profileSectionTabDanger)}
-            >
-              {s.title(profile)}
-            </Link>
-          ))}
-        </nav>
+        <ProfileSectionTabs active={active} profile={profile} />
         {children}
       </div>
     </section>

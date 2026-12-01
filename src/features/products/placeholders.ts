@@ -1,4 +1,5 @@
 import type { LiveCartLine } from "@/components/store/live-cart"
+import type { SearchDiscovery } from "./search-actions"
 import type { Category, Product, ProductCardData, ProductListItem, ProductReview } from "./types"
 
 /**
@@ -29,6 +30,12 @@ export function placeholderCard(i = 0): ProductCardData {
     category: { name: category.name, slug: category.slug },
   }
 }
+
+/** Search dialog suggestions (trending chips + 4 recommended products) while they load. */
+export const placeholderSearchDiscovery = (): SearchDiscovery => ({
+  trendingTerms: ["Soy candle", "Clay diya", "Brass lamp", "Jute basket"],
+  recommended: placeholderCards(4).map((c) => ({ id: c.id, name: c.name, slug: c.slug, price: c.price, compareAtPrice: null, image: null, category: c.category?.name ?? null, inStock: true })),
+})
 
 export const placeholderCards = (n = 8): ProductCardData[] => Array.from({ length: n }, (_, i) => placeholderCard(i))
 

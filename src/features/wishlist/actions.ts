@@ -1,6 +1,5 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { assertActiveCustomer } from "@/features/auth/guards"
 import { fail, type ActionResult } from "@/lib/action-result"
@@ -85,6 +84,7 @@ export async function setWishlisted(productId: unknown, on: unknown): Promise<Ac
     : await supabase.from("wishlists").delete().eq("user_id", user.id).eq("product_id", parsed.data)
 
   if (error) return fail("Could not update wishlist")
-  revalidatePath("/wishlist")
+  // No revalidatePath here: /wishlist renders the same public product list for everyone and filters it by the client store.
+  // In a Server Function revalidatePath also drops the router cache of every visited page, which refreshed the product page mid-scroll.
   return { ok: true }
 }

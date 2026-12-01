@@ -4,8 +4,10 @@ import { ArrowLeftIcon, ArrowRightIcon, ClockIcon, FlameIcon, Loader2Icon, Searc
 import { LIMITS } from "@/lib/validation"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { SearchField } from "@/components/form"
+import { Skeletonize } from "@/components/shared/skeletonize"
+import { placeholderSearchDiscovery } from "@/features/products/placeholders"
 import { getSearchDiscovery, searchProducts, type SearchDiscovery, type SearchHit, type SearchResult } from "@/features/products/search-actions"
 import { discountPercent, formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -107,6 +109,11 @@ function SearchMiniCard({
   )
 }
 
+/** Wraps the suggestion sections in a skeleton while they load. */
+function DiscoveryGate({ pending, children }: { pending: boolean; children: ReactNode }) {
+  return pending ? <Skeletonize label="Loading suggestions">{children}</Skeletonize> : <>{children}</>
+}
+
 /**
  * The store-wide search dialog: full-screen search view on mobile, floating dropdown card on tablet/desktop.
  * Results appear as you type (name matches first); Enter or "See all results" opens the full /products list.
@@ -120,6 +127,9 @@ export function SearchDialog({ open, onOpenChange, categories }: { open: boolean
   const [loading, setLoading] = useState(false)
   const [recentSearches, setRecentSearches] = useState<string[]>([])
   const [discovery, setDiscovery] = useState<SearchDiscovery | null>(cachedDiscovery)
+  const [discoveryFailed, setDiscoveryFailed] = useState(false)
+  // Until the suggestions arrive, show the same sections with placeholder data as a skeleton (a failed load just hides them).
+  const shownDiscovery = discovery ?? (discoveryFailed ? null : placeholderSearchDiscovery())
   const dropdownRef = useRef<HTMLDivElement>(null)
   const latest = useRef(0)
   const pushedHistoryRef = useRef(false)
@@ -169,7 +179,9 @@ export function SearchDialog({ open, onOpenChange, categories }: { open: boolean
         cachedDiscovery = res
         if (!cancelled) setDiscovery(res)
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!cancelled) setDiscoveryFailed(true)
+      })
     return () => {
       cancelled = true
     }
@@ -436,13 +448,14 @@ export function SearchDialog({ open, onOpenChange, categories }: { open: boolean
                 </div>
               )}
 
-              {(categories.length > 0 || (discovery?.trendingTerms && discovery.trendingTerms.length > 0)) && (
+              <DiscoveryGate pending={!discovery && !discoveryFailed}>
+              {(categories.length > 0 || (shownDiscovery?.trendingTerms && shownDiscovery.trendingTerms.length > 0)) && (
                 <div className={styles.discoverySection}>
                   <p className={styles.sectionLabel}>
                     <FlameIcon className={styles.labelAccentIcon} aria-hidden /> Trending &amp; categories
                   </p>
                   <ul className={styles.chipsList}>
-                    {discovery?.trendingTerms.map((term) => (
+                    {shownDiscovery?.trendingTerms.map((term) => (
                       <li key={`trend-${term}`}>
                         <button
                           type="button"
@@ -494,7 +507,7 @@ export function SearchDialog({ open, onOpenChange, categories }: { open: boolean
                 </div>
               )}
 
-              {discovery && discovery.recommended.length > 0 && (
+              {shownDiscovery && shownDiscovery.recommended.length > 0 && (
                 <div className={styles.discoverySection}>
                   <div className={styles.sectionHeaderRow}>
                     <p className={styles.sectionLabel}>
@@ -516,7 +529,7 @@ export function SearchDialog({ open, onOpenChange, categories }: { open: boolean
                     </Link>
                   </div>
                   <div className={styles.recommendedGrid}>
-                    {discovery.recommended.slice(0, 4).map((hit) => (
+                    {shownDiscovery.recommended.slice(0, 4).map((hit) => (
                       <SearchMiniCard
                         key={hit.id}
                         hit={hit}
@@ -530,6 +543,7 @@ export function SearchDialog({ open, onOpenChange, categories }: { open: boolean
                   </div>
                 </div>
               )}
+              </DiscoveryGate>
             </>
           )}
 

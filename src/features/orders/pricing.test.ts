@@ -228,7 +228,19 @@ describe("computePromoDiscount & applyPromoToCharges", () => {
     expect(applied.total).toBe(360)
   })
 
-  it("rounds .xx5 percentage promos half-up in integer paise", () => {
+  it("rounds the discount UP to a whole rupee (percent and flat), never paise", () => {
+    const pct = { code: "P10", description: null, discountType: "percent" as const, discountValue: 10, minOrderAmount: 0, maxDiscountAmount: null }
+    expect(computePromoDiscount(pct, 155)).toBe(16)
+    expect(computePromoDiscount(pct, 150.1)).toBe(16)
+    expect(computePromoDiscount(pct, 1000)).toBe(100)
+    const flat = { code: "F", description: null, discountType: "flat" as const, discountValue: 49.5, minOrderAmount: 0, maxDiscountAmount: null }
+    expect(computePromoDiscount(flat, 500)).toBe(50)
+    // the ₹1 floor on the payable subtotal still wins, and stays whole
+    expect(computePromoDiscount(flat, 20.5)).toBe(19)
+    expect(Number.isInteger(computePromoDiscount(pct, 15.9))).toBe(true)
+  })
+
+  it("rounds .xx5 percentage promos UP to the next whole rupee", () => {
     const percent15 = {
       code: "PCT15",
       description: null,
@@ -237,7 +249,7 @@ describe("computePromoDiscount & applyPromoToCharges", () => {
       minOrderAmount: 0,
       maxDiscountAmount: null,
     }
-    expect(computePromoDiscount(percent15, 15.9)).toBe(2.39)
+    expect(computePromoDiscount(percent15, 15.9)).toBe(3)
   })
 })
 

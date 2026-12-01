@@ -43,6 +43,7 @@ const round2 = (n: number) => Math.round((n + (n >= 0 ? Number.EPSILON : -Number
 /**
  * Mirrors PostgreSQL `public.compute_promo_discount`:
  * - Returns 0 if `subtotal < promo.minOrderAmount` or `subtotal <= 1`.
+ * - The discount is a whole number of rupees, rounded UP (a 10% code on ₹155 gives ₹16, not ₹15.50).
  * - Caps discount so items subtotal after discount is at least ₹1 (ensures positive UPI payable total).
  */
 export function computePromoDiscount(
@@ -54,14 +55,16 @@ export function computePromoDiscount(
   if (sub <= 1 || sub < promo.minOrderAmount) return 0
   let raw = 0
   if (promo.discountType === "percent") {
-    raw = Math.floor((Math.round(sub * 100) * Math.round(promo.discountValue * 100) + 5000) / 10000) / 100
+    // Whole rupees, rounded UP, so the amount never shows paise: subtotal(paise) x percent(1/100 %) / 1_000_000 = rupees.
+    raw = Math.ceil((Math.round(sub * 100) * Math.round(promo.discountValue * 100)) / 1_000_000)
     if (promo.maxDiscountAmount != null && raw > promo.maxDiscountAmount) {
       raw = round2(promo.maxDiscountAmount)
     }
   } else {
-    raw = round2(promo.discountValue)
+    raw = Math.ceil(round2(promo.discountValue))
   }
-  return Math.max(Math.min(raw, round2(sub - 1)), 0)
+  // Keep at least ₹1 payable; floor keeps the cap a whole rupee too.
+  return Math.max(Math.min(raw, Math.floor(round2(sub - 1))), 0)
 }
 
 export function applyPromoToCharges(

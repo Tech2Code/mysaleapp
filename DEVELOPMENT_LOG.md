@@ -1432,3 +1432,45 @@ Chronological log of all features, UI redesigns, bug fixes, root-cause analyses,
   - Applied card now shows code + description with Remove on the right and a full-width "Browse other offers" row; no amount. Removed the three summary pills. `PriceBreakdown` shows "You saved" only when delivery savings add to the promo.
 - **Files Modified**:
   - `src/components/store/checkout-form.tsx`, `src/components/store/checkout-form.module.css`, `src/components/shared/price-breakdown.tsx`, `docs/ui-patterns.md`, `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-01 16:05 IST — Build fix, whole-rupee promo discount, compact UPI rows, desktop profile page
+
+- **User Prompt**: build failed after push; wishlist toggle scrolls the product page to the top on mobile; promo input/Apply height mismatch; promo discount must be a whole rupee (round up); `upiCopyRow` too tall on mobile; `/account/profile` shows the phone list on desktop.
+- **Root Cause**:
+  - Build: the prerendered `products/[id]/loading.tsx` skeleton fed placeholder specs into `useFieldArray`, which calls `crypto.randomUUID()` (rejected by Cache Components). `tsc`/lint cannot see it, so the full gate now includes `npm run build`.
+  - Wishlist: `setWishlisted` called `revalidatePath("/wishlist")`; in a Server Function this also drops the router cache of visited pages. The page shows the same public list for everyone, so the call was dropped. Not reproducible as a guest in Playwright (Pixel 7); signed-in phone still to be confirmed by the owner.
+  - Promo input was `md` (40px) next to a 44px Apply button. Discount showed paise (e.g. ₹2.39).
+  - `/account/profile` rendered the phone-style section list at every width.
+- **Solution / Changes Made**:
+  - Skeleton uses `specs: []`. Promo field is `fieldSize="lg"`.
+  - `computePromoDiscount` and SQL `compute_promo_discount` (migration `0081_promo_discount_whole_rupee.sql`, applied to production) round the discount UP to a whole rupee; the ₹1-payable floor and the admin max cap still apply. New test; 40 files / 954 tests.
+  - UPI copy rows are one grouped card (40px rows, 32px buttons with a 44px tap area), tighter step gaps, so the UTR field sits higher on phones.
+  - `/account/profile`: list on phones only; from 768px the section tabs + Personal details open directly (`ProfileSectionTabs`). Checked the other account/admin hubs: admin Settings/Account/Launch already show list + section from 960px.
+- **Files Modified**:
+  - `src/app/admin/(panel)/products/[id]/loading.tsx`, `src/features/wishlist/actions.ts`, `src/features/orders/pricing.ts` (+ test), `supabase/migrations/0081_promo_discount_whole_rupee.sql`, `src/components/store/checkout-form.{tsx,module.css}`, `src/components/account/{profile-sections,account-views}.tsx`, `account.module.css`, `CLAUDE.md`, `README.md`, `supabase-production-db-setup.md`, `docs/*`, `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-01 17:00 IST — UTR field above the keyboard, compact Cart/Checkout header
+
+- **User Prompt**: UTR field hides under the phone keyboard after a blank submit; do Cart and Checkout need a big page heading?
+- **Root Cause**: `focusUtrInput` focused with `preventScroll`, and with the page already scrolled to its end there was no room to lift the field above the keyboard (it only shrinks the visual viewport). Cart/Checkout used the full banner (breadcrumbs + 44px title + description), pushing content down.
+- **Solution / Changes Made**: `keepAboveKeyboard` adds `--kbInset` scroll room and scrolls the field clear of the keyboard (phones, removed on blur). New `PageHeader compact` variant for Cart and Checkout (header height 143 → 50px on phone cart, 219 → 62px on desktop checkout, measured in Playwright; breadcrumbs removed, the owner confirmed). Not tested with a real keyboard.
+- **Files Modified**: `src/components/store/{checkout-form.tsx,checkout-form.module.css,page-header.tsx,page-header.module.css,page-views.tsx}`, `docs/ui-patterns.md`, `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-01 18:00 IST — Search dialog suggestions skeleton, breadcrumbs back off Cart/Checkout
+
+- **User Prompt**: show skeletons in the global search box until "Trending & categories" / "Trending & recommended" arrive; (earlier) breadcrumbs on Cart/Checkout.
+- **Root Cause**: the suggestion sections rendered nothing until `getSearchDiscovery()` resolved, so the empty dialog popped in late.
+- **Solution / Changes Made**: `SearchDialog` shows both sections with `placeholderSearchDiscovery()` inside `<Skeletonize>` (`DiscoveryGate`) while loading; hidden on failure. Verified in Playwright with the server action delayed 3.5s (mobile + desktop). Breadcrumbs stay off Cart/Checkout: both are `noindex` and disallowed in robots.txt, so they carry no SEO value; `BreadcrumbList` JSON-LD stays on product, category and reviews pages.
+- **Files Modified**: `src/components/store/search-dialog.tsx`, `src/features/products/placeholders.ts`, `docs/ui-patterns.md`, `DEVELOPMENT_LOG.md`
+
+- **Promo (same session)**: confirmed one promo code per order (single `p_promo_code`, row lock, atomic `used_count`, restored on cancel). Checkout now tells the customer: the coupons sheet says "One code per order", and applying a second code toasts "applied instead of X". No per-customer limit exists (would need a schema change; offered to the owner, not built).
+  - Files: `src/components/store/{checkout-form.tsx,promo-offers-dialog.tsx}`, `docs/orders-and-payments.md`
