@@ -143,6 +143,7 @@
 .stepBodyCol .stepDetailText { margin: 2px 0 0 0; font-size: 12px; line-height: 17px; color: var(--muted-foreground); }
 .stepBodyCol .shippingInfoMargin { margin-top: 8px; }
 .shippingInfoCard { position: relative; display: flex; flex-direction: column; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-shipping-border); background-color: var(--tone-shipping-bg); padding: 12px; }
+:global(.dark) .shippingInfoCard { border-color: var(--border); background-color: color-mix(in oklab, var(--muted) 45%, transparent); }
 .shippingInfoCard .shippingDl { margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 17px; }
 .shippingDl .shippingRow { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 2px; }
 .shippingDl .shippingRowWithAction { padding-right: 52px; }
@@ -157,10 +158,10 @@
 .shippingInfoCard .trackShipmentBtn:hover { background-color: color-mix(in oklab, var(--tone-shipping-solid) 86%, black); transform: translateY(-1px); box-shadow: 0 8px 16px -4px color-mix(in oklab, var(--tone-shipping-solid) 38%, transparent); }
 .shippingInfoCard .trackShipmentBtn:active { transform: scale(0.98); }
 /* Section: Cancellation Notice, Refund Summary & Returns List */
-.cancellationCard { display: flex; flex-direction: column; gap: 12px; border-radius: 16px; border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 5%, transparent); padding: 16px; }
+.cancellationCard { display: flex; flex-direction: column; gap: 6px; border-radius: 16px; border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 5%, transparent); padding: 16px; }
 .cancellationCard .cancelHeadingRow { margin: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 4px; font-weight: 600; color: var(--destructive); }
 .cancelHeadingRow .cancelTimeSpan { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
-.cancellationCard .cancelReasonLine { margin: 0; font-size: 14px; color: var(--foreground); }
+.cancellationCard .cancelReasonLine { display: flex;align-items: center;gap: 4px;margin: 0; font-size: 14px; color: var(--foreground); }
 .cancelReasonLine .mutedLabel { color: var(--muted-foreground); }
 .cancellationCard .refundDoneBanner { margin: 0; display: flex; align-items: flex-start; gap: 8px; border-radius: 12px; background-color: color-mix(in oklab, var(--success) 10%, transparent); padding: 12px; font-size: 14px; color: var(--foreground); }
 .refundDoneBanner .successIcon { margin-top: 2px; width: 16px; height: 16px; flex-shrink: 0; color: var(--success); }
@@ -277,6 +278,7 @@
 @keyframes successRingSweep { from { stroke-dashoffset: 1; opacity: 0.2; } to { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes successCheckDraw { 0% { stroke-dashoffset: 1; opacity: 0; } 18% { opacity: 1; } 76% { stroke-dashoffset: 0; transform: scale(1.06); } 100% { stroke-dashoffset: 0; transform: scale(1); opacity: 1; } }
 .badgePillBase { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; padding: 4px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badgeHint { position: relative; z-index: 1; cursor: help; }
 .paymentBadgeGroup { display: inline-flex; max-width: 100%; flex-direction: column; align-items: flex-start; gap: 3px; }
 .paymentBadgeDetail { font-size: 11px; line-height: 15px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted-foreground); white-space: nowrap; }
 .badgeIconWrap { position: relative; display: grid; place-items: center; }

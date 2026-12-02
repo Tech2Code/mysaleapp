@@ -112,6 +112,9 @@
   --tone-success-fg: #064e3b;
   --tone-success-fg-strong: #047857;
   --tone-success-icon: #059669;
+  --btn-success: #14532d;
+  --btn-success-hover: #052e16;
+  --btn-success-fg: #ffffff;
   --tone-success-solid: #059669;
   --tone-success-solid-hover: #047857;
   --tone-success-solid-fg: #ffffff;
@@ -288,6 +291,9 @@
   --tone-success-fg: #a7f3d0;
   --tone-success-fg-strong: #6ee7b7;
   --tone-success-icon: #34d399;
+  --btn-success: #4ade80;
+  --btn-success-hover: #86efac;
+  --btn-success-fg: #052e16;
   --tone-success-solid: #10b981;
   --tone-success-solid-hover: #34d399;
   --tone-success-solid-fg: #022c22;

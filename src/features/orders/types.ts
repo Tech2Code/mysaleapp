@@ -155,6 +155,32 @@ export function paymentDisplay(
   return { label: describePayment(status, method), tone: status }
 }
 
+/** Hover explanation for a payment badge (what the state means and, for admin, what to do). Mirrors `paymentDisplay`. */
+export function paymentHint(orderStatus: OrderStatus, status: PaymentStatus, audience: "admin" | "customer", partlyRefunded = false): string {
+  const admin = audience === "admin"
+  if (orderStatus !== "cancelled" && status === "paid" && partlyRefunded) {
+    return admin ? "Part of the payment has been refunded; the rest stays with the shop." : "Part of your payment has been refunded."
+  }
+  if (orderStatus === "cancelled") {
+    if (status === "paid") return admin ? "Order cancelled after the customer paid: send the refund, then record it." : "This order was cancelled. Your refund will be sent to you."
+    if (status === "submitted") return admin ? "Order cancelled but the customer reported a payment: check your bank app and refund it if the money arrived." : "This order was cancelled. If your payment reached the shop, it will be refunded."
+    if (status === "refunded") return admin ? "Order cancelled and the money has been refunded." : "This order was cancelled and your money has been refunded."
+    return admin ? "Order cancelled before any payment: nothing to collect or refund." : "This order was cancelled. No payment was taken."
+  }
+  switch (status) {
+    case "pending":
+      return admin ? "Customer has not paid yet. Nothing for you to do until they submit payment." : "Waiting for your payment."
+    case "submitted":
+      return admin ? "Customer says they paid. Check the UTR / screenshot in your bank app, then verify or reject." : "The shop is checking your payment."
+    case "failed":
+      return admin ? "You rejected this payment. The customer has to pay again or send correct details." : "Your payment could not be verified. Please pay again or send correct details."
+    case "paid":
+      return admin ? "Payment received and verified." : "Your payment has been received."
+    case "refunded":
+      return admin ? "Money has been returned to the customer." : "Your money has been refunded."
+  }
+}
+
 /**
  * True while the customer still has to pay: order pending and payment pending/rejected. A cancelled
  * order is never "awaiting payment". SQL twins: expire_unpaid_orders() and the 'awaiting-payment'

@@ -109,7 +109,7 @@
 .compactBadge.compactBadge { gap: 4px; padding: 2px 8px; font-size: 11px; line-height: 16px; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .compactBadge svg { width: 12px; height: 12px; }
-.actionChip { display: inline-flex; width: fit-content; max-width: 100%; align-items: center; gap: 4px; border-radius: 6px; background-color: var(--tone-info-bg-soft); padding: 1px 7px; font-size: 11px; line-height: 16px; font-weight: 600; color: var(--tone-info-fg); white-space: nowrap; }
+.actionChip { position: relative; z-index: 1; cursor: help; display: inline-flex; width: fit-content; max-width: 100%; align-items: center; gap: 4px; border-radius: 6px; background-color: var(--tone-info-bg-soft); padding: 1px 7px; font-size: 11px; line-height: 16px; font-weight: 600; color: var(--tone-info-fg); white-space: nowrap; }
 .actionChip .actionChipIcon { width: 11px; height: 11px; flex-shrink: 0; }
 .actionChipWarn { background-color: var(--tone-warning-bg-soft); color: var(--tone-warning-fg); }
 .actionChipUrgent { background-color: var(--tone-danger-bg-soft); color: var(--tone-danger-fg); }

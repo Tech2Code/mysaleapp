@@ -37,8 +37,8 @@ export function ReturnStageBadge({
   const Icon = ICONS[stage.key]
   return (
     <span
-
-      className={cn(styles.badgePillBase, TONES[stage.tone], className)}
+      className={cn(styles.badgePillBase, styles.badgeHint, TONES[stage.tone], className)}
+      title={audience === "admin" ? stage.detail : stage.customerDetail}
     >
       <Icon className={styles.icon14} aria-hidden />
       {stageLabel(stage, audience)}

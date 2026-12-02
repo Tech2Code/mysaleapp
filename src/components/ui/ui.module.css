@@ -29,8 +29,8 @@
 :where(.btnDestructive):hover:not(:disabled) { background-color: color-mix(in oklab, var(--destructive-solid) 86%, black); transform: translateY(-1px); box-shadow: 0 8px 18px -4px color-mix(in oklab, var(--destructive) 46%, transparent); }
 :where(.btnDestructiveOutline) { border-color: color-mix(in oklab, var(--destructive) 42%, transparent); background-color: transparent; color: var(--destructive); }
 :where(.btnDestructiveOutline):hover:not(:disabled) { border-color: color-mix(in oklab, var(--destructive) 65%, transparent); background-color: color-mix(in oklab, var(--destructive) 10%, transparent); transform: translateY(-1px); }
-:where(.btnSuccess) { background-color: var(--success-solid); color: var(--on-solid); box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--success) 34%, transparent); }
-:where(.btnSuccess):hover:not(:disabled) { background-color: color-mix(in oklab, var(--success-solid) 88%, black); transform: translateY(-1px); box-shadow: 0 8px 18px -4px color-mix(in oklab, var(--success) 44%, transparent); }
+:where(.btnSuccess) { background-color: var(--btn-success); color: var(--btn-success-fg); box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--btn-success) 34%, transparent); }
+:where(.btnSuccess):hover:not(:disabled) { background-color: var(--btn-success-hover); transform: translateY(-1px); box-shadow: 0 8px 18px -4px color-mix(in oklab, var(--btn-success) 44%, transparent); }
 :where(.btnWhatsapp) { background-color: var(--whatsapp-solid); color: var(--on-solid); box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--whatsapp) 34%, transparent); }
 :where(.btnWhatsapp):hover:not(:disabled) { background-color: color-mix(in oklab, var(--whatsapp-solid) 88%, black); transform: translateY(-1px); box-shadow: 0 10px 22px -4px color-mix(in oklab, var(--whatsapp) 44%, transparent); }
 :where(.btnLink) { height: auto; padding: 0; border-radius: 4px; background-color: transparent; color: var(--primary); font-weight: 600; text-underline-offset: 4px; }

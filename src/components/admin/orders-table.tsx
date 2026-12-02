@@ -68,7 +68,7 @@ function ActionChip({ order, now }: { order: Order; now: number | null }) {
   return (
     <span
       className={cn(styles.actionChip, action.urgency === "warn" && styles.actionChipWarn, action.urgency === "urgent" && styles.actionChipUrgent)}
-      title={waiting ? `${action.label}: no action for ${waiting}${action.urgency === "urgent" ? " (overdue)" : ""}` : action.label}
+      title={waiting ? `${action.hint} (No action for ${waiting}${action.urgency === "urgent" ? ", overdue" : ""}.)` : action.hint}
     >
       <Icon aria-hidden className={styles.actionChipIcon} />
       {action.label}
@@ -193,14 +193,14 @@ export function OrdersTable({
                   <ActorMetaLine tag={getStatusActorTag(o)} />
                   {/* tablet width has no Payment column: the payment sits in this stack instead */}
                   <span className={styles.payInStatus}>
-                    <PaymentBadge status={o.paymentStatus} orderStatus={o.status} refundedAmount={o.refundedAmount} paidAmount={o.paymentAmount ?? o.total} className={styles.compactBadge} />
+                    <PaymentBadge audience="admin" status={o.paymentStatus} orderStatus={o.status} refundedAmount={o.refundedAmount} paidAmount={o.paymentAmount ?? o.total} className={styles.compactBadge} />
                   </span>
                   <ActionChip order={o} now={now} />
                   <span className={styles.orderRowMeta}>Updated {formatDateTime(o.updatedAt)}</span>
                 </div>
 
                 <div role="cell" className={styles.cellPayment}>
-                  <PaymentBadge status={o.paymentStatus} orderStatus={o.status} refundedAmount={o.refundedAmount} paidAmount={o.paymentAmount ?? o.total} className={styles.compactBadge} />
+                  <PaymentBadge audience="admin" status={o.paymentStatus} orderStatus={o.status} refundedAmount={o.refundedAmount} paidAmount={o.paymentAmount ?? o.total} className={styles.compactBadge} />
                 </div>
 
                 <div role="cell" className={styles.cellTotal}>

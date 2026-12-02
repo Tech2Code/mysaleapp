@@ -25,8 +25,11 @@ export function StatusBadge({
   status,
   className,
   pulse = false,
+  hint,
 }: {
   status: OrderStatus
+  /** Optional hover explanation. */
+  hint?: string
   className?: string
   /** Adds a soft pulsing ring behind the icon. Use on single-order views, not in long lists. */
   pulse?: boolean
@@ -35,11 +38,8 @@ export function StatusBadge({
   const Icon = ICONS[status]
   return (
     <span
-      className={cn(
-        styles.badgePillBase,
-        TONES[meta.tone],
-        className
-      )}
+      className={cn(styles.badgePillBase, hint && styles.badgeHint, TONES[meta.tone], className)}
+      title={hint}
     >
       <span className={styles.badgeIconWrap}>
         {pulse && (

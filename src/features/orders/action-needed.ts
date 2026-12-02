@@ -9,6 +9,8 @@ export type ActionUrgency = "normal" | "warn" | "urgent"
 export type ActionNeeded = {
   /** What the admin has to do, e.g. "Verify payment". */
   label: string
+  /** One-sentence explanation of what the label means (tooltip). */
+  hint: string
   /** Whole hours since the order last changed (null until the client clock is known). */
   ageHours: number | null
   urgency: ActionUrgency
@@ -27,7 +29,18 @@ export function adminActionNeeded(o: Input, nowMs: number | null): ActionNeeded 
   const ageHours = nowMs === null ? null : Math.max(0, Math.floor((nowMs - new Date(o.updatedAt).getTime()) / 3_600_000))
   const urgency: ActionUrgency =
     ageHours === null ? "normal" : ageHours >= ACTION_URGENT_HOURS ? "urgent" : ageHours >= ACTION_WARN_HOURS ? "warn" : "normal"
-  return { label, ageHours, urgency }
+  return { label, hint: ACTION_HINTS[label] ?? label, ageHours, urgency }
+}
+
+/** Plain-language meaning of each action, shown as the chip's hover tooltip. */
+const ACTION_HINTS: Record<string, string> = {
+  "Send refund": "Order cancelled/returned after payment: send the money back to the customer, then mark the refund done.",
+  "Verify payment": "Customer says they paid: check the UTR / screenshot in your bank app, then verify or reject the payment.",
+  "Decide on return": "Customer asked for a return/exchange: approve or reject the request.",
+  "Receive returned goods": "Return approved: the parcel is on its way back. Mark it received once it reaches you.",
+  "Confirm order": "New order: check stock and details, then confirm it so the customer knows you accepted it.",
+  "Pack order": "Order is confirmed: pack the items, then mark it as packed.",
+  "Ship order": "Order is packed: hand it to the courier and add the tracking number to mark it shipped.",
 }
 
 function actionLabel(o: Input): string | null {
