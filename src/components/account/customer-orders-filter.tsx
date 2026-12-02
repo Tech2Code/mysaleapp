@@ -2,10 +2,8 @@
 
 import { CheckIcon, RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useEffect, useOptimistic, useState, useTransition, type ReactNode } from "react"
+import { useEffect, useOptimistic, useState, type ReactNode } from "react"
 import { SearchField } from "@/components/form"
-import { useProgressWhile } from "@/components/shared/route-progress"
 import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import { Skeletonize } from "@/components/shared/skeletonize"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -18,6 +16,7 @@ import {
   resolveCustomerPeriod,
 } from "@/features/orders/customer-period"
 import { PLACEHOLDER_TODAY } from "@/features/orders/placeholders"
+import { useFilterNavigation } from "@/hooks/use-filter-navigation"
 import { LIMITS } from "@/lib/validation"
 import { cn } from "@/lib/utils"
 import styles from "./customer-orders-filter.module.css"
@@ -123,7 +122,7 @@ function PeriodPicker({ today, value, onChange }: { today: string; value: string
       </section>
 
       <p className={styles.selectionNote} aria-live="polite">
-        Showing orders from <strong>{selectedLabel}</strong>
+        Showing orders from <strong>{selectedLabel}</strong>. Orders still in progress are always shown.
       </p>
     </div>
   )
@@ -135,11 +134,9 @@ function PeriodPicker({ today, value, onChange }: { today: string; value: string
  * switch instantly on the client.
  */
 export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
-  const router = useRouter()
-  const [pending, startTransition] = useTransition()
-  useProgressWhile(pending)
   const today = current.today ?? PLACEHOLDER_TODAY
   const serverPeriod = resolveCustomerPeriod({ period: current.period }, today).value
+  const { loading, navigate, expect } = useFilterNavigation(serverPeriod)
   const [period, setOptimisticPeriod] = useOptimistic(serverPeriod, (_prev, next: string) => next)
   const [status, setStatus] = useState<StatusValue>(asStatus(current.status))
   const [prevServerStatus, setPrevServerStatus] = useState(current.status)
@@ -170,6 +167,7 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
 
   const periodLabel = resolveCustomerPeriod({ period }, today).label
   const isDefaultPeriod = period === DEFAULT_CUSTOMER_PERIOD
+  const isAllTime = period === "all"
   const hasActiveFilters = status !== "all" || !isDefaultPeriod || Boolean(query.trim())
 
   const rawItems = current.items
@@ -204,10 +202,7 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
   /** Period is fetched from the server; status switches instantly on the client. */
   const applyPeriod = (nextPeriod: string) => {
     if (nextPeriod === period) return
-    startTransition(() => {
-      setOptimisticPeriod(nextPeriod)
-      router.push(buildUrl(nextPeriod))
-    })
+    navigate(buildUrl(nextPeriod), () => setOptimisticPeriod(nextPeriod))
   }
 
   const handleOpenChange = (next: boolean) => {
@@ -254,8 +249,7 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
         </div>
 
         <SegmentedTabs
-          layout="scroll"
-          surface="primary"
+          variant="underline"
           ariaLabel="Order status"
           value={status}
           onChange={(v) => setStatus(asStatus(v))}
@@ -264,7 +258,7 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
 
         <div className={styles.summaryRow}>
           <p className={styles.summaryText}>
-            <span className={styles.summaryChip}>{periodLabel}</span>
+            <span className={styles.summaryChip}>{isAllTime || !activeCount ? periodLabel : `Active + ${periodLabel}`}</span>
           </p>
           {hasActiveFilters && (
             <button
@@ -310,7 +304,10 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
               <Link
                 href={buildUrl(draftPeriod)}
                 className={cn(buttonVariants(), styles.pillBtn)}
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  expect(draftPeriod)
+                  setOpen(false)
+                }}
               >
                 <CheckIcon className={styles.btnIcon} aria-hidden="true" /> Show results
               </Link>
@@ -320,8 +317,8 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
       </Dialog>
 
       {rawItems && (
-        <div aria-busy={pending}>
-          {pending ? (
+        <div aria-busy={loading}>
+          {loading ? (
             <Skeletonize>{current.skeletonNode}</Skeletonize>
           ) : rawItems.length === 0 && !trimmedQuery ? (
             current.emptyPeriodNode

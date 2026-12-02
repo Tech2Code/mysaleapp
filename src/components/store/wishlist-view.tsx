@@ -11,7 +11,8 @@ import { useMounted } from "@/hooks/use-mounted"
 import { formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/store/auth"
-import { triggerFlyToCart, useCart } from "@/store/cart"
+import { toast } from "sonner"
+import { cartHeadroom, cartLineKey, triggerFlyToCart, useCart } from "@/store/cart"
 import { useWishlist } from "@/store/wishlist"
 import styles from "./page-views.module.css"
 import { ProductCard, type ProductCardData } from "./product-card"
@@ -133,6 +134,10 @@ export function WishlistView({ products, preview = false }: { products: ProductC
                     size="sm"
                     onClick={(e) => {
                       const btn = e.currentTarget
+                      if (cartHeadroom(cartLineKey({ productId: p.id }), p.stock) < 1) {
+                        toast.info("You already have all available units of this item in your cart.")
+                        return
+                      }
                       add(
                         {
                           productId: p.id,

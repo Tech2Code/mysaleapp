@@ -204,6 +204,30 @@ export function orderMonthOptions(today: string, fyYear: string): RangeOption[] 
   return options
 }
 
+/** Short label for the period button: "December 2026", "FY 2026-27" or "All time". */
+export function orderPeriodLabel(year: string, month: string): string {
+  if (year === "all") return "All time"
+  if (month === "all" || !YM.test(month)) return fyLabel(Number(year))
+  return monthLabelUtc(month)
+}
+
+export type OrderPeriodShortcut = { key: string; label: string; year: string; month: string }
+
+/** One-tap periods for the orders list, newest first. `today` is an IST day key. */
+export function orderPeriodShortcuts(today: string): OrderPeriodShortcut[] {
+  const cy = fyStartYearOf(today)
+  const [y, m] = today.split("-").map(Number)
+  const prev = new Date(Date.UTC(y, m - 2, 1))
+  const prevYm = `${prev.getUTCFullYear()}-${String(prev.getUTCMonth() + 1).padStart(2, "0")}`
+  return [
+    { key: "this-month", label: "This month", year: String(cy), month: today.slice(0, 7) },
+    { key: "last-month", label: "Last month", year: String(fyStartYearOf(`${prevYm}-01`)), month: prevYm },
+    { key: "this-fy", label: "This financial year", year: String(cy), month: "all" },
+    { key: "last-fy", label: "Last financial year", year: String(cy - 1), month: "all" },
+    { key: "all-time", label: "All time", year: "all", month: "all" },
+  ]
+}
+
 /**
  * Resolves the date window for orders lists using Indian Financial Year (1 April – 31 March).
  * Default (no year/month params) = current financial year + current month in IST.

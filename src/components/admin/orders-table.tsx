@@ -1,19 +1,18 @@
 "use client"
 
-import { ArrowRightIcon, ClockIcon, LayoutGridIcon, ListIcon, PackageIcon, ShieldCheckIcon, UserIcon } from "lucide-react"
+import { AlertTriangleIcon, ClockIcon, ShieldCheckIcon, UserIcon, ZapIcon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { OrderItemThumbs } from "@/components/shared/order-item-thumbs"
 import { OrderStatusBadge } from "@/components/shared/order-status-badge"
 import { PaymentBadge } from "@/components/shared/payment-badge"
-import { SegmentedTabs } from "@/components/shared/segmented-tabs"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { StatusBadge } from "@/components/shared/status-badge"
+import { adminActionNeeded, formatWaiting } from "@/features/orders/action-needed"
+import { readSeenOrders, writeSeenOrders } from "@/features/orders/seen-orders"
 import type { Order } from "@/features/orders/types"
 import { formatDateTime, formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import styles from "./admin-orders.module.css"
-
-const SEEN_ORDERS_KEY = "admin_seen_orders"
-const MAX_SEEN_ORDERS = 500
 
 type ActorTag = { label: string; kind: "admin" | "customer" | "system" }
 
@@ -57,26 +56,32 @@ function ActorMetaLine({ tag }: { tag: ActorTag | null }) {
   )
 }
 
-function readSeenOrders(): Set<string> {
-  try {
-    const raw = localStorage.getItem(SEEN_ORDERS_KEY)
-    if (!raw) return new Set()
-    const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed)) {
-      return new Set(parsed.filter((id): id is string => typeof id === "string"))
-    }
-  } catch {}
-  return new Set()
+/**
+ * Small "what to do" tag: "Confirm order · 17h". The number is how long the order has been in its current
+ * state without you acting (since its last status change). Amber after a day, red after three.
+ */
+function ActionChip({ order, now }: { order: Order; now: number | null }) {
+  const action = adminActionNeeded(order, now)
+  if (!action) return null
+  const Icon = action.urgency === "urgent" ? AlertTriangleIcon : action.urgency === "warn" ? ClockIcon : ZapIcon
+  const waiting = action.ageHours !== null && action.ageHours >= 1 ? formatWaiting(action.ageHours) : null
+  return (
+    <span
+      className={cn(styles.actionChip, action.urgency === "warn" && styles.actionChipWarn, action.urgency === "urgent" && styles.actionChipUrgent)}
+      title={waiting ? `${action.label}: no action for ${waiting}${action.urgency === "urgent" ? " (overdue)" : ""}` : action.label}
+    >
+      <Icon aria-hidden className={styles.actionChipIcon} />
+      {action.label}
+      {waiting && <span aria-hidden> · {waiting}</span>}
+      {waiting && <span className={styles.srOnly}>, no action for {waiting}{action.urgency === "urgent" ? ", overdue" : ""}</span>}
+    </span>
+  )
 }
 
-function writeSeenOrders(ids: Set<string>) {
-  try {
-    const list = Array.from(ids).slice(-MAX_SEEN_ORDERS)
-    localStorage.setItem(SEEN_ORDERS_KEY, JSON.stringify(list))
-  } catch {}
-}
-
-/** The admin orders table/tiles view. Used by the page, by loading.tsx (placeholder rows) and while the filters reload. */
+/**
+ * The admin orders LIST: one row per order (photo, order + customer, status stack, total). Used by the page,
+ * by loading.tsx (placeholder rows) and while the filters reload. More rows are appended by OrdersInfiniteList as you scroll.
+ */
 export function OrdersTable({
   orders,
   total,
@@ -88,40 +93,18 @@ export function OrdersTable({
   page?: number
   pageSize?: number
 }) {
-  const [viewMode, setViewMode] = useState<"tiles" | "table">("table")
   const [seenIds, setSeenIds] = useState<Set<string>>(() => new Set())
+  // client clock for the waiting time: set after mount, never read while rendering
+  const [now, setNow] = useState<number | null>(null)
 
   useEffect(() => {
-    try {
-      localStorage.removeItem("admin_orders_view")
-    } catch {}
-
-    const syncSeen = () => {
-      setSeenIds(readSeenOrders())
-    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate the client clock after mount
+    setNow(Date.now())
+    const syncSeen = () => setSeenIds(readSeenOrders())
     syncSeen()
-
-    const mql = window.matchMedia("(max-width: 767px)")
-    const syncView = () => {
-      const isMobile = mql.matches
-      const key = isMobile ? "admin_orders_view_mobile" : "admin_orders_view_desktop"
-      try {
-        const saved = localStorage.getItem(key)
-        if (saved === "table" || saved === "tiles") {
-          setViewMode(saved)
-          return
-        }
-      } catch {}
-      // Default: mobile = tiles, web = list (table)
-      setViewMode(isMobile ? "tiles" : "table")
-    }
-
-    syncView()
-    mql.addEventListener("change", syncView)
     window.addEventListener("focus", syncSeen)
     window.addEventListener("storage", syncSeen)
     return () => {
-      mql.removeEventListener("change", syncView)
       window.removeEventListener("focus", syncSeen)
       window.removeEventListener("storage", syncSeen)
     }
@@ -139,15 +122,6 @@ export function OrdersTable({
 
   const isNewOrder = (o: Order) => o.status === "pending" && !seenIds.has(o.id)
 
-  const changeView = (mode: "tiles" | "table") => {
-    setViewMode(mode)
-    try {
-      const isMobile = window.matchMedia("(max-width: 767px)").matches
-      const key = isMobile ? "admin_orders_view_mobile" : "admin_orders_view_desktop"
-      localStorage.setItem(key, mode)
-    } catch {}
-  }
-
   if (orders.length === 0) {
     return (
       <div className={cn("adminCard", styles.emptyCard)}>
@@ -158,209 +132,89 @@ export function OrdersTable({
 
   return (
     <div className={styles.ordersTableRoot}>
-      {/* View Switcher Bar */}
-      <div className={styles.switcherBar}>
-        <span className={styles.showingLabel}>
-          {total && total > orders.length
-            ? `Showing ${(page - 1) * pageSize + 1}–${(page - 1) * pageSize + orders.length} of ${total} orders`
-            : `Showing ${orders.length} order${orders.length === 1 ? "" : "s"}`}
-        </span>
-        <SegmentedTabs
-          layout="inline"
-          size="sm"
-          ariaLabel="View format"
-          value={viewMode}
-          onChange={changeView}
-          items={[
-            { value: "table", label: "List", icon: ListIcon, ariaLabel: "List view" },
-            { value: "tiles", label: "Tiles", icon: LayoutGridIcon, ariaLabel: "Tile view" },
-          ]}
-        />
-      </div>
-
-      {viewMode === "tiles" ? (
-        <div className={styles.ordersTilesGrid}>
+      <p className={styles.listSummary}>
+        {total && total > orders.length
+          ? `Showing ${(page - 1) * pageSize + 1}–${(page - 1) * pageSize + orders.length} of ${total} orders`
+          : `Showing ${orders.length} order${orders.length === 1 ? "" : "s"}`}
+      </p>
+      <div role="table" aria-label="Orders" className={styles.orderList}>
+        {/* column names (desktop): the same grid as every row below */}
+        <div role="row" className={styles.orderListHead}>
+          <span role="columnheader">Order</span>
+          <span role="columnheader">Customer</span>
+          <span role="columnheader">Products</span>
+          <span role="columnheader">Status &amp; Updated</span>
+          <span role="columnheader" className={styles.colPayment}>Payment</span>
+          <span role="columnheader" className={styles.colRight}>Total</span>
+          <span role="columnheader" className={cn(styles.colRight, styles.colPlaced)}>Placed</span>
+        </div>
+        <div role="rowgroup" className={styles.orderRows}>
           {orders.map((o) => {
             const isNew = isNewOrder(o)
             return (
-              <div
-                key={o.id}
-
-                className={cn("adminCardInteractive", styles.orderTile, isNew && styles.orderTileNew)}
-              >
-                <div className={styles.tileContent}>
-                  {/* Header: Code, Placed date */}
-                  <div className={styles.tileHeader}>
-                    <div>
-                      <div className={styles.codeRow}>
-                        <Link
-                          href={`/admin/orders/${encodeURIComponent(o.orderCode)}`}
-                          onClick={() => markSeen(o.id)}
-                          className={styles.orderCodeLink}
-                        >
-                          {o.orderCode}
-                        </Link>
-                        {isNew && (
-                          <span
-
-                            className={styles.newBadge}
-                            title="New order — open to review"
-                          >
-                            <span className={styles.pulseDot} aria-hidden />
-                            New
-                          </span>
-                        )}
-                      </div>
-                      <div className={styles.placedTime}>
-                        Placed {formatDateTime(o.createdAt)}
-                      </div>
-                    </div>
-                    <div className={styles.totalBox}>
-                      <span className={styles.totalLabel}>Total</span>
-                      <div className={styles.totalAmount}>{formatPrice(o.total)}</div>
-                    </div>
-                  </div>
-
-                  {/* Status & Payment badges + Last updated status date */}
-                  <div className={styles.statusBox}>
-                    <div className={styles.badgesRow}>
-                      <OrderStatusBadge status={o.status} returnStage={o.returnStage} paymentStatus={o.paymentStatus} audience="admin" />
-                      <PaymentBadge status={o.paymentStatus} orderStatus={o.status} refundedAmount={o.refundedAmount} paidAmount={o.paymentAmount ?? o.total} />
-                    </div>
-                    <ActorMetaLine tag={getStatusActorTag(o)} />
-                    <div className={styles.updatedLine}>
-                      <ClockIcon className={styles.iconXs} />
-                      <span>Status updated:</span>
-                      <span className={styles.updatedTime}>{formatDateTime(o.updatedAt)}</span>
-                    </div>
-                  </div>
-
-                  {/* Customer info */}
-                  <div className={styles.customerBox}>
-                    <div className={styles.customerName}>{o.customerName}</div>
-                    <div className={styles.customerSub}>{o.phone} · {o.city}</div>
-                  </div>
-
-                  {/* Products in this order */}
-                  <div className={styles.productsBox}>
-                    <div className={styles.productsBoxHeader}>
-                      <span className={styles.productsTitle}>
-                        <PackageIcon className={styles.primaryIcon} />
-                        <span>Products ({o.items.reduce((n, i) => n + i.quantity, 0)})</span>
+              <article key={o.id} role="row" className={cn(styles.orderRow, isNew && styles.orderRowNew)}>
+                <div role="cell" className={styles.cellOrder}>
+                  <div className={styles.orderRowCodeLine}>
+                    <Link
+                      href={`/admin/orders/${encodeURIComponent(o.orderCode)}`}
+                      onClick={() => markSeen(o.id)}
+                      className={styles.orderRowLink}
+                    >
+                      {o.orderCode}
+                    </Link>
+                    {isNew && (
+                      <span className={styles.newBadge} title="New order: open to review">
+                        <span className={styles.pulseDot} aria-hidden />
+                        New
                       </span>
-                    </div>
-                    <ul className={styles.productsList}>
-                      {o.items.map((item, idx) => (
-                        <li key={idx} className={styles.productItem}>
-                          <span className={styles.itemName} title={item.name}>
-                            {item.name}
-                          </span>
-                          <span className={styles.itemQty}>
-                            ×{item.quantity}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                    )}
+                  </div>
+                  <span className={cn(styles.orderRowMeta, styles.placedInline)}>Placed {formatDateTime(o.createdAt)}</span>
+                </div>
+
+                <div role="cell" className={styles.cellCustomer}>
+                  <div className={styles.orderRowCustomer}>{o.customerName}</div>
+                  <div className={styles.orderRowMeta}>
+                    {o.phone} · {o.city}
                   </div>
                 </div>
 
-                {/* Card Footer: View order link */}
-                <div className={styles.tileFooter}>
-                  <Link
-                    href={`/admin/orders/${encodeURIComponent(o.orderCode)}`}
-                    onClick={() => markSeen(o.id)}
-                    className={styles.manageLink}
-                  >
-                    Manage order <ArrowRightIcon className={styles.iconSm} />
-                  </Link>
+                <div role="cell" className={styles.cellProducts}>
+                  <OrderItemThumbs items={o.items} size="md" />
                 </div>
-              </div>
+
+                {/* one under the other: the status, then who did it ("Cancelled by customer"), then the to-do, then the update time */}
+                <div role="cell" className={styles.cellStatus}>
+                  {o.status === "pending" && !o.returnStage ? (
+                    <StatusBadge status="pending" className={styles.compactBadge} />
+                  ) : (
+                    <OrderStatusBadge status={o.status} returnStage={o.returnStage} paymentStatus={o.paymentStatus} audience="admin" className={styles.compactBadge} />
+                  )}
+                  <ActorMetaLine tag={getStatusActorTag(o)} />
+                  {/* tablet width has no Payment column: the payment sits in this stack instead */}
+                  <span className={styles.payInStatus}>
+                    <PaymentBadge status={o.paymentStatus} orderStatus={o.status} refundedAmount={o.refundedAmount} paidAmount={o.paymentAmount ?? o.total} className={styles.compactBadge} />
+                  </span>
+                  <ActionChip order={o} now={now} />
+                  <span className={styles.orderRowMeta}>Updated {formatDateTime(o.updatedAt)}</span>
+                </div>
+
+                <div role="cell" className={styles.cellPayment}>
+                  <PaymentBadge status={o.paymentStatus} orderStatus={o.status} refundedAmount={o.refundedAmount} paidAmount={o.paymentAmount ?? o.total} className={styles.compactBadge} />
+                </div>
+
+                <div role="cell" className={styles.cellTotal}>
+                  <span className={styles.orderRowAmount}>{formatPrice(o.total)}</span>
+                </div>
+
+                <div role="cell" className={styles.cellPlaced}>
+                  {formatDateTime(o.createdAt)}
+                </div>
+              </article>
             )
           })}
         </div>
-      ) : (
-        <div
-
-          tabIndex={0}
-          role="region"
-          aria-label="Orders table"
-          className={cn("adminCard", styles.tableCard)}
-        >
-          <Table>
-            <TableHeader className={styles.tableHeaderSticky}>
-              <TableRow>
-                <TableHead className={styles.cellPl}>Order</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead className={styles.cellHiddenMd}>Products</TableHead>
-                <TableHead>Status & Updated</TableHead>
-                <TableHead className={styles.cellHiddenLg}>Payment</TableHead>
-                <TableHead className={styles.cellRight}>Total</TableHead>
-                <TableHead className={styles.cellPlacedHead}>Placed</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {orders.map((o) => {
-                const isNew = isNewOrder(o)
-                return (
-                  <TableRow key={o.id} className={cn(styles.tableRow, isNew && styles.tableRowNew)}>
-                    <TableCell className={styles.cellPl}>
-                      <div className={styles.codeCellWrap}>
-                        <Link
-
-                          href={`/admin/orders/${encodeURIComponent(o.orderCode)}`}
-                          onClick={() => markSeen(o.id)}
-                          className={styles.tableCodeLink}
-                        >
-                          {o.orderCode}
-                        </Link>
-                        {isNew && (
-                          <span
-
-                            className={styles.newBadge}
-                            title="New order — open to review"
-                          >
-                            <span className={styles.pulseDot} aria-hidden />
-                            New
-                          </span>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className={styles.cellCustomerName}>{o.customerName}</div>
-                      <div className={styles.cellCustomerSub}>
-                        {o.phone} · {o.city}
-                      </div>
-                    </TableCell>
-                    <TableCell className={styles.cellProducts}>
-                      <div className={styles.cellProductsStack}>
-                        {o.items.map((i, idx) => (
-                          <div key={idx} className={styles.cellProductLine} title={`${i.name} (×${i.quantity})`}>
-                            <span className={styles.cellProductName}>{i.name}</span> <span className={styles.cellProductQty}>×{i.quantity}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className={styles.cellStatusWrap}>
-                        <OrderStatusBadge status={o.status} returnStage={o.returnStage} paymentStatus={o.paymentStatus} audience="admin" />
-                        <ActorMetaLine tag={getStatusActorTag(o)} />
-                        <span className={styles.cellUpdatedSub}>Updated {formatDateTime(o.updatedAt)}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className={styles.cellHiddenLg}>
-                      <PaymentBadge status={o.paymentStatus} orderStatus={o.status} refundedAmount={o.refundedAmount} paidAmount={o.paymentAmount ?? o.total} />
-                    </TableCell>
-                    <TableCell className={styles.cellTotal}>{formatPrice(o.total)}</TableCell>
-                    <TableCell className={styles.cellPlaced}>
-                      {formatDateTime(o.createdAt)}
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      </div>
     </div>
   )
 }

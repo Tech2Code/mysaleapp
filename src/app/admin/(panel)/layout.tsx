@@ -5,7 +5,7 @@ import { AdminMobileBottomNav, AdminSidebar, AdminTopbar } from "@/components/ad
 import { Skeletonize } from "@/components/shared/skeletonize"
 import { getAdminPinStatus, getCurrentUser, isAdminPinLocked, isAdminUser, requireAdmin } from "@/features/auth/guards"
 import { placeholderAdminAccount } from "@/features/auth/placeholders"
-import { getPaymentsToVerifyCount } from "@/features/orders/admin-queries"
+import { OrdersBadge } from "@/components/admin/orders-badge"
 import { cleanMetaName, safeAvatarUrl } from "@/lib/supabase/config"
 import { getServerSupabase } from "@/lib/supabase/server"
 
@@ -50,27 +50,17 @@ async function AccountSlot() {
   )
 }
 
-/** Red count on the "Orders" menu item: payments waiting to be verified. */
-async function OrdersBadge() {
+/** "New orders" count on the Orders menu item (new = pending and not opened yet). It lives on the client: it needs this browser's seen list. */
+async function InitialOrdersBadge() {
   const [user, admin, pinLocked] = await Promise.all([getCurrentUser(), isAdminUser(), isAdminPinLocked()])
   if (!user || !admin || pinLocked) return null
-  const count = await getPaymentsToVerifyCount()
-  if (count === 0) return null
-  return (
-    <span
-      className={styles.ordersBadge}
-      title={`${count} payment${count === 1 ? "" : "s"} to verify`}
-    >
-      {count > 99 ? "99+" : count}
-      <span className={styles.srOnly}> payments to verify</span>
-    </span>
-  )
+  return <OrdersBadge />
 }
 
 export default function AdminPanelLayout({ children }: { children: ReactNode }) {
   const badge = (
     <Suspense fallback={null}>
-      <OrdersBadge />
+      <InitialOrdersBadge />
     </Suspense>
   )
 

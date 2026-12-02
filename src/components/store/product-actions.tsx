@@ -232,12 +232,13 @@ export function ProductActions({
   const qty = Math.max(1, Math.min(chosen, max))
   const addToCart = (sourceEl?: HTMLElement | null) => {
     const unit = max === 1 ? "item" : "items"
+    if (inCart >= max) {
+      // Nothing can be added: no fly-to-cart arc, no drawer, no "added" tick; just say why.
+      toast.info(`You already have all ${max} available ${unit} in your cart.`)
+      return
+    }
     if (inCart > 0 && inCart + qty > max) {
-      toast.info(
-        inCart >= max
-          ? `You already have all ${max} available ${unit} in your cart.`
-          : `Only ${max} ${unit} available (${inCart} already in cart), so your cart is set to ${max}.`
-      )
+      toast.info(`Only ${max} ${unit} available (${inCart} already in cart), so your cart is set to ${max}.`)
     }
     add(line, qty, { openDrawer: false })
     triggerFlyToCart(sourceEl ?? null, product.images[0] ?? null, () => setOpen(true))

@@ -4,6 +4,9 @@ import { revalidatePath, updateTag } from "next/cache"
 import { z } from "zod"
 import { assertAdmin } from "@/features/auth/guards"
 import { CACHE_TAGS } from "@/features/products/queries"
+import { ADMIN_ORDERS_PAGE_SIZE, getPendingOrderIds, listOrders } from "./admin-queries"
+import { istDayKey } from "./dashboard-range"
+import type { Order } from "./types"
 import { logAdminAction } from "@/features/security/audit"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { formatDateTime } from "@/lib/format"
@@ -835,4 +838,41 @@ export async function createReturnRequestAsAdmin(input: unknown): Promise<Action
   revalidatePathsForAdmin(orderId)
   revalidatePathsForCustomer()
   return { ok: true }
+}
+
+/** New (pending) order ids for the menu "Orders" badge (null when the caller is not an allowed admin right now). */
+export async function getNewOrderIds(): Promise<string[] | null> {
+  const auth = await assertAdmin()
+  if (!auth.ok) return null
+  try {
+    return await getPendingOrderIds()
+  } catch {
+    return null
+  }
+}
+
+const loadMoreOrdersSchema = z.object({
+  filters: z.object({
+    status: z.string().max(30).optional(),
+    payment: z.string().max(30).optional(),
+    view: z.string().max(40).optional(),
+    q: z.string().max(LIMITS.orderSearch.max).optional(),
+    year: z.string().max(4).optional(),
+    month: z.string().max(7).optional(),
+  }),
+  page: z.number().int().min(2).max(1000),
+})
+
+/** Next page of the admin orders list (infinite scroll). Same filters and rules as the first page, which the server page renders. */
+export async function loadMoreOrders(input: z.input<typeof loadMoreOrdersSchema>): Promise<ActionResult<{ orders: Order[]; total: number; pageSize: number }>> {
+  const auth = await assertAdmin()
+  if (!auth.ok) return fail(auth.error)
+  const parsed = loadMoreOrdersSchema.safeParse(input)
+  if (!parsed.success) return fail("Could not load more orders.")
+  try {
+    const { orders, total } = await listOrders({ ...parsed.data.filters, page: String(parsed.data.page), today: istDayKey(new Date()) })
+    return { ok: true, data: { orders, total, pageSize: ADMIN_ORDERS_PAGE_SIZE } }
+  } catch {
+    return fail("Could not load more orders. Please try again.")
+  }
 }

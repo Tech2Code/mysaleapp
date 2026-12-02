@@ -11,6 +11,7 @@ import {
   LayoutDashboardIcon,
   Loader2Icon,
   MailIcon,
+  MicIcon,
   PackageIcon,
   PaletteIcon,
   PhoneIcon,
@@ -36,6 +37,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
+import { useVoiceSearch } from "@/components/form"
 import { Skeletonize } from "@/components/shared/skeletonize"
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { searchAdminGlobal, type AdminGlobalSearchResults } from "@/features/admin/search-actions"
@@ -464,12 +466,21 @@ export function AdminGlobalSearch({ open, onOpenChange }: { open: boolean; onOpe
   const bodyRef = useRef<HTMLDivElement>(null)
   const reqIdRef = useRef(0)
 
+  const handleTranscript = useCallback((text: string) => {
+    setQuery(text)
+    setActiveKey(null)
+  }, [])
+  const focusInput = useCallback(() => inputRef.current?.focus(), [])
+  const voice = useVoiceSearch({ onTranscript: handleTranscript, maxLength: 100, onEnd: focusInput })
+  const stopVoice = voice.abort
+
   const resetState = useCallback(() => {
+    stopVoice()
     reqIdRef.current++
     setQuery("")
     setLiveState(INITIAL_LIVE_STATE)
     setActiveKey(null)
-  }, [])
+  }, [stopVoice])
 
   const closeAndReset = useCallback(() => {
     onOpenChange(false)
@@ -728,7 +739,8 @@ export function AdminGlobalSearch({ open, onOpenChange }: { open: boolean; onOpe
                 setActiveKey(null)
               }}
               onKeyDown={handleInputKeyDown}
-              placeholder="Search orders, products, GST, UPI, promos…"
+              placeholder={voice.listening ? "Listening…" : "Search orders, products, GST, UPI, promos…"}
+              maxLength={100}
               autoComplete="off"
               spellCheck={false}
               autoFocus
@@ -742,6 +754,17 @@ export function AdminGlobalSearch({ open, onOpenChange }: { open: boolean; onOpe
                 className={styles.clearTextBtn}
               >
                 Clear
+              </button>
+            )}
+            {voice.supported && (
+              <button
+                type="button"
+                onClick={voice.toggle}
+                aria-label="Voice search"
+                aria-pressed={voice.listening}
+                className={cn(styles.micBtn, voice.listening && styles.micBtnActive)}
+              >
+                <MicIcon className={styles.icon16} aria-hidden="true" />
               </button>
             )}
           </div>

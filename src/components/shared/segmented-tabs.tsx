@@ -16,7 +16,19 @@ export type SegmentedTabItem<T extends string = string> = {
   title?: string
 }
 
+/**
+ * The app's ONE tab component, in three looks. Pick the look by what the tabs do, never build a new tab style:
+ *  - "segmented": a small toggle tray for 2-4 options that switch a VIEW (List/Tiles, Needs action/All orders, light/dark).
+ *  - "underline": a text row with an underline under the active one, for sections or queues with counts
+ *    (status tabs, kinds of work). Scrolls sideways on phones, active tab scrolls into view.
+ *  - "pills": separate rounded chips for filters / categories you can mix and scan (scrolls sideways on phones).
+ * All three: keyboard (arrows, Home/End when role="tablist"), visible focus, 44px touch height on phones, counts and attention dots.
+ */
+export type TabsVariant = "segmented" | "underline" | "pills"
+
 type SegmentedTabsProps<T extends string> = {
+  /** Look of the tabs (default "segmented"). `surface`, `shape` and `size` only apply to "segmented". */
+  variant?: TabsVariant
   items: readonly SegmentedTabItem<T>[]
   value: T
   onChange: (value: T) => void
@@ -30,6 +42,7 @@ type SegmentedTabsProps<T extends string> = {
 }
 
 export function SegmentedTabs<T extends string>({
+  variant = "segmented",
   items,
   value,
   onChange,
@@ -41,7 +54,8 @@ export function SegmentedTabs<T extends string>({
   size = "md",
   className,
 }: SegmentedTabsProps<T>) {
-  const isScroll = layout === "scroll"
+  const isSegmented = variant === "segmented"
+  const isScroll = layout === "scroll" || !isSegmented
   const keys = items.map((item) => item.value)
   const { listRef, itemRefs, scrollEdges, hasOverflow, centerItem, scrollByStep } =
     useScrollableTabs(keys, value, isScroll)
@@ -77,13 +91,15 @@ export function SegmentedTabs<T extends string>({
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
       className={cn(
-        styles.segmentedTray,
-        layout === "equal" && styles.segmentedTrayEqual,
-        layout === "scroll" && styles.segmentedTrayScroll,
-        layout === "inline" && styles.segmentedTrayInline,
-        shape === "pill" && styles.segmentedTrayPill,
-        size === "sm" && styles.segmentedTraySm,
-        !isScroll && className,
+        variant === "underline" && styles.underlineTray,
+        variant === "pills" && styles.pillsTray,
+        isSegmented && styles.segmentedTray,
+        isSegmented && layout === "equal" && styles.segmentedTrayEqual,
+        isSegmented && layout === "scroll" && styles.segmentedTrayScroll,
+        isSegmented && layout === "inline" && styles.segmentedTrayInline,
+        isSegmented && shape === "pill" && styles.segmentedTrayPill,
+        isSegmented && size === "sm" && styles.segmentedTraySm,
+        !(layout === "scroll" && isSegmented) && className,
       )}
     >
       {items.map((item) => {
@@ -104,17 +120,30 @@ export function SegmentedTabs<T extends string>({
             title={item.title}
             onClick={() => handleSelect(item.value)}
             className={cn(
-              styles.segmentBtn,
-              layout === "scroll" && styles.segmentBtnScroll,
-              shape === "pill" && styles.segmentBtnPill,
-              size === "sm" && styles.segmentBtnSm,
-              !item.label && styles.segmentBtnIconOnly,
-              active && (surface === "primary" ? styles.segmentBtnPrimaryActive : styles.segmentBtnCardActive),
+              variant === "underline" && cn(styles.underlineBtn, active && styles.underlineBtnActive),
+              variant === "pills" && cn(styles.pillBtn, active && styles.pillBtnActive),
+              isSegmented && styles.segmentBtn,
+              isSegmented && layout === "scroll" && styles.segmentBtnScroll,
+              isSegmented && shape === "pill" && styles.segmentBtnPill,
+              isSegmented && size === "sm" && styles.segmentBtnSm,
+              isSegmented && !item.label && styles.segmentBtnIconOnly,
+              isSegmented && active && (surface === "primary" ? styles.segmentBtnPrimaryActive : styles.segmentBtnCardActive),
             )}
           >
             {Icon && <Icon className={styles.segmentIcon} aria-hidden="true" />}
             {item.label && <span>{item.label}</span>}
-            {typeof item.count === "number" && (
+            {!isSegmented && typeof item.count === "number" && (
+              <span
+                className={cn(
+                  styles.tabCount,
+                  active && styles.tabCountActive,
+                  !active && item.attention && styles.tabCountAttention,
+                )}
+              >
+                {item.count}
+              </span>
+            )}
+            {isSegmented && typeof item.count === "number" && (
               <span
                 className={cn(
                   styles.segmentCount,
@@ -139,7 +168,7 @@ export function SegmentedTabs<T extends string>({
     </div>
   )
 
-  if (!isScroll) return tray
+  if (!(layout === "scroll" && isSegmented)) return tray
 
   return (
     <div className={cn(styles.segmentedScrollShell, className)}>

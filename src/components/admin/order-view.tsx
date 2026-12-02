@@ -6,7 +6,7 @@ import type { ReactNode } from "react"
 import { CourierEditButton } from "@/components/admin/courier-dialog"
 import { ReturnStatusControl } from "@/components/admin/return-status-control"
 import { AdminReturnRequests } from "@/components/admin/return-requests"
-import { AdminCancelOrder, AdminNoteForm, OrderStatusControl } from "@/components/admin/order-controls"
+import { AdminCancelOrder, AdminNoteForm, OrderStatusControl, StatusNotifyButton } from "@/components/admin/order-controls"
 import { PaymentControl } from "@/components/admin/payment-control"
 import { CancellationNotice } from "@/components/shared/cancellation-notice"
 import { stageInputOf } from "@/features/orders/returns"
@@ -22,12 +22,13 @@ import { canVerifyPayment, type OrderWithHistory } from "@/features/orders/types
 import { formatDateTime } from "@/lib/format"
 import styles from "./admin-orders.module.css"
 
-function Card({ title, children }: { title?: string; children: ReactNode }) {
+function Card({ title, action, children }: { title?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className={`adminCard ${styles.orderCard}`}>
       {title && (
         <div className={styles.orderCardHeader}>
           <h2 className={styles.orderCardTitle}>{title}</h2>
+          {action && <div className={styles.orderCardAction}>{action}</div>}
         </div>
       )}
       <div className={styles.orderCardBody}>{children}</div>
@@ -88,7 +89,19 @@ export function AdminOrderView({ order, autoCancelAt }: { order: OrderWithHistor
           )}
           {/* ONE work card. Left: payment, status, cancel. STICKY: it follows the reader while the long timeline scrolls on the right
               (a sticky box only moves while the right side is taller; capped to the screen so it scrolls inside itself if it is taller). */}
-          <Card title="Fulfilment">
+          <Card
+            title="Fulfilment"
+            action={
+              <StatusNotifyButton
+                orderCode={order.orderCode}
+                customerName={order.customerName}
+                phone={order.phone}
+                status={order.status}
+                shipping={order.shipping}
+                returnStage={order.returnStage}
+              />
+            }
+          >
             <div className={styles.fulfilmentGrid}>
               <div className={styles.fulfilmentLeftCol}>
                 {paymentFirst && paymentSection}
@@ -96,12 +109,9 @@ export function AdminOrderView({ order, autoCancelAt }: { order: OrderWithHistor
                   key={`status-${version}`}
                   orderId={order.id}
                   orderCode={order.orderCode}
-                  customerName={order.customerName}
-                  phone={order.phone}
                   status={order.status}
                   paymentStatus={order.paymentStatus}
                   shipping={order.shipping}
-                  returnStage={order.returnStage}
                   returnControl={
                     <ReturnStatusControl
                       orderId={order.id}

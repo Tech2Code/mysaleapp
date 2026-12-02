@@ -6,7 +6,8 @@ import { memo, useEffect, useRef, useState } from "react"
 import { isBackInStock, type ProductCardData } from "@/features/products/types"
 import { discountPercent, formatPrice, formatRating } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { triggerFlyToCart, useCart } from "@/store/cart"
+import { toast } from "sonner"
+import { cartHeadroom, cartLineKey, triggerFlyToCart, useCart } from "@/store/cart"
 import styles from "./product-card.module.css"
 import { ProductImage } from "./product-image"
 import { WishlistButton } from "./wishlist-button"
@@ -108,6 +109,10 @@ export const ProductCard = memo(function ProductCard({ product, priority }: { pr
             type="button"
             onClick={(e) => {
               const btn = e.currentTarget
+              if (cartHeadroom(cartLineKey({ productId: product.id }), product.stock) < 1) {
+                toast.info("You already have all available units of this item in your cart.")
+                return
+              }
               add(
                 {
                   productId: product.id,

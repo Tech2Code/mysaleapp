@@ -1,4 +1,5 @@
 import { RefundSummary } from "@/components/shared/refund-summary"
+import { OrderItemThumbs } from "@/components/shared/order-item-thumbs"
 import { OrderStatusBadge } from "@/components/shared/order-status-badge"
 import { ArrowLeftIcon, ChevronRightIcon, PackageIcon, ReceiptTextIcon } from "lucide-react"
 import Link from "next/link"
@@ -45,6 +46,7 @@ function MyOrderCard({ o, shop }: { o: Order; shop: StoreSettings }) {
       href={`/account/orders/${o.orderCode}`}
       className={styles.myOrderCard}
     >
+      <OrderItemThumbs items={o.items} />
       <div className={styles.orderMainInfo}>
         <div className={styles.orderTopRow}>
           <span className={styles.orderCodeMono}>{o.orderCode}</span>

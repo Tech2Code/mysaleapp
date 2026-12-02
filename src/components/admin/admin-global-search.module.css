@@ -10,7 +10,12 @@
 .searchFieldWrap .searchLeadIcon { width: 18px; height: 18px; flex-shrink: 0; color: var(--muted-foreground); }
 .searchFieldWrap .searchSpinner { width: 18px; height: 18px; flex-shrink: 0; color: var(--primary); animation: searchSpin 0.8s linear infinite; }
 .searchFieldWrap .searchInput { width: 100%; min-width: 0; flex: 1 1 0%; border: 0; background: transparent; padding: 8px 0; font-size: 16px; line-height: 22px; color: var(--foreground); outline: none; -webkit-appearance: none; appearance: none; }
-.searchFieldWrap .searchInput::placeholder { color: var(--muted-foreground); }
+.searchFieldWrap .searchInput { text-overflow: ellipsis; }
+.searchFieldWrap .searchInput::placeholder { color: var(--muted-foreground); text-overflow: ellipsis; opacity: 1; }
+.searchFieldWrap .micBtn { display: inline-grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border: 0; border-radius: 9999px; background-color: transparent; padding: 0; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.searchFieldWrap .micBtn:hover { background-color: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }
+.searchFieldWrap .micBtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.searchFieldWrap .micBtnActive { background-color: color-mix(in oklab, var(--destructive) 14%, transparent); color: var(--destructive); }
 .searchFieldWrap .searchInput::-webkit-search-cancel-button, .searchFieldWrap .searchInput::-webkit-search-decoration, .searchFieldWrap .searchInput::-webkit-search-results-button, .searchFieldWrap .searchInput::-webkit-search-results-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .searchFieldWrap .clearTextBtn { display: inline-flex; min-height: 44px; min-width: 44px; flex-shrink: 0; align-items: center; justify-content: center; border: 0; border-radius: 8px; background-color: transparent; padding: 4px 10px; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .searchFieldWrap .clearTextBtn:hover { background-color: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }

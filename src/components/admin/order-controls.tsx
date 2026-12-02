@@ -36,34 +36,62 @@ type Values = {
 
 const SHIPPING_FIELDS = ["carrier", "trackingNumber", "trackingUrl", "expectedDelivery"] as const
 
-
-export function OrderStatusControl({
-  orderId,
+/** "Send WhatsApp update" for the order's SAVED status. Lives in the Fulfilment card header so it is not mistaken for the status "Update" button. */
+export function StatusNotifyButton({
   orderCode,
   customerName,
   phone,
   status,
-  paymentStatus,
   shipping,
   returnStage = null,
-  returnControl,
 }: {
-  orderId: string
   orderCode: string
   customerName: string
   phone: string
   status: OrderStatus
+  shipping: ShippingDetails | null
+  returnStage?: ReturnStage | null
+}) {
+  const shop = useStoreSettings()
+  const announcedStage = status === "delivered" && returnStage?.badge ? returnStage : null
+  const stageLabel = announcedStage ? announcedStage.customerLabel : STATUS_META[status].label
+  const url = whatsappLink(`91${phone}`, buildStatusUpdateMessage(shop, { orderCode, customerName, status, shipping, returnStage: announcedStage }))
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Send “${stageLabel}” update on WhatsApp`}
+      title={`Send “${stageLabel}” update on WhatsApp`}
+      className={`${buttonVariants({ variant: "whatsapp", size: "sm" })} ${styles.notifyBtn}`}
+    >
+      <WhatsAppIcon className={styles.iconMd} />
+      <span className={styles.notifyLabelShort}>Send update</span>
+      <span className={styles.notifyLabelLong}>Send “{stageLabel}” update</span>
+    </a>
+  )
+}
+
+
+export function OrderStatusControl({
+  orderId,
+  orderCode,
+  status,
+  paymentStatus,
+  shipping,
+  returnControl,
+}: {
+  orderId: string
+  orderCode: string
+  status: OrderStatus
   paymentStatus: PaymentStatus
   shipping: ShippingDetails | null
-  /** A delivered order with a return in progress: the WhatsApp update talks about the return. */
-  returnStage?: ReturnStage | null
   /** Delivered orders: the dropdown that manages the return steps (replaces the "locked" note). */
   returnControl?: ReactNode
 }) {
   // Delivered / cancelled orders are frozen (features/orders/locking.ts; the server action and a DB trigger enforce it too).
   const locked = isOrderLocked(status)
   const note = lockNote(status)
-  const announcedStage = status === "delivered" && returnStage?.badge ? returnStage : null
   // Only the current status, legal next steps, and 1-step revert are offered (see features/orders/transitions.ts).
   const nextSteps = NEXT_STATUSES[status]
   const primaryNextStep = nextSteps[0] ?? null
@@ -85,7 +113,6 @@ export function OrderStatusControl({
     }
   })
   const router = useRouter()
-  const shop = useStoreSettings()
   const [pending, startTransition] = useTransition()
   useBlockWhile(pending)
   const later = useToastAfter(pending)
@@ -118,11 +145,6 @@ export function OrderStatusControl({
     (trackingUrl ?? "").trim() !== (shipping?.trackingUrl ?? "").trim() ||
     (expectedDelivery ?? "").trim() !== (shipping?.expectedDelivery ?? "").trim()
   const hasStatusChanges = value !== status || (showShipping && shippingChanged)
-
-  const savedNotifyUrl = whatsappLink(
-    `91${phone}`,
-    buildStatusUpdateMessage(shop, { orderCode, customerName, status, shipping, returnStage: announcedStage })
-  )
 
   const onSubmit = form.handleSubmit((values) => {
     if (isRevertTransition(status, values.status)) {
@@ -268,14 +290,6 @@ export function OrderStatusControl({
           {isRevertTransition(status, value) ? `Revert to ${STATUS_META[value].label}` : "Update status"}
         </Button>
       )}
-      <a
-        href={savedNotifyUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={buttonVariants({ variant: "whatsapp", fullWidth: true })}
-      >
-        <WhatsAppIcon className={styles.iconMd} /> Send “{announcedStage ? announcedStage.customerLabel : STATUS_META[status].label}” update
-      </a>
     </form>
     <ConfirmDialog
       open={toConfirm !== null}

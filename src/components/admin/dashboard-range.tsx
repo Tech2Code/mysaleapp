@@ -1,11 +1,11 @@
 "use client"
 
 import { CalendarRangeIcon } from "lucide-react"
-import { useRouter } from "next/navigation"
-import { useState, useTransition, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { DashboardBody } from "@/components/admin/dashboard/dashboard-body"
 import { DateField, SelectField } from "@/components/form"
 import { Skeletonize } from "@/components/shared/skeletonize"
+import { useFilterNavigation } from "@/hooks/use-filter-navigation"
 import { placeholderDashboard } from "@/features/orders/placeholders"
 import { fyOptions, fyYearOf, monthOptions, monthValue, type RangeKey } from "@/features/orders/dashboard-range"
 import { cn } from "@/lib/utils"
@@ -33,8 +33,7 @@ export function DashboardRangeShell({
   today: string
   children: ReactNode
 }) {
-  const router = useRouter()
-  const [pending, startTransition] = useTransition()
+  const { loading, navigate } = useFilterNavigation(`${current.key}:${current.from}:${current.to}`)
   // two dropdowns: financial year, then a month of that year (or the whole year, or custom dates)
   const [fyYear, setFyYear] = useState(String(fyYearOf(current.from)))
   const [monthSel, setMonthSel] = useState(monthValue(current.key, current.from))
@@ -54,10 +53,7 @@ export function DashboardRangeShell({
   const currentFy = String(fyYearOf(today))
   const currentMonth = today.slice(0, 7)
 
-  const go = (qs: string) =>
-    startTransition(() => {
-      router.push(`${DASHBOARD_PATH}${qs}`)
-    })
+  const go = (qs: string) => navigate(`${DASHBOARD_PATH}${qs}`)
 
   const applyCustom = (f: string, t: string) => {
     if (f && t && f <= t) go(`?from=${f}&to=${t}`)
@@ -159,8 +155,8 @@ export function DashboardRangeShell({
           Showing: <span className={styles.showingStrong}>{showing}</span>
         </p>
       </div>
-      <div aria-busy={pending}>
-        {pending ? <Skeletonize><DashboardBody d={placeholderDashboard()} bucket="day" /></Skeletonize> : children}
+      <div aria-busy={loading}>
+        {loading ?<Skeletonize><DashboardBody d={placeholderDashboard()} bucket="day" /></Skeletonize> : children}
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { fyOptions, monthOptions, resolveRange } from "./dashboard-range"
+import { fyOptions, monthOptions, orderPeriodLabel, orderPeriodShortcuts, resolveRange } from "./dashboard-range"
 
 const at = (iso: string) => new Date(iso)
 
@@ -133,5 +133,26 @@ describe("options", () => {
     expect(o).toHaveLength(14)
     expect(o[1].value).toBe("2024-04")
     expect(o[12].value).toBe("2025-03")
+  })
+})
+
+describe("orders period shortcuts", () => {
+  it("labels the period compactly", () => {
+    expect(orderPeriodLabel("2026", "2026-12")).toBe("December 2026")
+    expect(orderPeriodLabel("2026", "all")).toBe("FY 2026-27")
+    expect(orderPeriodLabel("all", "all")).toBe("All time")
+  })
+
+  it("last month crosses the financial-year boundary (April -> March)", () => {
+    const shortcuts = Object.fromEntries(orderPeriodShortcuts("2026-04-10").map((s) => [s.key, s]))
+    expect(shortcuts["this-month"]).toMatchObject({ year: "2026", month: "2026-04" })
+    expect(shortcuts["last-month"]).toMatchObject({ year: "2025", month: "2026-03" })
+    expect(shortcuts["last-fy"]).toMatchObject({ year: "2025", month: "all" })
+    expect(shortcuts["all-time"]).toMatchObject({ year: "all", month: "all" })
+  })
+
+  it("last month in January belongs to the same financial year as December", () => {
+    const shortcuts = Object.fromEntries(orderPeriodShortcuts("2027-01-05").map((s) => [s.key, s]))
+    expect(shortcuts["last-month"]).toMatchObject({ year: "2026", month: "2026-12" })
   })
 })

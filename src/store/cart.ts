@@ -80,6 +80,12 @@ export const useCart = create<CartState>()(
           const targetKey = cartLineKey(item)
           const existing = state.items.find((i) => cartLineKey(i) === targetKey)
           if (existing) {
+            // Already at the limit: refresh the line's data but don't re-open the drawer or re-highlight it.
+            if (clampQty(existing.quantity + addQty, item.maxQuantity) === existing.quantity) {
+              return {
+                items: state.items.map((i) => (cartLineKey(i) === targetKey ? { ...i, ...item, quantity: existing.quantity } : i)),
+              }
+            }
             return {
               isOpen: openDrawer ? true : state.isOpen,
               lastAddedId: targetKey,
@@ -132,6 +138,13 @@ export const useCart = create<CartState>()(
 export const cartCount = (items: CartItem[]) => items.reduce((n, i) => n + i.quantity, 0)
 export const cartSubtotal = (items: CartItem[]) =>
   Math.round((items.reduce((n, i) => n + i.price * i.quantity, 0) + Number.EPSILON) * 100) / 100
+
+/** How many more of this line can still be added (0 when the cart already holds the stock / per-item limit). */
+export function cartHeadroom(lineKey: string, maxQuantity: number): number {
+  const inCart = useCart.getState().items.find((i) => cartLineKey(i) === lineKey)?.quantity ?? 0
+  const cap = Math.min(Number.isFinite(maxQuantity) ? Math.trunc(maxQuantity) : 0, MAX_QTY_PER_ITEM)
+  return Math.max(0, cap - inCart)
+}
 
 function findVisibleTarget(selector: string): HTMLElement | null {
   const targets = Array.from(document.querySelectorAll<HTMLElement>(selector))

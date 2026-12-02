@@ -43,6 +43,24 @@ const isPaymentFilter = (v: unknown): v is (typeof PAYMENT_FILTERS)[number] => (
 
 type Supabase = Awaited<ReturnType<typeof getServerSupabase>>
 
+/** The status + payment filters of the admin list, on any PostgREST builder (one definition for the list and its counts). */
+function narrowByStatusAndPayment<Q>(query: Q, status?: string, payment?: string): Q {
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  let q = query as any
+  if (isOrderStatus(status)) q = q.eq("status", status)
+  if (isPaymentFilter(payment)) {
+    if (payment === "refund-due") {
+      q = q.eq("status", "cancelled").in("payment_status", ["paid", "submitted"])
+    } else {
+      q = q.eq("payment_status", payment)
+      // a cancelled order is not "waiting" for a submitted/rejected/pending payment
+      if (payment === "pending" || payment === "failed" || payment === "submitted") q = q.neq("status", "cancelled")
+    }
+  }
+  return q as Q
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+}
+
 /** Filter to the orders that have a return request in `status`. No such orders -> match nothing (an impossible id), not everything. */
 async function ordersWithRequest(supabase: Supabase, status: "requested" | "approved"): Promise<<Q>(query: Q) => Q> {
   const { data, error } = await supabase
@@ -99,6 +117,9 @@ async function orderViewFilter(supabase: Supabase, view: OrderView): Promise<<Q>
     case "awaiting-payment":
       // SQL twin of isAwaitingPayment() in types.ts (and expire_unpaid_orders() in the migrations)
       return (query) => (query as any).eq("status", "pending").in("payment_status", ["pending", "failed"])
+    case "needs-action":
+      // everything the admin must act on, any age (SQL: needs_action(), migration 0082)
+      return (query) => (query as any).eq("needs_action", true)
     case "to-ship":
       return (query) => (query as any).in("status", ["confirmed", "packed"])
     case "return-requests":
@@ -130,6 +151,12 @@ async function countOrdersInView(supabase: Supabase, view: OrderView) {
 export type ReturnViewCounts = Record<(typeof RETURN_VIEWS)[number], number>
 
 export type OrderFilterCounts = {
+  /** Orders needing the admin's action, any age (the "Needs action" tab). */
+  needsAction: number
+  /** Needs-action orders that match the current period / status / payment filters (equals needsAction when none is on). */
+  needsActionMatching?: number
+  /** Of those, how many fall OUTSIDE the selected period (0 when there is no period): the list says so instead of hiding them. */
+  needsActionOutsidePeriod: number
   returns: ReturnViewCounts
   status: Record<OrderStatus, number>
   payment: {
@@ -147,6 +174,23 @@ export async function getReturnViewCounts(): Promise<ReturnViewCounts> {
   const supabase = await getServerSupabase()
   const counts = await Promise.all(RETURN_VIEWS.map(async (v) => (await countOrdersInView(supabase, v)).count ?? 0))
   return Object.fromEntries(RETURN_VIEWS.map((v, i) => [v, counts[i]])) as ReturnViewCounts
+}
+
+/**
+ * How many Needs-action orders match the CURRENT period / status / payment filters (what the "Needs action" tab
+ * must say when a filter is on, so the number never disagrees with the list). No filters = the all-time count.
+ */
+export async function countNeedsActionMatching(filters: { status?: string; payment?: string; year?: string; month?: string; today?: string }): Promise<number> {
+  await requireAdmin()
+  const supabase = await getServerSupabase()
+  let query = supabase.from("orders").select("id", { count: "exact", head: true }).eq("needs_action", true)
+  query = narrowByStatusAndPayment(query, filters.status, filters.payment)
+  if (filters.year !== undefined || filters.month !== undefined) {
+    const period = resolveOrderPeriod({ year: filters.year, month: filters.month }, filters.today)
+    if (period.startIso && period.endIso) query = query.gte("created_at", period.startIso).lt("created_at", period.endIso)
+  }
+  const { count } = await query
+  return count ?? 0
 }
 
 export async function getOrderFilterCounts(filters?: {
@@ -168,7 +212,17 @@ export async function getOrderFilterCounts(filters?: {
     return q
   }
 
-  const [returnCounts, statusCounts, paymentCounts] = await Promise.all([
+  const outsidePeriod =
+    period?.startIso && period?.endIso
+      ? supabase
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .eq("needs_action", true)
+          .or(`created_at.lt.${period.startIso},created_at.gte.${period.endIso}`)
+      : Promise.resolve({ count: 0 })
+  const [needsActionRes, outsideRes, returnCounts, statusCounts, paymentCounts] = await Promise.all([
+    countOrdersInView(supabase, "needs-action"),
+    outsidePeriod,
     Promise.all(RETURN_VIEWS.map(async (v) => (await countOrdersInView(supabase, v)).count ?? 0)),
     Promise.all(ORDER_STATUSES.map(async (s) => (await head().eq("status", s)).count ?? 0)),
     Promise.all([
@@ -182,6 +236,8 @@ export async function getOrderFilterCounts(filters?: {
   ])
 
   return {
+    needsAction: needsActionRes.count ?? 0,
+    needsActionOutsidePeriod: outsideRes.count ?? 0,
     returns: Object.fromEntries(RETURN_VIEWS.map((v, i) => [v, returnCounts[i]])) as ReturnViewCounts,
     status: Object.fromEntries(ORDER_STATUSES.map((s, i) => [s, statusCounts[i]])) as Record<OrderStatus, number>,
     payment: {
@@ -216,29 +272,18 @@ export async function listOrders(filters: OrderFilters): Promise<{ orders: Order
     let query = supabase
       .from("orders")
       .select(`*, ${embed}`, { count: "exact" })
+      // newest first everywhere, including the Needs action queue (the row chip shows how long each has waited)
       .order("created_at", { ascending: false })
       .range(from, from + ADMIN_ORDERS_PAGE_SIZE - 1)
 
-    if (viewFilterFn) {
-      query = viewFilterFn(query)
-    } else {
-      if (isOrderStatus(filters.status)) query = query.eq("status", filters.status)
-      if (isPaymentFilter(filters.payment)) {
-        if (filters.payment === "refund-due") {
-          query = query.eq("status", "cancelled").in("payment_status", ["paid", "submitted"])
-        } else {
-          query = query.eq("payment_status", filters.payment)
-          // a cancelled order is not "waiting" for a submitted/rejected/pending payment
-          if (filters.payment === "pending" || filters.payment === "failed" || filters.payment === "submitted") {
-            query = query.neq("status", "cancelled")
-          }
-        }
-      }
-    }
+    // a queue view is its own filter; only "Needs action" (everything waiting on the admin) can be narrowed further
+    const narrowable = !viewFilterFn || filters.view === "needs-action"
+    if (viewFilterFn) query = viewFilterFn(query)
+    if (narrowable) query = narrowByStatusAndPayment(query, filters.status, filters.payment)
 
     if (q) {
       query = query.or(`order_code.ilike.%${q}%,phone.ilike.%${q}%,customer_name.ilike.%${q}%,payment_reference.ilike.%${q}%`)
-    } else if (!isOrderView(filters.view) && (filters.year !== undefined || filters.month !== undefined)) {
+    } else if (narrowable && (filters.year !== undefined || filters.month !== undefined)) {
       const period = resolveOrderPeriod({ year: filters.year, month: filters.month }, filters.today)
       if (period.startIso && period.endIso) {
         query = query.gte("created_at", period.startIso).lt("created_at", period.endIso)
@@ -428,7 +473,38 @@ export async function getDashboard(range: DashboardRange): Promise<DashboardData
   }
 }
 
-/** For the sidebar badge: payments waiting to be verified. */
+/**
+ * For the sidebar badge and the "Needs action" tab: every order the admin must act on, any age
+ * (same definition as the list: needs_action(), migration 0082).
+ */
+export const getOrdersNeedingActionCount = cache(async (): Promise<number> => {
+  const adminCheck = requireAdmin()
+  const supabase = await getServerSupabase()
+  const [, { count }] = await Promise.all([
+    adminCheck,
+    supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("needs_action", true),
+  ])
+  return count ?? 0
+})
+
+/** Ids of orders still in "pending" (new, not yet confirmed), newest first. The menu badge subtracts the ones this admin already opened. */
+export async function getPendingOrderIds(): Promise<string[]> {
+  await requireAdmin()
+  const supabase = await getServerSupabase()
+  const { data, error } = await supabase
+    .from("orders")
+    .select("id")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(100)
+  if (error) throw new Error(error.message)
+  return (data ?? []).map((r) => String((r as { id: string }).id))
+}
+
+/** Payments waiting to be verified (dashboard queue). */
 export const getPaymentsToVerifyCount = cache(async (): Promise<number> => {
   const adminCheck = requireAdmin()
   const supabase = await getServerSupabase()

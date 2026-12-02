@@ -5,7 +5,7 @@ import { placeholderOrders } from "@/features/orders/placeholders"
 export default function Loading() {
   return (
     <Skeletonize>
-      <OrdersView orders={placeholderOrders(20)} total={20} page={1} pages={1} filters={{}} />
+      <OrdersView orders={placeholderOrders(20)} total={20} filters={{}} />
     </Skeletonize>
   )
 }

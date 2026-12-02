@@ -18,7 +18,7 @@ const isMissingExchangeCol = (err: { message?: string } | null | undefined) =>
       err.message.includes("does not exist")
   )
 
-/** Orders of the signed-in customer for the selected period (status tabs filter client-side for 0ms switching). */
+/** Active orders (not delivered/cancelled) plus every order inside the selected period (status tabs filter client-side for 0ms switching). */
 export async function getMyOrders(filters: { period?: string; today: string }): Promise<Order[]> {
   const user = await requireUser("/account/orders")
   const supabase = await getServerSupabase()
@@ -30,9 +30,15 @@ export async function getMyOrders(filters: { period?: string; today: string }): 
       .order("created_at", { ascending: false })
       .limit(100)
 
+    // Orders still in progress are always listed, whatever the period: the period only narrows finished ones.
     const period = resolveCustomerPeriod({ period: filters.period }, filters.today)
-    if (period.startIso) query = query.gte("created_at", period.startIso)
-    if (period.endIso) query = query.lt("created_at", period.endIso)
+    const inPeriod = [
+      period.startIso ? `created_at.gte.${period.startIso}` : null,
+      period.endIso ? `created_at.lt.${period.endIso}` : null,
+    ].filter((c): c is string => c !== null)
+    if (inPeriod.length > 0) {
+      query = query.or(`status.not.in.(delivered,cancelled),and(${inPeriod.join(",")})`)
+    }
     return query.returns<OrderRow[]>()
   }
 

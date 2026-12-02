@@ -114,6 +114,7 @@ describe("order views (dashboard tile and list share one filter)", () => {
     let s = setup()
     await listOrders({ year: "2025", month: "all" })
     let c = ordersCall(s.calls)
+    // "All orders" is strictly the chosen period; work outside it is reached through the Needs action tab
     expect(c.ops.some(([m, a]) => m === "gte" && a[0] === "created_at")).toBe(true)
     expect(c.ops.some(([m, a]) => m === "lt" && a[0] === "created_at")).toBe(true)
 
@@ -128,13 +129,32 @@ describe("order views (dashboard tile and list share one filter)", () => {
     expect(c.ops.some(([m]) => m === "gte")).toBe(false)
   })
 
+  it("status, payment and period narrow the Needs action list, but not a specific queue", async () => {
+    let s = setup()
+    await listOrders({ view: "needs-action", status: "packed", payment: "paid", year: "2025", month: "all" })
+    let c = ordersCall(s.calls)
+    expect(has(c, "eq", "needs_action", true)).toBe(true)
+    expect(has(c, "eq", "status", "packed")).toBe(true)
+    expect(has(c, "eq", "payment_status", "paid")).toBe(true)
+    expect(c.ops.some(([m, a]) => m === "gte" && a[0] === "created_at")).toBe(true)
+
+    s = setup()
+    await listOrders({ view: "to-ship", status: "packed", year: "2025", month: "all" })
+    c = ordersCall(s.calls)
+    expect(has(c, "eq", "status", "packed")).toBe(false)
+    expect(c.ops.some(([m]) => m === "gte")).toBe(false)
+  })
+
   it("getOrderFilterCounts scopes status and payment badge counts to the active period", async () => {
     const { calls } = setup()
     const counts = await getOrderFilterCounts({ year: "2025", month: "all" })
     expect(typeof counts.payment.pending).toBe("number")
-    const orderCountCalls = calls.filter((c) => c.name === "orders" && !c.ops.some(([m]) => m === "in" && c.ops.some(([m2, a2]) => m2 === "in" && a2[0] === "id")))
+    // the all-time "Needs action" count is deliberately not scoped to the period
+    expect(calls.some((c) => c.name === "orders" && has(c, "eq", "needs_action", true))).toBe(true)
+    const orderCountCalls = calls.filter((c) => c.name === "orders" && !has(c, "eq", "needs_action", true) && !c.ops.some(([m]) => m === "in" && c.ops.some(([m2, a2]) => m2 === "in" && a2[0] === "id")))
     expect(orderCountCalls.length).toBeGreaterThan(0)
     expect(orderCountCalls.every((c) => c.ops.some(([m, a]) => m === "gte" && a[0] === "created_at"))).toBe(true)
+    expect(typeof counts.needsActionOutsidePeriod).toBe("number")
     const submittedCountCall = calls.find((c) => c.name === "orders" && has(c, "eq", "payment_status", "submitted"))!
     expect(submittedCountCall).toBeTruthy()
     expect(submittedCountCall.ops.some(([m, a]) => m === "neq" && a[0] === "status" && a[1] === "cancelled")).toBe(true)

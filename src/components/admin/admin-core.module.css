@@ -109,6 +109,9 @@
 .navItemInactive:hover .navItemIcon { color: var(--foreground); }
 .navItemLink .navItemIconActive { width: 16px; height: 16px; flex-shrink: 0; color: var(--primary); }
 .navItemLink .navItemLabel { flex: 1 1 0%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
+@keyframes ordersBadgePop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.ordersBadgePulse { animation: ordersBadgePop 600ms cubic-bezier(0.22, 1, 0.36, 1) 2; }
+@media (prefers-reduced-motion: reduce) { .ordersBadgePulse { animation: none; } }
 .navItemLink .navBadgeCollapsed { position: absolute; top: -4px; right: -4px; transform: scale(0.75); }
 .topbarBreadcrumb { display: none; align-items: center; gap: 8px; font-size: 14px; }
 .topbarBreadcrumb .breadcrumbGroup { font-size: 12px; font-weight: 500; color: var(--muted-foreground); }

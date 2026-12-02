@@ -51,49 +51,33 @@ function getSpeechRecognition(): SpeechRecognitionConstructor | null {
   return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null
 }
 
-export type SearchFieldProps = Omit<ComponentProps<"input">, "type"> & {
-  /** Accessible name. Always visually hidden: a search box doesn't need a visible label. */
-  label: string
-  /** Shows a clear (×) button while there's text. */
-  onClear?: () => void
-  /** Shows a voice search (microphone) button when the browser supports Web Speech API. Defaults to true. */
-  voiceSearch?: boolean
-  fieldSize?: FieldSize
-  pill?: boolean
-  containerClassName?: string
-}
-
-/** Search box with icon, voice input (mic), and clear button. Pass `value` + `onChange` (controlled). */
-export function SearchField({
-  label,
-  onClear,
-  voiceSearch = true,
-  fieldSize = "lg",
-  pill,
-  className,
-  containerClassName,
-  id: idProp,
-  value,
-  onChange,
+/**
+ * Voice input (Web Speech API). The browser's microphone prompt is shown when the user taps the mic
+ * (never on page load); a toast appears only if the permission is actually denied.
+ */
+export function useVoiceSearch({
+  onTranscript,
   maxLength,
-  placeholder = "Search…",
-  ...props
-}: SearchFieldProps) {
-  const autoId = useId()
-  const id = idProp ?? autoId
-  const inputRef = useRef<HTMLInputElement>(null)
+  onEnd,
+}: {
+  onTranscript: (text: string) => void
+  maxLength?: number
+  onEnd?: () => void
+}) {
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
-  const latestOnChangeRef = useRef(onChange)
-  const [speechSupported, setSpeechSupported] = useState(false)
-  const [isListening, setIsListening] = useState(false)
+  const latestTranscriptRef = useRef(onTranscript)
+  const latestEndRef = useRef(onEnd)
+  const [supported, setSupported] = useState(false)
+  const [listening, setListening] = useState(false)
 
   useEffect(() => {
-    latestOnChangeRef.current = onChange
-  }, [onChange])
+    latestTranscriptRef.current = onTranscript
+    latestEndRef.current = onEnd
+  }, [onTranscript, onEnd])
 
   useEffect(() => {
     if (getSpeechRecognition()) {
-      queueMicrotask(() => setSpeechSupported(true))
+      queueMicrotask(() => setSupported(true))
     }
     return () => {
       recognitionRef.current?.abort()
@@ -101,10 +85,16 @@ export function SearchField({
     }
   }, [])
 
-  const toggleVoiceSearch = useCallback(async () => {
-    if (isListening) {
+  const abort = useCallback(() => {
+    recognitionRef.current?.abort()
+    recognitionRef.current = null
+    setListening(false)
+  }, [])
+
+  const toggle = useCallback(async () => {
+    if (listening) {
       recognitionRef.current?.stop()
-      setIsListening(false)
+      setListening(false)
       return
     }
     const SpeechRecognitionCtor = getSpeechRecognition()
@@ -113,7 +103,7 @@ export function SearchField({
       return
     }
 
-    // Explicitly check and request microphone permission first so browsers show the permission prompt reliably
+    // Ask for the microphone on the tap itself so the browser permission prompt appears right then.
     if (typeof navigator !== "undefined") {
       try {
         if (navigator.permissions?.query) {
@@ -157,9 +147,7 @@ export function SearchField({
       recognition.continuous = false
       recognition.maxAlternatives = 1
 
-      recognition.onstart = () => {
-        setIsListening(true)
-      }
+      recognition.onstart = () => setListening(true)
 
       recognition.onresult = (event) => {
         let transcript = Array.from(event.results)
@@ -169,22 +157,13 @@ export function SearchField({
         if (typeof maxLength === "number" && maxLength > 0) {
           transcript = transcript.slice(0, maxLength)
         }
-        if (inputRef.current) {
-          inputRef.current.value = transcript
-        }
-        const syntheticEvent = {
-          target: { value: transcript },
-          currentTarget: { value: transcript },
-        } as ChangeEvent<HTMLInputElement>
-        latestOnChangeRef.current?.(syntheticEvent)
+        latestTranscriptRef.current(transcript)
       }
 
       recognition.onerror = (event) => {
-        setIsListening(false)
+        setListening(false)
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-          toast.error(
-            "Microphone access denied. Please allow Microphone permission from the browser address bar settings."
-          )
+          toast.error("Microphone access denied. Please allow Microphone permission from the browser address bar settings.")
         } else if (event.error === "audio-capture") {
           toast.error("No microphone found on this device.")
         } else if (event.error === "no-speech") {
@@ -193,34 +172,81 @@ export function SearchField({
       }
 
       recognition.onend = () => {
-        setIsListening(false)
+        setListening(false)
         recognitionRef.current = null
-        inputRef.current?.focus()
+        latestEndRef.current?.()
       }
 
       recognition.start()
     } catch {
-      setIsListening(false)
+      setListening(false)
       toast.error("Could not start voice search. Please try again.")
     }
-  }, [isListening, maxLength])
+  }, [listening, maxLength])
+
+  return { supported, listening, toggle, abort }
+}
+
+export type SearchFieldProps = Omit<ComponentProps<"input">, "type"> & {
+  /** Accessible name. Always visually hidden: a search box doesn't need a visible label. */
+  label: string
+  /** Shows a clear (×) button while there's text. */
+  onClear?: () => void
+  /** Shows a voice search (microphone) button when the browser supports Web Speech API. Defaults to true. */
+  voiceSearch?: boolean
+  fieldSize?: FieldSize
+  pill?: boolean
+  containerClassName?: string
+}
+
+/** Search box with icon, voice input (mic), and clear button. Pass `value` + `onChange` (controlled). */
+export function SearchField({
+  label,
+  onClear,
+  voiceSearch = true,
+  fieldSize = "lg",
+  pill,
+  className,
+  containerClassName,
+  id: idProp,
+  value,
+  onChange,
+  maxLength,
+  placeholder = "Search…",
+  ...props
+}: SearchFieldProps) {
+  const autoId = useId()
+  const id = idProp ?? autoId
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const handleTranscript = useCallback(
+    (transcript: string) => {
+      if (inputRef.current) {
+        inputRef.current.value = transcript
+      }
+      const syntheticEvent = {
+        target: { value: transcript },
+        currentTarget: { value: transcript },
+      } as ChangeEvent<HTMLInputElement>
+      onChange?.(syntheticEvent)
+    },
+    [onChange]
+  )
+  const focusInput = useCallback(() => inputRef.current?.focus(), [])
+  const voice = useVoiceSearch({ onTranscript: handleTranscript, maxLength, onEnd: focusInput })
 
   const handleClear = useCallback(() => {
-    if (isListening) {
-      recognitionRef.current?.abort()
-      recognitionRef.current = null
-      setIsListening(false)
-    }
+    voice.abort()
     onClear?.()
     inputRef.current?.focus()
-  }, [isListening, onClear])
+  }, [voice, onClear])
 
   const hasText = String(value ?? "").length > 0
   const showClear = Boolean(onClear && hasText && !props.disabled)
-  const showVoice = Boolean(voiceSearch && speechSupported && !props.disabled)
+  const showVoice = Boolean(voiceSearch && voice.supported && !props.disabled)
   const actionCount = (showClear ? 1 : 0) + (showVoice ? 1 : 0)
 
-  const formattedPlaceholder = isListening
+  const formattedPlaceholder = voice.listening
     ? "Listening…"
     : placeholder && !placeholder.endsWith("…") && !placeholder.endsWith("...")
       ? `${placeholder.replace(/\.+$/, "")}…`
@@ -263,29 +289,19 @@ export function SearchField({
         {...props}
       />
       {actionCount > 0 && (
-        <div
-
-          className={cn(styles.searchActions, pill ? styles.searchActionsPill : styles.searchActionsDefault)}
-        >
+        <div className={cn(styles.searchActions, pill ? styles.searchActionsPill : styles.searchActionsDefault)}>
           {showClear && (
-            <button
-
-              type="button"
-              onClick={handleClear}
-              aria-label="Clear search"
-              className={styles.clearSearchBtn}
-            >
+            <button type="button" onClick={handleClear} aria-label="Clear search" className={styles.clearSearchBtn}>
               <XIcon aria-hidden="true" className={styles.icon16} />
             </button>
           )}
           {showVoice && (
             <button
-
               type="button"
-              onClick={toggleVoiceSearch}
+              onClick={voice.toggle}
               aria-label="Voice search"
-              aria-pressed={isListening}
-              className={cn(styles.voiceSearchBtn, isListening && styles.voiceSearchBtnActive)}
+              aria-pressed={voice.listening}
+              className={cn(styles.voiceSearchBtn, voice.listening && styles.voiceSearchBtnActive)}
             >
               <MicIcon aria-hidden="true" className={styles.icon16} />
             </button>

@@ -4,6 +4,7 @@
  * so they can never disagree. Add a new view here and in that one function (incl. return-requests, whose orders come from the return_requests table).
  */
 export const ORDER_VIEWS = {
+  "needs-action": { label: "Needs action" },
   "to-verify": { label: "Payments to verify" },
   "awaiting-payment": { label: "Awaiting / rejected payment" },
   "to-ship": { label: "To pack & ship" },

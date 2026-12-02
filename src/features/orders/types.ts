@@ -136,12 +136,12 @@ export function paymentDisplay(
   if (orderStatus === "cancelled") {
     if (status === "paid") {
       return {
-        label: "Paid · refund due",
+        label: "Refund due",
         detail: refund && refund.refundedAmount > 0 ? `${formatPrice(refund.refundedAmount)} of ${formatPrice(refund.paidAmount)} refunded` : undefined,
         tone: "refund_due",
       }
     }
-    if (status === "submitted") return { label: "Payment sent · refund if received", tone: "refund_due" }
+    if (status === "submitted") return { label: "Payment sent", detail: "Refund if received", tone: "refund_due" }
     if (status === "refunded") return { label: "Refunded", tone: "refunded" }
     return { label: "No payment due", tone: "cancelled" }
   }

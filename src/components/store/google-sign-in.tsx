@@ -336,13 +336,10 @@ export function GoogleSignIn({
         signInForm.reset({ email: "", password: "" })
         applyClientSignIn(res.data.user, res.data.wishlistIds)
         showSuccess("Signed in")
-        later(() =>
-          toast.success(
-            res.data.reactivated
-              ? "Welcome back! Your deactivated account has been restored."
-              : "Signed in successfully"
-          )
-        )
+        // The tick overlay above already confirms a normal sign-in; only a restored account needs a message.
+        if (res.data.reactivated) {
+          later(() => toast.success("Welcome back! Your deactivated account has been restored."))
+        }
         router.replace(resolveNext())
       })
     })(e)
