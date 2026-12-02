@@ -1,0 +1,43 @@
+/* Section: Admin address change request card */
+.requestBody { display: flex; flex-direction: column; gap: 12px; }
+.requestBody .requestIntro { margin: 0; font-size: 13px; color: var(--muted-foreground); }
+.requestBody .compareGrid { display: grid; gap: 8px; }
+.compareGrid .compareBox { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); font-size: 13px; }
+.compareGrid .compareBoxNew { border-color: color-mix(in oklab, var(--primary) 45%, transparent); background-color: color-mix(in oklab, var(--primary) 6%, var(--card)); }
+.compareBox .compareLabel { margin: 0 0 2px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted-foreground); }
+.compareBox .compareLine { margin: 0; color: var(--foreground); overflow-wrap: anywhere; }
+.compareBox .compareLineChanged { font-weight: 600; }
+.requestBody .requestMeta { margin: 0; font-size: 12px; color: var(--muted-foreground); }
+.requestBody .requestWarn { margin: 0; display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: var(--foreground); }
+.requestWarn .warnIcon { margin-top: 1px; width: 14px; height: 14px; flex-shrink: 0; }
+.requestBody .btnRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.pillBtn { gap: 6px; border-radius: var(--radiusControl); }
+.pillBtn .btnIcon { width: 16px; height: 16px; }
+.pillBtn .spinIcon { width: 16px; height: 16px; animation: requestSpin 1s linear infinite; }
+@keyframes requestSpin { to { transform: rotate(360deg); } }
+.rejectDialogMax { width: 100%; }
+/* Section: Responsive Breakpoints */
+@media (min-width: 640px) {
+  .requestBody .compareGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rejectDialogMax { max-width: 480px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillBtn .spinIcon { animation: none; }
+}
+/* Section: Address change history (decided requests, kept on the order) */
+.historyList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.historyList .historyItem { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); font-size: 13px; }
+.historyItem .historyHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.historyHead .historyBadge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); color: var(--muted-foreground); }
+.historyHead .historyBadgeApproved { border-color: var(--tone-success-border); background-color: var(--tone-success-bg-soft); color: var(--tone-success-fg); }
+.historyHead .historyBadgeRejected { border-color: var(--tone-danger-border); background-color: var(--tone-danger-bg-soft); color: var(--tone-danger-fg); }
+.historyBadge .historyBadgeIcon { width: 12px; height: 12px; }
+.historyHead .historyDate { font-size: 12px; color: var(--muted-foreground); }
+.historyItem .historyText { margin: 0; color: var(--foreground); overflow-wrap: anywhere; }
+.historyItem .historyReason { margin: 0; font-size: 12px; color: var(--muted-foreground); }
+.historyItem .historyNotify { align-self: flex-start; margin-top: 4px; }
+.historyItem .notifyIcon { width: 16px; height: 16px; }
+.historyWrap { display: flex; flex-direction: column; gap: 8px; }
+.historyList.historyListScroll { max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.historyWrap .historyToggle { align-self: flex-start; gap: 6px; }
+.historyToggle .btnIcon { width: 16px; height: 16px; }

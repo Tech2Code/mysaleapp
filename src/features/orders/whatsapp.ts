@@ -205,3 +205,21 @@ export function buildReturnDecisionMessage(
     "Reply here if you have any questions.",
   ].join("\n")
 }
+
+/** Message the ADMIN sends to the customer about their address change request. */
+export function buildAddressChangeDecisionMessage(
+  shop: Shop,
+  input: { orderCode: string; customerName: string; approved: boolean; address?: string | null; note?: string | null }
+): string {
+  return [
+    `Hi ${input.customerName}! 👋`,
+    `Update on your address change request for order *${input.orderCode}* from ${shop.shopName}:`,
+    "",
+    input.approved ? "✅ *Approved.* We'll deliver to the new address." : "❌ *We couldn't change the address.*",
+    ...(input.approved && input.address ? [`New address: ${input.address}`] : []),
+    ...(!input.approved && input.note ? [`Reason: ${input.note}`] : []),
+    ...(!input.approved ? ["Your order will go to the address it already has."] : []),
+    "",
+    `Track anytime: ${siteConfig.url}/track?code=${input.orderCode}`,
+  ].join("\n")
+}

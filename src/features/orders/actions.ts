@@ -16,7 +16,7 @@ import { joinCityState } from "@/features/location/states"
 import { cancelReasonText } from "./reasons"
 import { getGatewayAdapter, getServiceRoleSupabase, isGatewayConfigured } from "./payment-gateway"
 import { mapRpcError } from "./rpc-errors"
-import { cancelOrderSchema, checkoutSchema, createGatewayOrderSchema, createGatewayRetrySchema, placeOrderSchema, requestReturnSchema, submitPaymentSchema, withdrawReturnSchema, trackOrderSchema, updateDeliverySchema, validatePromoSchema, verifyGatewayPaymentSchema } from "./schema"
+import { cancelOrderSchema, checkoutSchema, createGatewayOrderSchema, createGatewayRetrySchema, placeOrderSchema, requestAddressChangeSchema, requestReturnSchema, submitPaymentSchema, withdrawAddressChangeSchema, withdrawReturnSchema, trackOrderSchema, updateDeliverySchema, validatePromoSchema, verifyGatewayPaymentSchema } from "./schema"
 import { composeReturnDetails, effectiveReturnDays, returnWindow } from "./returns"
 import { buildOrderMessage, shopWhatsappLink } from "./whatsapp"
 import type { ValidatedPromo } from "./pricing"
@@ -743,4 +743,43 @@ export async function verifyGatewayPayment(
   revalidatePath("/admin", "layout")
   revalidatePath("/track")
   return { ok: true, data: { confirmed: out.confirmed !== false, orderCode: out.orderCode ?? orderRow.order_code } }
+}
+
+/**
+ * A signed-in owner asks the shop to change the address of a CONFIRMED order. Nothing changes until the admin
+ * approves (migration 0084). Pending orders are edited directly with `updateOrderDelivery`; guests use WhatsApp.
+ */
+export async function requestAddressChange(input: unknown): Promise<ActionResult> {
+  const parsed = requestAddressChangeSchema.safeParse(input)
+  if (!parsed.success) {
+    return fail("Please check the highlighted fields.", z.flattenError(parsed.error).fieldErrors)
+  }
+  if (!isSupabaseConfigured) return fail("Unavailable in demo mode.")
+  if (await limited("address-change")) return fail(RATE_LIMIT_MESSAGE)
+
+  const customer = storedCustomer(parsed.data.customer)
+  const supabase = await getServerSupabase()
+  const { error } = await supabase.rpc("request_address_change", {
+    p_code: parsed.data.code,
+    p_customer: { ...customer, phone: normalizeIndianPhone(customer.phone)! },
+  })
+  if (error) return fail(mapRpcError(error.message, "Could not send your request. Please try again."))
+  revalidatePath("/account", "layout")
+  revalidatePath("/admin", "layout")
+  return { ok: true }
+}
+
+/** The owner withdraws an address change request that has not been decided yet. */
+export async function withdrawAddressChange(input: unknown): Promise<ActionResult> {
+  const parsed = withdrawAddressChangeSchema.safeParse(input)
+  if (!parsed.success) return fail("Could not cancel the request. Please try again.")
+  if (!isSupabaseConfigured) return fail("Unavailable in demo mode.")
+  if (await limited("address-change")) return fail(RATE_LIMIT_MESSAGE)
+
+  const supabase = await getServerSupabase()
+  const { error } = await supabase.rpc("withdraw_address_change", { p_request_id: parsed.data.requestId })
+  if (error) return fail(mapRpcError(error.message, "Could not cancel the request. Please try again."))
+  revalidatePath("/account", "layout")
+  revalidatePath("/admin", "layout")
+  return { ok: true }
 }

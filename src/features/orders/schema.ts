@@ -201,3 +201,18 @@ export const updateDeliverySchema = z.object({
   phone: v.phoneIN().optional(),
   customer: checkoutSchema,
 })
+
+/** A signed-in owner asks to change the address of a CONFIRMED order (migration 0084); no guest path. */
+export const requestAddressChangeSchema = z.object({
+  code: trackOrderSchema.shape.code,
+  customer: checkoutSchema,
+})
+
+export const withdrawAddressChangeSchema = z.object({ requestId: z.uuid() })
+
+export const decideAddressChangeSchema = z.object({
+  requestId: z.uuid(),
+  approve: z.boolean(),
+  /** Why the request is rejected; the customer sees it. Required when rejecting. */
+  note: z.string().trim().max(LIMITS.decisionNote.max).optional(),
+})

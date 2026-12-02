@@ -33,5 +33,6 @@ CONFIRM_PROD_DB_TESTS=1 ... npm run test:db -- --only=money,access
 | `guest` | `track_order` privacy (masked UTR, no address), wrong-attempt lockout, `check_rate_limit` scopes and table lockdown |
 | `money` | `refund_order`, `record_order_return`, return requests, `dashboard_stats` vs a raw recomputation |
 | `access` | `set_default_address`, anon permission sweep on tables and RPCs |
+| `addresschange` | address rule: pending edit, confirmed request / approve / reject / withdraw, packed locked, pack blocked while a request is open, cancel and revert close it, table lockdown |
 
 `orders` always runs first (the others use its test products). A rule that exists in SQL and TypeScript (pricing, return window) is checked here against the real SQL; the unit tests cover the TypeScript side.

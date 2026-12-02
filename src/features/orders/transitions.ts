@@ -32,6 +32,10 @@ export function isRevertTransition(from: OrderStatus, to: OrderStatus): boolean 
 
 /** Until the parcel is packed, an order can still be cancelled by the customer; the admin can until it ships. */
 export const CANCELLABLE_BY_CUSTOMER: readonly OrderStatus[] = ["pending", "confirmed"]
+/** Address: the customer edits it directly only while the order is pending (SQL: update_order_delivery)... */
+export const DELIVERY_EDITABLE_BY_CUSTOMER: readonly OrderStatus[] = ["pending"]
+/** ...and once confirmed can only ask the admin to change it (SQL: request_address_change); packed and later is locked. */
+export const DELIVERY_CHANGE_REQUESTABLE: readonly OrderStatus[] = ["confirmed"]
 export const CANCELLABLE_BY_ADMIN: readonly OrderStatus[] = ["pending", "confirmed", "packed"]
 
 export const CANCEL_REASONS = [

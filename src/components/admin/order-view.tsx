@@ -3,12 +3,14 @@ import { OrderStatusBadge } from "@/components/shared/order-status-badge"
 import { ArrowLeftIcon, PhoneIcon, ReceiptTextIcon } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { AddressChangeHistory, AddressChangeRequestPanel } from "@/components/admin/address-change-request"
 import { CourierEditButton } from "@/components/admin/courier-dialog"
 import { ReturnStatusControl } from "@/components/admin/return-status-control"
 import { AdminReturnRequests } from "@/components/admin/return-requests"
 import { AdminCancelOrder, AdminNoteForm, OrderStatusControl, StatusNotifyButton } from "@/components/admin/order-controls"
 import { PaymentControl } from "@/components/admin/payment-control"
 import { CancellationNotice } from "@/components/shared/cancellation-notice"
+import type { AddressChangeRequest } from "@/features/orders/address-change"
 import { stageInputOf } from "@/features/orders/returns"
 import { CopyButton } from "@/components/shared/copy-button"
 import { OrderSummary } from "@/components/shared/order-summary"
@@ -41,7 +43,18 @@ function Card({ title, action, children }: { title?: string; action?: ReactNode;
  * narrow column = who the order is for (customer, address, notes). Keeping the
  * narrow column short means neither side is left with a big empty gap.
  */
-export function AdminOrderView({ order, autoCancelAt }: { order: OrderWithHistory; autoCancelAt: Date | null }) {
+export function AdminOrderView({
+  order,
+  autoCancelAt,
+  addressChanges = [],
+}: {
+  order: OrderWithHistory
+  autoCancelAt: Date | null
+  /** The order's address change requests, newest first (the open one gets a decision card, decided ones a history). */
+  addressChanges?: AddressChangeRequest[]
+}) {
+  const openAddressChange = addressChanges.find((c) => c.status === "requested") ?? null
+  const hasAddressHistory = addressChanges.some((c) => c.status !== "requested")
   // Changes whenever the order changes (e.g. payment verified → status becomes "confirmed"),
   // so the forms below always start from the saved values instead of stale ones.
   // An unpaid order (or a cancelled order with a submitted/paid payment to resolve) puts the Payment card first.
@@ -190,6 +203,17 @@ export function AdminOrderView({ order, autoCancelAt }: { order: OrderWithHistor
             </div>
           </Card>
 
+          {openAddressChange && (
+            <Card title="Address change request">
+              <AddressChangeRequestPanel
+                key={openAddressChange.id}
+                request={openAddressChange}
+                orderStatus={order.status}
+                current={{ name: order.customerName, phone: order.phone, address: order.address, city: order.city, pincode: order.pincode, note: order.note }}
+              />
+            </Card>
+          )}
+
           <Card title="Ship to">
             <p className={styles.addressLine}>{order.address}</p>
             <p className={styles.addressLine}>
@@ -206,6 +230,12 @@ export function AdminOrderView({ order, autoCancelAt }: { order: OrderWithHistor
               </p>
             )}
           </Card>
+
+          {hasAddressHistory && (
+            <Card title="Address changes">
+              <AddressChangeHistory changes={addressChanges} orderCode={order.orderCode} customerName={order.customerName} phone={order.phone} />
+            </Card>
+          )}
 
           <Card>
             <AdminNoteForm key={`note-${order.adminNote ?? ""}`} orderId={order.id} note={order.adminNote} />

@@ -29,6 +29,8 @@ import { canRequestAgain, customerStatusLine, stageInputOf } from "@/features/or
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
 import { isAwaitingPayment, STATUS_META, stripOrderPrefix, type Order, type OrderWithHistory } from "@/features/orders/types"
 import type { StoreSettings } from "@/features/settings/types"
+import type { AddressChangeRequest } from "@/features/orders/address-change"
+import { DELIVERY_CHANGE_REQUESTABLE, DELIVERY_EDITABLE_BY_CUSTOMER } from "@/features/orders/transitions"
 import { formatDate, formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import styles from "./account.module.css"
@@ -198,9 +200,15 @@ export function MyOrderView({
   order,
   shop,
   win,
+  addressRequest = null,
+  addressRequestsUsed = 0,
 }: {
   order: OrderWithHistory
   shop: StoreSettings
+  /** The order's latest address change request (open, or the last decision), read by the page. */
+  addressRequest?: AddressChangeRequest | null
+  /** How many address change requests this order has had (the limit is ADDRESS_CHANGE_REQUEST_LIMIT). */
+  addressRequestsUsed?: number
   /** The return window, computed by the page (it reads the clock). */
   win: { open: boolean; until: Date | null; days?: number }
 }) {
@@ -313,7 +321,11 @@ export function MyOrderView({
                 pincode: order.pincode,
                 note: order.note,
               }}
-              editable={order.status === "pending"}
+              editable={DELIVERY_EDITABLE_BY_CUSTOMER.includes(order.status)}
+              requestable={DELIVERY_CHANGE_REQUESTABLE.includes(order.status)}
+              request={addressRequest}
+              requestsUsed={addressRequestsUsed}
+              whatsappHref={shopWhatsappLink(shop, `Hi! I need to change the delivery address of my order ${order.orderCode}.`)}
               status={order.status}
             />
           </div>

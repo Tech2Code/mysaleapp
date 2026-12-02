@@ -5,7 +5,7 @@
 //   npm run test:db -- --only=money   (comma separated suite names)
 import { MARK, NO_ID, createContext, loadEnv, msg } from "./lib.mjs"
 
-const SUITES = ["orders", "guest", "money", "access"] // order matters: orders creates the products the others use
+const SUITES = ["orders", "guest", "money", "access", "addresschange"] // order matters: orders creates the products the others use
 const args = process.argv.slice(2)
 const dry = args.includes("--dry")
 const onlyArg = args.find((a) => a.startsWith("--only="))
@@ -123,6 +123,7 @@ async function cleanup() {
     returnRequests: (await admin.from("return_requests").select("id").in("order_id", none(created.orders))).data?.length,
     orderReturns: (await admin.from("order_returns").select("id").in("order_id", none(created.orders))).data?.length,
     statusHistory: (await admin.from("order_status_history").select("id").in("order_id", none(created.orders))).data?.length,
+    addressRequests: (await admin.from("address_change_requests").select("id").in("order_id", none(created.orders))).data?.length,
   }
   const dirty = Object.entries(left).filter(([, n]) => n !== 0)
   ctx.rec("cleanup", "no leftover test rows", dirty.length === 0, left)

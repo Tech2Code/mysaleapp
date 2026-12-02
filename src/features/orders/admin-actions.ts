@@ -12,7 +12,7 @@ import { fail, type ActionResult } from "@/lib/action-result"
 import { formatDateTime } from "@/lib/format"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { LIMITS, v } from "@/lib/validation"
-import { expectedDeliveryProblem, gatewayReferenceSchema, shippingSchema } from "./schema"
+import { decideAddressChangeSchema, expectedDeliveryProblem, gatewayReferenceSchema, shippingSchema } from "./schema"
 import { lockedMessage } from "./locking"
 import { isPaymentMoneyLocked, paymentUpdateProblem } from "./payment-rules"
 import { mapRpcError } from "./rpc-errors"
@@ -88,7 +88,7 @@ export async function updateOrderStatus(input: unknown): Promise<ActionResult> {
     .select("id")
 
   if (error) {
-    return fail("Could not update status")
+    return fail(mapRpcError(error.message, "Could not update status"))
   }
   if (!updated?.length) return fail("This order was just changed by someone else. Refresh the page and try again.")
 
@@ -875,4 +875,35 @@ export async function loadMoreOrders(input: z.input<typeof loadMoreOrdersSchema>
   } catch {
     return fail("Could not load more orders. Please try again.")
   }
+}
+
+/** Approve a customer's address change request (applies the new address) or reject it (with a reason the customer sees). */
+export async function decideAddressChange(input: unknown): Promise<ActionResult> {
+  const auth = await assertAdmin()
+  if (!auth.ok) return fail(auth.error)
+
+  const parsed = decideAddressChangeSchema.safeParse(input)
+  if (!parsed.success) return fail("Please check the details.", z.flattenError(parsed.error).fieldErrors)
+  const { requestId, approve, note } = parsed.data
+  if (!approve && !note) return fail("Tell the customer why the address can't be changed.", { note: ["Write a reason"] })
+
+  const supabase = await getServerSupabase()
+  // the audit entry points at the ORDER (the request id goes in the metadata)
+  const { data: target } = await supabase.from("address_change_requests").select("order_id").eq("id", requestId).maybeSingle<{ order_id: string }>()
+  const { error } = await supabase.rpc("decide_address_change", {
+    p_request_id: requestId,
+    p_approve: approve,
+    p_note: note ?? null,
+  })
+  if (error) return fail(mapRpcError(error.message, "Could not save your decision"))
+  await logAdminAction(supabase, {
+    actorId: auth.user.id,
+    action: approve ? "address_change.approve" : "address_change.reject",
+    targetType: "order",
+    targetId: target?.order_id ?? null,
+    metadata: { requestId },
+  })
+  revalidatePathsForAdmin(target?.order_id)
+  revalidatePathsForCustomer()
+  return { ok: true }
 }

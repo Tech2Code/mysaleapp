@@ -35,6 +35,7 @@ import { DeliveryEditor } from "./delivery-editor"
 import { useStoreSettings } from "./store-settings-provider"
 import { PaymentPanel } from "./payment-panel"
 import { useBlockWhile } from "@/components/shared/busy-overlay"
+import { DELIVERY_EDITABLE_BY_CUSTOMER } from "@/features/orders/transitions"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/store/auth"
 import styles from "./order-status.module.css"
@@ -268,7 +269,8 @@ function TrackResult({
         <DeliveryEditor
           orderCode={result.orderCode}
           delivery={result.delivery}
-          editable={result.status === "pending"}
+          editable={DELIVERY_EDITABLE_BY_CUSTOMER.includes(result.status)}
+          requestHref={`/account/orders/${result.orderCode}`}
           status={result.status}
           phoneLast4={query.phoneLast4}
           onChanged={(newLast4) => refetch(newLast4)}
@@ -276,7 +278,7 @@ function TrackResult({
       )}
       {/* Guests don't get the address back (anyone with the code + 4-digits could read it): only the city,
           and a way to change it while the order is still pending. */}
-      {!result.delivery && result.status === "pending" && (
+      {!result.delivery && DELIVERY_EDITABLE_BY_CUSTOMER.includes(result.status) && (
         <p className={styles.guestCityNotice}>
           Delivering to <span className={styles.cityStrong}>{result.city}</span>. To change the address,{" "}
           <a

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { checkTransition, NEXT_STATUSES, statusChoices } from "./transitions"
+import { CANCELLABLE_BY_CUSTOMER, checkTransition, DELIVERY_CHANGE_REQUESTABLE, DELIVERY_EDITABLE_BY_CUSTOMER, NEXT_STATUSES, statusChoices } from "./transitions"
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "./types"
 
 describe("checkTransition matrix", () => {
@@ -40,5 +40,24 @@ describe("rules", () => {
   })
   it("pending can't skip to shipped", () => {
     expect(checkTransition({ from: "pending", to: "shipped", payment: "paid", hasCourier: true })).not.toBeNull()
+  })
+})
+
+describe("customer delivery-address rule (pending: edit, confirmed: request, packed+: locked)", () => {
+  it("edits directly only while pending", () => {
+    expect([...DELIVERY_EDITABLE_BY_CUSTOMER]).toEqual(["pending"])
+  })
+  it("can only request a change while confirmed", () => {
+    expect([...DELIVERY_CHANGE_REQUESTABLE]).toEqual(["confirmed"])
+  })
+  it("the two windows never overlap and together equal the customer cancel window (until packed)", () => {
+    expect(DELIVERY_EDITABLE_BY_CUSTOMER.filter((s) => DELIVERY_CHANGE_REQUESTABLE.includes(s))).toEqual([])
+    expect([...DELIVERY_EDITABLE_BY_CUSTOMER, ...DELIVERY_CHANGE_REQUESTABLE].sort()).toEqual([...CANCELLABLE_BY_CUSTOMER].sort())
+  })
+  it("is locked from packed onwards", () => {
+    for (const s of ["packed", "shipped", "delivered", "cancelled"] as const) {
+      expect(DELIVERY_EDITABLE_BY_CUSTOMER).not.toContain(s)
+      expect(DELIVERY_CHANGE_REQUESTABLE).not.toContain(s)
+    }
   })
 })

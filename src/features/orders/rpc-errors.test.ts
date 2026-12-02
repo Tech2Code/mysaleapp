@@ -29,3 +29,12 @@ describe("mapRpcError", () => {
     expect(mapRpcError("ERROR: ORDER_NOT_FOUND (SQLSTATE P0001)", "x")).toMatch(/find that order/)
   })
 })
+
+describe("address change request codes (migration 0084)", () => {
+  it("REQUEST_ALREADY_OPEN is not swallowed by the return request's ALREADY_OPEN", () => {
+    expect(mapRpcError("P0001: REQUEST_ALREADY_OPEN", "FALLBACK")).toMatch(/address change/i)
+  })
+  it.each(["NOT_REQUESTABLE", "NO_CHANGE", "ADDRESS_REQUEST_OPEN", "REQUEST_LIMIT_REACHED"])("%s has its own message", (c) => {
+    expect(mapRpcError(c, "FALLBACK")).not.toBe("FALLBACK")
+  })
+})

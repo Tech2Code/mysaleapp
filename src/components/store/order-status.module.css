@@ -166,10 +166,44 @@
 .deliverySectionCard .addressLine { margin: 2px 0 0 0; color: var(--muted-foreground); }
 .deliverySectionCard .noteLine { margin: 8px 0 0 0; color: var(--muted-foreground); }
 .deliverySectionCard .footnoteRow { margin: 12px 0 0 0; display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
+.footnoteRow .signInInlineLink { font-weight: 600; color: var(--primary); text-underline-offset: 4px; }
 .footnoteRow .lockSvg { margin-top: 2px; width: 14px; height: 14px; flex-shrink: 0; }
 .deliveryDialogMax { width: 100%; }
 .deliveryEditForm { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; overflow: hidden; }
 .deliveryCityGrid { display: grid; column-gap: 16px; row-gap: 4px; }
+/* Section: Address change request (confirmed orders) */
+.deliverySectionCard .requestPanel { margin-top: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border-radius: var(--radiusControl); border: 1px solid color-mix(in oklab, var(--primary) 35%, transparent); background-color: color-mix(in oklab, var(--primary) 6%, var(--card)); }
+.requestPanel .requestPanelTitle { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--foreground); }
+.requestPanel .requestPanelIcon { width: 14px; height: 14px; flex-shrink: 0; }
+.requestPanel .requestPanelText { margin: 0; font-size: 13px; color: var(--foreground); }
+.requestPanel .requestPanelHint { margin: 4px 0 8px 0; font-size: 12px; color: var(--muted-foreground); }
+.deliverySectionCard .requestNotice { margin-top: 12px; display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); }
+.deliverySectionCard .requestNoticeApproved { border-color: var(--tone-success-border); background-color: var(--tone-success-bg-soft); color: var(--tone-success-fg); }
+.deliverySectionCard .requestNoticeRejected { border-color: var(--tone-danger-border); background-color: var(--tone-danger-bg-soft); color: var(--tone-danger-fg); }
+.requestNotice .requestNoticeIcon { margin-top: 1px; width: 18px; height: 18px; flex-shrink: 0; }
+.requestNoticeApproved .requestNoticeIcon { color: var(--tone-success-icon); }
+.requestNoticeRejected .requestNoticeIcon { color: var(--tone-danger-icon); }
+.requestNotice .requestNoticeBody { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
+.requestNoticeBody .requestNoticeTitle { margin: 0; font-size: 14px; font-weight: 600; }
+.requestNoticeBody .requestNoticeMeta { margin: 0; font-size: 12px; opacity: 0.8; }
+.requestNoticeBody .requestNoticeReason { margin: 6px 0 0 0; padding-left: 10px; border-left: 3px solid var(--tone-danger-border); font-size: 13px; overflow-wrap: anywhere; }
+.requestNoticeBody .requestNoticeHint { margin: 6px 0 0 0; font-size: 12px; opacity: 0.85; }
+/* Section: Saved address picker (delivery edit dialog) */
+.savedPicker { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.savedPicker .savedPickerTitle { margin: 0; font-size: 13px; font-weight: 600; color: var(--foreground); }
+.savedPicker .savedPickerHint { margin: 0; font-size: 12px; color: var(--muted-foreground); }
+.savedPicker .savedOption { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; width: 100%; padding: 12px; text-align: left; cursor: pointer; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); color: var(--foreground); }
+.savedPicker .savedOption:hover:not(:disabled) { border-color: color-mix(in oklab, var(--primary) 45%, transparent); }
+.savedPicker .savedOption:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.savedPicker .savedOption:disabled { cursor: not-allowed; opacity: 0.6; }
+.savedPicker .savedOptionActive { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 7%, var(--card)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent); }
+.savedOption .savedRadioDot { margin-top: 2px; display: grid; width: 16px; height: 16px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--muted-foreground) 45%, transparent); }
+.savedOptionActive .savedRadioDot { border-color: var(--primary); background-color: var(--primary); color: var(--primary-foreground); }
+.savedRadioDot .savedRadioCheck { width: 10px; height: 10px; }
+.savedOption .savedTextCol { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
+.savedTextCol .savedHeading { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.savedHeading .savedDefaultTag { border-radius: 9999px; padding: 1px 8px; font-size: 11px; font-weight: 500; background-color: var(--muted); color: var(--muted-foreground); }
+.savedTextCol .savedSub { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
   .trackEmptyBox { padding: 32px; }

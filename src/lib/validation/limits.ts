@@ -31,6 +31,8 @@ export const LIMITS = {
   note: { max: 500 },
   adminNote: { max: 1000 },
   paymentNote: { max: 300 },
+  /** Reason shown to the customer when the admin rejects a request (address change); DB: address_change_requests.admin_note */
+  decisionNote: { max: 300 },
 
   // shop settings
   shopName: { min: 2, max: 40 },
