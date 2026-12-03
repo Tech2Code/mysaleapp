@@ -196,6 +196,10 @@
   --shadow-color: rgba(15, 23, 42, 0.12);
   --shadow-color-soft: rgba(15, 23, 42, 0.06);
   --shadow-color-strong: rgba(15, 23, 42, 0.24);
+  --highlight-color: rgba(255, 255, 255, 0.85);
+  --highlight-color-soft: rgba(255, 255, 255, 0.5);
+  --highlight-solid: #ffffff;
+  --shade-solid: #000000;
 
   /* Toast Notifications (Sonner) */
   --toast-normal-bg: oklch(0.21 0.02 45 / 96%);
@@ -364,6 +368,10 @@
   --shadow-color: rgba(0, 0, 0, 0.45);
   --shadow-color-soft: rgba(0, 0, 0, 0.28);
   --shadow-color-strong: rgba(0, 0, 0, 0.65);
+  --highlight-color: rgba(255, 255, 255, 0.12);
+  --highlight-color-soft: rgba(255, 255, 255, 0.05);
+  --highlight-solid: #ffffff;
+  --shade-solid: #000000;
 }
 
 /* ============================================================================

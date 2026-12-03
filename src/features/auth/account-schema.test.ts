@@ -8,7 +8,7 @@ describe("safeAdminReturnPath (where the PIN unlock returns to)", () => {
   })
 
   it("rejects anything that could leave the admin area", () => {
-    for (const bad of [null, undefined, "", "/", "/admin", "/account/orders", "//evil.com", "https://evil.com/admin/x", "/admin/\\evil", "/admin/x?next=https://evil.com"]) {
+    for (const bad of [null, undefined, "", "/", "/admin", "/account/orders", "//evil.com", "https://evil.com/admin/x", "/admin/\\evil", "/admin/x?next=https://evil.com", "/admin/login", "/admin/login?reason=x", "/admin/lock-screen", "/admin/reset-password"]) {
       expect(safeAdminReturnPath(bad as string | null | undefined)).toBeNull()
     }
   })

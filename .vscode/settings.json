@@ -1,4 +1,6 @@
 {
+  "editor.formatOnSave": false,
+  "editor.formatOnPaste": false,
   "git.ignoreLimitWarning": true,
   "css.lint.unknownAtRules": "ignore",
   "tailwindCSS.lint.suggestCanonicalClasses": "warning",

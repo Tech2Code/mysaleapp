@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { disableAdminPin, setAdminPin, unlockAdminWithPassword, verifyAdminPin } from "@/features/auth/account-actions"
-import { safeAdminReturnPath, type AdminPinMode, type AdminPinStatus } from "@/features/auth/account-schema"
+import { ADMIN_LOCKED_MESSAGE, safeAdminReturnPath, type AdminPinMode, type AdminPinStatus } from "@/features/auth/account-schema"
 import { useAdminSignOut } from "@/hooks/use-admin-sign-out"
 import { LIMITS } from "@/lib/validation"
 import {
@@ -59,7 +59,7 @@ export function AdminPinGate({
     const scan = () => {
       frame = 0
       for (const node of document.querySelectorAll("[data-sonner-toast]:not([data-pin-handled])")) {
-        if (!node.textContent?.includes("Admin screen is locked")) continue
+        if (!node.textContent?.includes(ADMIN_LOCKED_MESSAGE)) continue
         node.setAttribute("data-pin-handled", "1")
         notifyAdminPinChanged({ mode: "enabled", hasPin: true, unlockedAt: 0, manualLock: true })
         break
@@ -104,16 +104,46 @@ export function AdminPinGate({
   }, [])
 
   // Windows-style: the page underneath is frozen, not removed. Nothing in it can be clicked, typed into or tabbed to
-  // while locked, and the focus goes back to where it was after the unlock.
+  // while locked (including content mounted later and dialogs portaled to <body>), and the focus goes back to where it
+  // was after the unlock. Toasts and the lock dialog itself stay live.
   const backdropRef = useRef<HTMLDivElement>(null)
   const locked = gateMode !== "none"
   useEffect(() => {
     const shell = backdropRef.current?.parentElement
     if (!locked || !shell) return
-    const frozen = [...shell.children].filter((el) => el !== backdropRef.current)
+    const frozen = new Set<Element>()
+    const keepLive = (el: Element) =>
+      el === backdropRef.current ||
+      el === shell ||
+      el.matches("script, style, link, template") ||
+      el.querySelector("[data-pin-gate], [data-sonner-toaster]") !== null ||
+      el.matches("[data-sonner-toaster]")
+    const freeze = () => {
+      for (const el of [...shell.children, ...document.body.children]) {
+        if (frozen.has(el)) {
+          // the lock dialog's portal can appear after it was frozen: free it again
+          if (el.querySelector("[data-pin-gate]")) {
+            el.removeAttribute("inert")
+            frozen.delete(el)
+          }
+          continue
+        }
+        if (keepLive(el)) continue
+        el.setAttribute("inert", "")
+        frozen.add(el)
+      }
+    }
+    freeze()
     const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    for (const el of frozen) el.setAttribute("inert", "")
+    let frame = 0
+    const observer = new MutationObserver(() => {
+      if (!frame) frame = window.requestAnimationFrame(() => ((frame = 0), freeze()))
+    })
+    observer.observe(shell, { childList: true })
+    observer.observe(document.body, { childList: true })
     return () => {
+      observer.disconnect()
+      if (frame) window.cancelAnimationFrame(frame)
       for (const el of frozen) el.removeAttribute("inert")
       if (focused?.isConnected) focused.focus({ preventScroll: true })
     }

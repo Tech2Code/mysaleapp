@@ -12,6 +12,7 @@ import {
 } from "@/lib/supabase/proxy"
 import { getServerSupabase } from "@/lib/supabase/server"
 import {
+  ADMIN_LOCKED_MESSAGE,
   ADMIN_PIN_WINDOW_MS,
   ADMIN_SESSION_MAX_AGE_MS,
   safeAdminReturnPath,
@@ -201,7 +202,7 @@ export async function assertAdmin(options?: {
     return { ok: false, error: "Your 7-day admin session has expired. Please sign in again." }
   }
   if (!options?.allowWhenPinLocked && (await isAdminPinLocked())) {
-    return { ok: false, error: "Admin screen is locked. Enter your 4-digit PIN to continue." }
+    return { ok: false, error: ADMIN_LOCKED_MESSAGE }
   }
   return { ok: true, user }
 }

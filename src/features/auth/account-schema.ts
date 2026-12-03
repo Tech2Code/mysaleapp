@@ -24,9 +24,15 @@ export const resetSchema = z
 export const ADMIN_SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 export const ADMIN_PIN_WINDOW_MS = 12 * 60 * 60 * 1000
 
+/** The server's "locked" error text; the lock screen listens for it, so both sides share this one string. */
+export const ADMIN_LOCKED_MESSAGE = "Admin screen is locked. Enter your 4-digit PIN to continue."
+
+// Auth screens and the lock route are never a screen to return to.
+const NON_RETURN_PATH = /^\/admin\/(login|forgot-password|reset-password|lock-screen)(?:[/?#]|$)/
+
 /** Only same-origin `/admin/...` paths may be an unlock return target (no open redirect). */
 export function safeAdminReturnPath(value: string | null | undefined): string | null {
-  if (!value || !value.startsWith("/admin/")) return null
+  if (!value || !value.startsWith("/admin/") || NON_RETURN_PATH.test(value)) return null
   if (value.startsWith("//") || value.includes("\\") || value.includes("://")) return null
   return value
 }
