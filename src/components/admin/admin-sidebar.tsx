@@ -10,7 +10,6 @@ import {
   PackageIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
-  PlusIcon,
   RocketIcon,
   SearchIcon,
   SettingsIcon,
@@ -32,6 +31,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { signOutAdmin } from "@/features/auth/actions"
 import { useToastAfter } from "@/hooks/use-toast-after"
+import { suspendDrafts } from "@/lib/draft-storage"
 import { getBrowserSupabase } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { AdminGlobalSearch, openAdminGlobalSearch } from "./admin-global-search"
@@ -309,6 +309,7 @@ function SidebarBody({
                   toast.error(res.error ?? "Couldn't sign out. Please try again.")
                   return
                 }
+                suspendDrafts() // unsaved admin form drafts must not outlive the session
                 applyClientSignOut()
                 await getBrowserSupabase()?.auth.signOut({ scope: "local" })
                 showSuccess("Signed out")
@@ -356,7 +357,7 @@ export function AdminSidebar({ ordersBadge }: { ordersBadge?: ReactNode }) {
   )
 }
 
-/** Top bar: menu button on phones/tablets, breadcrumb on desktop, global search, quick add product, theme toggle and account menu. */
+/** Top bar: menu button on phones/tablets, breadcrumb on desktop, global search, theme toggle and account menu. */
 export function AdminTopbar({ ordersBadge, account }: { ordersBadge?: ReactNode; account?: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -404,12 +405,6 @@ export function AdminTopbar({ ordersBadge, account }: { ordersBadge?: ReactNode;
           >
             <SearchIcon className={styles.icon18} aria-hidden />
           </button>
-          <Link
-            href="/admin/products/new"
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }), styles.topbarNewProdBtn)}
-          >
-            <PlusIcon className={styles.icon14} aria-hidden /> New product
-          </Link>
           <ThemeToggle className={styles.topbarThemeToggle} />
           {account}
         </div>

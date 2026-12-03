@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeftIcon, CheckIcon, RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react"
+import { CheckIcon, RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useOptimistic, useState, type ReactNode } from "react"
 import { SearchField } from "@/components/form"
@@ -285,35 +285,34 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
             <PeriodPicker today={today} value={draftPeriod} onChange={setDraftPeriod} />
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="ghost" className={cn(styles.pillBtn, styles.footerBackBtn)} onClick={() => setOpen(false)}>
-              <ArrowLeftIcon className={styles.btnIcon} aria-hidden="true" /> Back
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={draftIsDefault}
-              className={styles.pillBtn}
-              onClick={() => setDraftPeriod(DEFAULT_CUSTOMER_PERIOD)}
-            >
-              <RotateCcwIcon className={styles.btnIcon} aria-hidden="true" /> Clear
-            </Button>
-            {/* A real <Link>: the dialog's history handling knows link navigations and won't call history.back() over them. */}
-            {draftPeriod === period ? (
-              <Button type="button" className={styles.pillBtn} onClick={() => setOpen(false)}>
-                <CheckIcon className={styles.btnIcon} aria-hidden="true" /> Show results
-              </Button>
-            ) : (
-              <Link
-                href={buildUrl(draftPeriod)}
-                className={cn(buttonVariants(), styles.pillBtn)}
-                onClick={() => {
-                  expect(draftPeriod)
-                  setOpen(false)
-                }}
+            <div className={styles.footerActions}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={draftIsDefault}
+                className={styles.pillBtn}
+                onClick={() => setDraftPeriod(DEFAULT_CUSTOMER_PERIOD)}
               >
-                <CheckIcon className={styles.btnIcon} aria-hidden="true" /> Show results
-              </Link>
-            )}
+                <RotateCcwIcon className={styles.btnIcon} aria-hidden="true" /> Clear
+              </Button>
+              {/* A real <Link>: the dialog's history handling knows link navigations and won't call history.back() over them. */}
+              {draftPeriod === period ? (
+                <Button type="button" className={styles.pillBtn} onClick={() => setOpen(false)}>
+                  <CheckIcon className={styles.btnIcon} aria-hidden="true" /> Show results
+                </Button>
+              ) : (
+                <Link
+                  href={buildUrl(draftPeriod)}
+                  className={cn(buttonVariants(), styles.pillBtn)}
+                  onClick={() => {
+                    expect(draftPeriod)
+                    setOpen(false)
+                  }}
+                >
+                  <CheckIcon className={styles.btnIcon} aria-hidden="true" /> Show results
+                </Link>
+              )}
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>

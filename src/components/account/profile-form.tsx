@@ -107,10 +107,10 @@ function ProfileFormInner({
   const later = useToastAfter(pending)
   const form = useForm<ProfileInput>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { fullName: saved.fullName, email: saved.email, phone: saved.phone },
+    defaultValues: { fullName: saved.fullName, email: saved.email, phone: saved.phone, currentPassword: "" },
   })
   useEffect(() => {
-    form.reset({ fullName: saved.fullName, email: saved.email, phone: saved.phone })
+    form.reset({ fullName: saved.fullName, email: saved.email, phone: saved.phone, currentPassword: "" })
   }, [form, saved.email, saved.fullName, saved.phone])
   const { errors } = form.formState
   const [fullNameVal, emailVal, phoneVal] = useWatch({
@@ -168,7 +168,7 @@ function ProfileFormInner({
     // Send only what the customer actually changed.
     const patch: Partial<ProfileInput> = {
       ...(nameChanged ? { fullName: values.fullName } : {}),
-      ...(emailChanged ? { email: values.email } : {}),
+      ...(emailChanged ? { email: values.email, currentPassword: values.currentPassword ?? "" } : {}),
       ...(phoneChanged ? { phone: values.phone ?? "" } : {}),
     }
     startTransition(async () => {
@@ -193,7 +193,7 @@ function ProfileFormInner({
           setSentTo(null)
           later(() => toast.success("Profile saved"))
         }
-        form.reset(nextSaved)
+        form.reset({ ...nextSaved, currentPassword: "" })
       } else {
         for (const [field, msgs] of Object.entries(res.fieldErrors ?? {})) {
           if (msgs?.[0]) form.setError(field as keyof ProfileInput, { message: msgs[0] })
@@ -227,6 +227,17 @@ function ProfileFormInner({
           {...form.register("phone")}
         />
       </div>
+      {emailChanged && (
+        <TextField
+          label="Current password"
+          type="password"
+          autoComplete="current-password"
+          maxLength={LIMITS.password.max}
+          hint="Needed to confirm it is really you before the login email changes."
+          error={errors.currentPassword?.message}
+          {...form.register("currentPassword")}
+        />
+      )}
       {callbackBanner && (
         <p
 

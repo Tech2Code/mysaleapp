@@ -13,6 +13,8 @@ import { fail, type ActionResult } from "@/lib/action-result"
 import { formatDate, formatPrice, normalizeIndianPhone } from "@/lib/format"
 import { cleanMetaName, safeAvatarUrl } from "@/lib/supabase/config"
 import { getServerSupabase } from "@/lib/supabase/server"
+import { getMyReviewEligibilitySnapshot } from "@/features/products/actions"
+import { syncWishlist } from "@/features/wishlist/actions"
 import { saveProfileFields } from "./profile-row"
 import {
   customerPasswordSchema,
@@ -99,6 +101,20 @@ export async function updateProfile(
   }
 
   const supabase = await getServerSupabase()
+  if (isEmailChanged) {
+    const providers = Array.isArray(user.app_metadata?.providers) ? (user.app_metadata.providers as string[]) : []
+    const hasEmailLogin =
+      Boolean(user.user_metadata?.has_password) || providers.includes("email") || Boolean(user.identities?.some((i) => i.provider === "email"))
+    if (!hasEmailLogin || !user.email) {
+      return fail("Your account signs in with Google. Set a password first (Account → Password), then you can change your email.")
+    }
+    if (!p.currentPassword) {
+      return fail("Enter your current password to change your email.", { currentPassword: ["Enter your current password"] })
+    }
+    if (await limited("login", user.email)) return fail(RATE_LIMIT_MESSAGE)
+    const check = await supabase.auth.signInWithPassword({ email: user.email, password: p.currentPassword })
+    if (check.error) return fail("Your current password is incorrect.", { currentPassword: ["Incorrect password"] })
+  }
   const origin = isEmailChanged ? await trustedOrigin() : undefined
 
   // Request email change before mutating profiles so a rejected email doesn't leave partial profile edits saved.
@@ -167,7 +183,6 @@ export async function updateProfile(
 
   revalidatePath("/account", "layout")
   revalidatePath("/checkout")
-  revalidatePath("/", "layout")
   return {
     ok: true,
     data: {
@@ -228,9 +243,11 @@ export async function changeCustomerPassword(input: unknown): Promise<ActionResu
     return fail("Could not update your password. Please try again.")
   }
 
+  // A new password must end every OTHER device's session (a stolen phone stays logged in otherwise); this one stays.
+  await supabase.auth.signOut({ scope: "others" })
   await supabase.rpc("reactivate_my_account")
   cookieStore.delete("kk_cust_pw_reset")
-  cookieStore.delete("kk_recovery_intent")
+  cookieStore.delete("kk_recovery_intent_customer")
   cookieStore.delete("kk_acct_reactivated")
   revalidatePath("/account/profile")
   return { ok: true }
@@ -272,15 +289,13 @@ export async function deactivateMyAccount(input: unknown): Promise<ActionResult>
     return fail("Could not deactivate your account. Please try again.")
   }
 
-  await supabase.auth.signOut()
+  // Global is safe here: admins cannot deactivate (ADMIN_CANNOT_DEACTIVATE), so no admin-area session is ended.
+  await supabase.auth.signOut({ scope: "global" })
   cookieStore.delete("kk_cust_pw_reset")
   cookieStore.delete("kk_acct_reactivated")
-  cookieStore.delete("kk_recovery_intent")
-  cookieStore.delete("kk_admin_pin_at")
-  cookieStore.delete("kk_pw_reset")
+  cookieStore.delete("kk_recovery_intent_customer")
   revalidatePath("/account", "layout")
   revalidatePath("/checkout")
-  revalidatePath("/", "layout")
   return { ok: true }
 }
 
@@ -602,4 +617,14 @@ export async function exportMyAccountData(formatInput?: unknown): Promise<Action
       content: htmlReport,
     },
   }
+}
+
+/** One round trip after login: profile, review state and the merged wishlist (was 3 separate server actions, 3 auth checks). */
+export async function getPostLoginSnapshot(opts: { localWishlistIds: unknown; skipWishlist: boolean }) {
+  const [profile, reviewSnapshot, wishlist] = await Promise.all([
+    getMyProfile({ consumeReactivated: true }).catch(() => null),
+    getMyReviewEligibilitySnapshot().catch(() => null),
+    opts.skipWishlist ? Promise.resolve(null) : syncWishlist(opts.localWishlistIds),
+  ])
+  return { profile, reviewSnapshot, wishlist }
 }

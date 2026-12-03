@@ -196,7 +196,7 @@ export function RequestReturn({
         if (cancelled) return
         setSavedAddresses(list)
       })
-      .catch(() => {})
+      .catch(() => toast.error("Couldn't load your saved addresses. You can still type one in.", { id: "saved-addresses-load" }))
     return () => {
       cancelled = true
     }

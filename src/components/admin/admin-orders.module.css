@@ -7,9 +7,9 @@
 .iconXs { width: 12px; height: 12px; flex-shrink: 0; }
 .iconSm { width: 14px; height: 14px; flex-shrink: 0; }
 .iconMd { width: 16px; height: 16px; flex-shrink: 0; }
-.iconLg { width: 20px; height: 20px; flex-shrink: 0; }
 .pillBtn { border-radius: var(--radiusControl); }
-.pillBtn.footerBackBtn { display: inline-flex; gap: 6px; }
+.footerActions { display: flex; flex-wrap: wrap; width: 100%; gap: 10px; }
+.footerActions .pillBtn { flex: 1 1 auto; width: auto; white-space: nowrap; gap: 6px; }
 .pillBtnGap { gap: 6px; border-radius: var(--radiusControl); }
 .pillBtnFull { width: 100%; border-radius: var(--radiusControl); }
 .monoText { font-family: var(--font-mono); }
@@ -25,11 +25,6 @@
 .emptyCard { overflow: hidden; border-radius: var(--radiusCard); border: 1px solid var(--border); padding: 32px; text-align: center; }
 .emptyCard .emptyText { font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .ordersTableRoot { display: flex; flex-direction: column; gap: 12px; }
-.ordersTableRoot .switcherBar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
-.switcherBar .viewSwitcher { display: flex; align-items: center; border-radius: 8px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 60%, transparent); padding: 2px; font-size: 12px; line-height: 16px; font-weight: 500; }
-.viewSwitcher .viewBtn { display: flex; align-items: center; gap: 6px; border-radius: 6px; padding: 4px 10px; color: var(--muted-foreground); cursor: pointer; transition: color 150ms ease, background-color 150ms ease; }
-.viewSwitcher .viewBtn:hover { color: var(--foreground); }
-.viewSwitcher .viewBtnActive { background-color: var(--card); color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); font-weight: 600; }
 .newBadge { display: inline-flex; height: 20px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: 9999px; background-color: var(--primary); padding: 0 8px; font-family: var(--font-sans); font-size: 10px; line-height: 1; font-weight: 700; letter-spacing: 0.4px; color: var(--primary-foreground); text-transform: uppercase; box-shadow: 0 1px 2px var(--shadow-color-soft); }
 .actorMetaLine { display: flex; align-items: center; gap: 5px; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
 .actorMetaLine .actorMetaIcon { width: 12px; height: 12px; flex-shrink: 0; }
@@ -41,14 +36,14 @@
 /* Section: Needs-action queue (tabs, reason chips, per-row "to do" chip) */
 .browserCard .allClearNote { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
 .browserCard .filterChips { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
-.filterChips .filterChipsScroll { display: flex; min-width: 0; flex: 1 1 0%; gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding-right: 20px; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
+.filterChips .filterChipsScroll { display: flex; min-width: 0; flex: 1 1 0%; gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding-right: 20px; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent); mask-image: linear-gradient(to right, black calc(100% - 20px), transparent); }
 .filterChipsScroll::-webkit-scrollbar { display: none; }
-.filterChips .filterChip { display: inline-flex; flex-shrink: 0; min-height: 32px; white-space: nowrap; align-items: center; gap: 6px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--muted); padding: 0 6px 0 12px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--foreground); }
-.filterChips .filterChipRemove { display: inline-grid; width: 24px; height: 24px; place-items: center; border: 0; border-radius: 9999px; background: transparent; padding: 0; color: var(--muted-foreground); cursor: pointer; }
+.filterChips .filterChip { display: inline-flex; flex-shrink: 0; min-height: 44px; white-space: nowrap; align-items: center; gap: 6px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--muted); padding: 0 6px 0 12px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--foreground); }
+.filterChips .filterChipRemove { display: inline-grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 9999px; background: transparent; padding: 0; color: var(--muted-foreground); cursor: pointer; }
 .filterChips .filterChipRemove:hover { background-color: color-mix(in oklab, var(--foreground) 12%, transparent); color: var(--foreground); }
 .filterChips .filterChipRemove:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .browserCard .outsideNote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; border-radius: 10px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 8px 12px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tone-warning-fg); }
-.outsideNote .outsideNoteLink { min-height: 32px; border: 0; background: transparent; padding: 0 4px; font-size: 13px; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer; }
+.outsideNote .outsideNoteLink { min-height: 44px; border: 0; background: transparent; padding: 0 4px; font-size: 13px; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer; }
 .outsideNote .outsideNoteLink:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Section: Orders list (a row per order; column names on desktop) */
 .ordersTableRoot { container-type: inline-size; container-name: orders; }
@@ -118,12 +113,6 @@
 .actionChipWarn { background-color: var(--tone-warning-bg-soft); color: var(--tone-warning-fg); }
 .actionChipUrgent { background-color: var(--tone-danger-bg-soft); color: var(--tone-danger-fg); }
 .filterDialogStack { display: flex; flex-direction: column; gap: 16px; }
-.noMatchActions .allTimeBtn { display: inline-flex; height: var(--controlHMd); align-items: center; justify-content: center; border-radius: var(--radiusControl); background-color: var(--primary); padding: 0 18px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--primary-foreground); transition: background-color 180ms ease, transform 160ms ease; }
-.noMatchActions .allTimeBtn:hover { background-color: var(--store-accent-hover, color-mix(in oklab, var(--primary) 88%, black)); transform: translateY(-1px); }
-.noMatchActions .allTimeBtn:active { transform: scale(0.98); }
-.noMatchActions .clearSearchBtn { display: inline-flex; height: var(--controlHMd); align-items: center; justify-content: center; border-radius: var(--radiusControl); border: 1px solid var(--input); background-color: var(--card); padding: 0 18px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
-.noMatchActions .clearSearchBtn:hover { background-color: var(--muted); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); transform: translateY(-1px); }
-.noMatchActions .clearSearchBtn:active { transform: scale(0.98); }
 /* Admin Order View */
 .orderCard { overflow: clip; border-radius: 12px; border: 1px solid var(--border); }
 .orderCard .orderCardHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent); padding: 8px 16px; }
@@ -143,9 +132,6 @@
 .headerMainGroup .placedText { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
 .orderHeaderCard .headerRightGroup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .headerRightGroup .autoCancelBadge { border-radius: 9999px; background-color: var(--tone-warning-pill-bg); padding: 4px 12px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--tone-warning-pill-fg); }
-.headerRightGroup .invoiceBtn { display: inline-flex; height: var(--controlHSm); align-items: center; justify-content: center; text-align: center; gap: 8px; border-radius: var(--radiusControl); border: 1px solid var(--input); background-color: var(--card); padding: 0 14px; font-size: 13px; line-height: 18px; font-weight: 600; transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
-.headerRightGroup .invoiceBtn:hover { background-color: var(--muted); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); transform: translateY(-1px); }
-.headerRightGroup .invoiceBtn:active { transform: scale(0.98); }
 .orderDetailGrid { display: grid; gap: 24px; }
 .orderDetailGrid .mainWorkCol { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .fulfilmentGrid { display: grid; gap: 32px; }
@@ -158,12 +144,6 @@
 .customerPhoneText { font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .customerAccountType { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .contactBtnRow { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
-.contactBtnRow .whatsappContactBtn { display: inline-flex; height: var(--controlHSm); align-items: center; justify-content: center; text-align: center; gap: 6px; border-radius: var(--radiusControl); background-color: var(--whatsapp-solid); padding: 0 14px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--on-solid); transition: background-color 180ms ease, transform 160ms ease, box-shadow 180ms ease; }
-.contactBtnRow .whatsappContactBtn:hover { background-color: color-mix(in oklab, var(--whatsapp-solid) 88%, black); transform: translateY(-1px); box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--whatsapp) 40%, transparent); }
-.contactBtnRow .whatsappContactBtn:active { transform: scale(0.98); }
-.contactBtnRow .callContactBtn { display: inline-flex; height: var(--controlHSm); align-items: center; justify-content: center; text-align: center; gap: 6px; border-radius: var(--radiusControl); border: 1px solid var(--input); background-color: var(--card); padding: 0 14px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
-.contactBtnRow .callContactBtn:hover { background-color: var(--muted); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); transform: translateY(-1px); }
-.contactBtnRow .callContactBtn:active { transform: scale(0.98); }
 .addressLine { font-size: 14px; line-height: 20px; }
 .deliveryUpdatedBadge { margin-top: 12px; display: inline-block; border-radius: 9999px; background-color: var(--tone-warning-pill-bg); padding: 4px 10px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--tone-warning-pill-fg); }
 .customerNoteBox { margin-top: 12px; border-radius: 12px; background-color: color-mix(in oklab, var(--secondary) 70%, transparent); padding: 12px; font-size: 14px; line-height: 20px; }
@@ -179,9 +159,6 @@
 .nextStepBanner .nextStepLabel { display: flex; align-items: center; gap: 6px; color: var(--tone-success-fg); }
 .nextStepLabel .nextStepIcon { width: 14px; height: 14px; flex-shrink: 0; color: var(--tone-success-icon); }
 .nextStepLabel .nextStepStrong { font-weight: 600; }
-.nextStepBanner .nextStepQuickBtn { height: var(--controlHXs); border-radius: var(--radiusControlSm); background-color: var(--tone-success-solid); padding: 0 10px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--tone-success-solid-fg); transition: background-color 180ms ease, transform 160ms ease; }
-.nextStepBanner .nextStepQuickBtn:hover { background-color: var(--tone-success-solid-hover); transform: translateY(-1px); }
-.nextStepBanner .nextStepQuickBtn:active { transform: scale(0.98); }
 .statusForm .shippingBox { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: var(--radiusCard); border: 1px solid var(--tone-shipping-border); background-color: var(--tone-shipping-bg); padding: 12px; font-size: 14px; line-height: 20px; }
 .shippingBox .shippingText { min-width: 0; overflow-wrap: anywhere; }
 .shippingText .shippingMuted { color: var(--muted-foreground); }
@@ -192,12 +169,6 @@
 .revertWarnBanner .revertWarnIcon { width: 14px; height: 14px; flex-shrink: 0; color: var(--tone-warning-icon); }
 .revertSubmitBtn { width: 100%; gap: 6px; border-radius: var(--radiusControl); border-color: var(--tone-warning-border); background-color: color-mix(in oklab, var(--tone-warning-solid) 15%, transparent); font-weight: 600; color: var(--tone-warning-fg-strong); }
 .revertSubmitBtn:hover { background-color: color-mix(in oklab, var(--tone-warning-solid) 25%, transparent); }
-.statusForm .whatsappSendBtn { display: flex; height: var(--controlHMd); align-items: center; justify-content: center; gap: 8px; border-radius: var(--radiusControl); background-color: var(--whatsapp-solid); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--on-solid); transition: background-color 180ms ease, transform 160ms ease, box-shadow 180ms ease; }
-.statusForm .whatsappSendBtn:hover { background-color: color-mix(in oklab, var(--whatsapp-solid) 88%, black); transform: translateY(-1px); box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--whatsapp) 40%, transparent); }
-.statusForm .whatsappSendBtn:active { transform: scale(0.98); }
-.cancelTriggerBtn { display: inline-flex; height: var(--controlHMd); width: 100%; align-items: center; justify-content: center; border-radius: var(--radiusControl); border: 1px solid color-mix(in oklab, var(--destructive) 42%, transparent); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--destructive); transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
-.cancelTriggerBtn:hover { border-color: color-mix(in oklab, var(--destructive) 65%, transparent); background-color: color-mix(in oklab, var(--destructive) 10%, transparent); transform: translateY(-1px); }
-.cancelTriggerBtn:active { transform: scale(0.98); }
 .noteFormRoot { display: flex; flex-direction: column; gap: 16px; }
 .noteFormRoot .noteForm { display: flex; flex-direction: column; gap: 8px; }
 .noteFormRoot .auditSection { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
@@ -221,8 +192,6 @@
 .refundHelperCard { display: flex; flex-direction: column; gap: 8px; border-radius: 10px; border: 1px solid var(--border); background-color: var(--card); padding: 12px; font-size: 12.5px; line-height: 18px; color: var(--foreground); }
 .refundHelperCard .refundHelperTitle { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--foreground); }
 .refundHelperCard .refundUpiHighlight { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-radius: 8px; background-color: color-mix(in oklab, var(--primary) 8%, transparent); padding: 8px 10px; }
-.refundUpiHighlight .payRefundUpiBtn { display: inline-flex; height: var(--controlHXs); align-items: center; justify-content: center; text-align: center; gap: 6px; border-radius: var(--radiusControlSm); background-color: var(--primary); padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--primary-foreground); transition: background-color 180ms ease, transform 160ms ease; }
-.refundUpiHighlight .payRefundUpiBtn:hover { background-color: color-mix(in oklab, var(--primary) 88%, black); transform: translateY(-1px); }
 .refundHelperCard .refundHelperStep { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; color: var(--muted-foreground); }
 .refundHelperStep .refundStepText { display: flex; flex: 1 1 220px; flex-direction: column; gap: 2px; min-width: 0; }
 .refundHelperStep .refundHelperLabel { font-weight: 600; color: var(--foreground); }
@@ -232,10 +201,6 @@
 .paymentRoot .verifyActionRow { display: flex; flex-direction: column; gap: 10px; }
 .verifyActionRow .verifyPrimaryBtn { width: 100%; height: 44px; }
 .verifyActionRow .rejectTriggerBtn { width: 100%; height: 44px; }
-.paymentRoot .rejectBox { display: flex; flex-direction: column; gap: 12px; border-radius: var(--radiusCard); border: 1px solid color-mix(in oklab, var(--destructive) 28%, var(--border)); background-color: color-mix(in oklab, var(--destructive) 4%, var(--card)); padding: 16px; }
-.rejectBox .rejectBtnRow { display: flex; flex-direction: column; gap: 8px; }
-.rejectBtnRow .rejectConfirmBtn { width: 100%; height: 44px; }
-.rejectBtnRow .rejectCancelBtn { width: 100%; height: 44px; }
 @media (min-width: 640px) {
   .toolbarTop .scopeTabs { order: 0; flex: 0 0 auto; }
   .toolbarTop .scopeTabs > * { display: inline-grid; width: auto; }
@@ -243,9 +208,6 @@
   .paymentRoot .verifyActionRow { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
   .verifyActionRow .verifyPrimaryBtn { width: auto; height: var(--controlHMd); flex: 2 1 220px; }
   .verifyActionRow .rejectTriggerBtn { width: auto; height: var(--controlHMd); flex: 1 1 116px; }
-  .rejectBox .rejectBtnRow { flex-direction: row; align-items: center; }
-  .rejectBtnRow .rejectConfirmBtn { width: auto; height: var(--controlHMd); }
-  .rejectBtnRow .rejectCancelBtn { width: auto; height: var(--controlHMd); }
 }
 .editPaymentNote { border-radius: var(--radiusCard); background-color: var(--muted); padding: 8px 12px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .uppercaseInput { text-transform: uppercase; }
@@ -262,9 +224,6 @@
 .courierEditSmallBtn { height: var(--controlHXs); gap: 4px; border-radius: var(--radiusControlSm); padding-left: 10px; padding-right: 10px; font-size: 12px; line-height: 16px; }
 /* Create Return Request Wizard & Return Order */
 .adminReturnDialog { width: 100%; }
-.createReturnTrigger { display: inline-flex; height: var(--controlHMd); width: 100%; align-items: center; justify-content: center; text-align: center; gap: 6px; border-radius: var(--radiusControl); border: 1px solid color-mix(in oklab, var(--primary) 40%, transparent); padding: 0 16px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--primary); cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
-.createReturnTrigger:hover { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 10%, transparent); transform: translateY(-1px); }
-.createReturnTrigger:active { transform: scale(0.98); }
 .wizardStepperStrip { flex-shrink: 0; border-bottom: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 25%, var(--card)); padding: 10px 16px; }
 .wizardStepperStrip .wizardStepsBar { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-radius: 14px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 55%, transparent); padding: 4px; }
 .wizardStepsBar .wizardStepPill { display: inline-flex; height: 34px; min-width: 0; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; border: 1px solid transparent; background: transparent; padding: 0 8px; font-size: 11.5px; font-weight: 500; color: var(--muted-foreground); white-space: nowrap; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
@@ -349,24 +308,12 @@
 .altPickupFieldTitle .altPickupPinSvg { width: 15px; height: 15px; color: var(--primary); }
 .altPickupFieldCard .altPickupForm { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--border); padding-top: 12px; }
 .altPickupForm .altPickupGrid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 12px; row-gap: 4px; }
-.returnItemsList { display: flex; flex-direction: column; gap: 12px; list-style: none; padding: 0; margin: 0; }
-.returnItemsList .returnItemCard { display: flex; flex-direction: column; gap: 4px; border-radius: var(--radiusCard); border: 1px solid var(--border); padding: 12px; }
-.returnItemCard .returnItemName { font-size: 14px; line-height: 20px; font-weight: 500; }
 .allReturnedNote { font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
-.recordReturnTrigger { display: inline-flex; height: var(--controlHMd); width: 100%; align-items: center; justify-content: center; text-align: center; gap: 6px; border-radius: var(--radiusControl); border: 1px solid var(--input); background-color: var(--card); padding: 0 16px; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
-.recordReturnTrigger:hover { background-color: var(--muted); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); transform: translateY(-1px); }
-.recordReturnTrigger:active { transform: scale(0.98); }
 .recordReturnList { display: flex; flex-direction: column; gap: 16px; list-style: none; padding: 0; margin: 0; }
 .recordReturnList .recordReturnItem { display: flex; flex-direction: column; gap: 8px; border-radius: var(--radiusCard); border: 1px solid var(--border); padding: 12px; }
 .recordReturnItem .recordItemTitle { font-size: 14px; line-height: 20px; font-weight: 500; }
 .recordReturnItem .recordItemGrid { display: grid; align-items: start; column-gap: 16px; row-gap: 4px; }
 /* Return Requests & Return Status Control */
-.decideTrigger { display: inline-flex; height: var(--controlHMd); width: 100%; align-items: center; justify-content: center; text-align: center; gap: 6px; border-radius: var(--radiusControl); padding: 0 16px; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
-.decideTrigger:active { transform: scale(0.98); }
-.decideTriggerApprove { background-color: var(--primary); color: var(--primary-foreground); }
-.decideTriggerApprove:hover { background-color: color-mix(in oklab, var(--primary) 88%, black); transform: translateY(-1px); }
-.decideTriggerReject { border: 1px solid color-mix(in oklab, var(--destructive) 42%, transparent); color: var(--destructive); }
-.decideTriggerReject:hover { border-color: color-mix(in oklab, var(--destructive) 65%, transparent); background-color: color-mix(in oklab, var(--destructive) 10%, transparent); transform: translateY(-1px); }
 .dispatchTriggerBtn { width: 100%; gap: 8px; border-radius: var(--radiusControl); }
 .exchangeRequestAlert { border-radius: 12px; border: 1px solid var(--tone-exchange-border); background-color: var(--tone-exchange-bg); padding: 12px; font-size: 12px; line-height: 16px; color: var(--tone-exchange-fg); }
 .exchangeRequestAlert .alertTitle { display: flex; align-items: center; gap: 6px; font-weight: 600; }
@@ -423,7 +370,8 @@
 .returnControlRoot .stepHintText { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 /* Responsive Media Queries */
 @media (min-width: 640px) {
-  .pillBtn.footerBackBtn { display: none; }
+  .footerActions { width: auto; }
+  .footerActions .pillBtn { flex: none; }
   .dialogSmMax { max-width: 448px; }
   .dialogLgMax { max-width: 512px; }
   .adminReturnDialog { max-width: 576px; }
@@ -439,7 +387,6 @@
   .orderHeaderCard { padding-left: 20px; padding-right: 20px; }
   .headerMainGroup .orderHeading { font-size: 30px; line-height: 36px; }
   .headerMainGroup .placedText { font-size: 14px; line-height: 20px; }
-  .paymentRoot .manualEditBtn { width: auto; }
   .recordReturnItem .recordItemGrid { grid-template-columns: 128px 1fr; }
   .recordItemGrid .restockCol { padding-top: 24px; }
   .returnsSection { padding: 24px; }
@@ -447,6 +394,11 @@
 @media (min-width: 768px) {
   .fulfilmentGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .fulfilmentGrid .fulfilmentLeftCol { position: sticky; top: calc(var(--admin-topbar-h) + 24px); }
+}
+@media (min-width: 1024px) {
+  .filterChips .filterChip { min-height: 32px; }
+  .filterChips .filterChipRemove { width: 24px; height: 24px; }
+  .outsideNote .outsideNoteLink { min-height: 32px; }
 }
 @media (min-width: 1280px) {
   .orderDetailGrid { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }

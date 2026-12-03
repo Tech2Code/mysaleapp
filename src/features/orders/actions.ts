@@ -217,8 +217,7 @@ export async function placeOrder(input: unknown): Promise<ActionResult<PlacedOrd
       await addAddressFromOrder(supabase, user.id, { ...customer, phone })
     }
     // Only fill the profile name/phone if they're still empty.
-    await supabase.from("profiles").update({ full_name: customer.name }).eq("id", user.id).is("full_name", null)
-    await supabase.from("profiles").update({ phone }).eq("id", user.id).is("phone", null)
+    await supabase.rpc("fill_profile_if_empty", { p_name: customer.name, p_phone: phone })
   }
 
   // Optional message the customer can send to the shop with their order details.
@@ -558,8 +557,7 @@ export async function createGatewayCheckoutSession(
     if (saveAddress) {
       await addAddressFromOrder(supabase, user.id, { ...customer, phone })
     }
-    await supabase.from("profiles").update({ full_name: customer.name }).eq("id", user.id).is("full_name", null)
-    await supabase.from("profiles").update({ phone }).eq("id", user.id).is("phone", null)
+    await supabase.rpc("fill_profile_if_empty", { p_name: customer.name, p_phone: phone })
   }
 
   const products = await getActiveProducts()
@@ -630,7 +628,7 @@ export async function createGatewayRetrySession(input: unknown): Promise<ActionR
   const soft = softRpcError(data)
   if (soft) return fail(soft)
 
-  const row = data as { ok?: boolean; isOwner?: boolean; orderCode?: string; total?: number | string; customerName?: string; phone?: string } | null
+  const row = data as { ok?: boolean; isOwner?: boolean; orderCode?: string; total?: number | string; customerName?: string; phone?: string; paymentGateway?: string | null; gatewayOrderId?: string | null } | null
   if (!row?.ok || !row.orderCode) return fail("Could not find that order.")
 
   const isOrderOwner = Boolean(user && row.isOwner === true)
@@ -642,20 +640,27 @@ export async function createGatewayRetrySession(input: unknown): Promise<ActionR
       shopName: shop.shopName,
       customerName: isOrderOwner ? (row.customerName ?? "Customer") : "Customer",
       customerPhone: isOrderOwner ? (row.phone ?? "") : "",
+      // Same gateway order for every attempt, so one shop order can only ever be paid once.
+      reuseGatewayOrderId: row.paymentGateway === shop.paymentGateway ? row.gatewayOrderId : null,
     })
-    const { error: sessErr } = await serviceSupabase.rpc("record_gateway_session", {
-      p_code: row.orderCode,
-      p_gateway: shop.paymentGateway,
-      p_gateway_order_id: session.gatewayOrderId,
-    })
-    if (sessErr) throw sessErr
+    if (session.gatewayOrderId !== row.gatewayOrderId) {
+      const { error: sessErr } = await serviceSupabase.rpc("record_gateway_session", {
+        p_code: row.orderCode,
+        p_gateway: shop.paymentGateway,
+        p_gateway_order_id: session.gatewayOrderId,
+      })
+      if (sessErr) throw sessErr
+    }
     return {
       ok: true,
       data: {
         session: isOrderOwner ? session : { ...session, customerName: "", customerPhone: "" },
       },
     }
-  } catch {
+  } catch (e) {
+    if (e instanceof Error && e.message === "ALREADY_PAID_AT_GATEWAY") {
+      return fail("Your payment was already received and is being confirmed. Please wait a minute and refresh this page.")
+    }
     return fail("Online payment gateway is temporarily unavailable. Please try again.")
   }
 }
@@ -690,13 +695,11 @@ export async function verifyGatewayPayment(
       total: number | string
     }>()
 
-  if (!orderRow || orderRow.phone.slice(-4) !== parsed.data.phoneLast4) {
-    return fail("Order not found.")
-  }
-
-  const expectedGatewayOrderId = orderRow.gateway_order_id
-  if (!expectedGatewayOrderId || expectedGatewayOrderId !== parsed.data.gatewayOrderId) {
-    return fail("No active gateway session found for this order.")
+  // One message for every mismatch (code, last 4 digits, gateway order): a different answer for a right last-4 would let a
+  // script find the digits, because this read does not go through find_order_for_guest's lockout.
+  const expectedGatewayOrderId = orderRow?.gateway_order_id
+  if (!orderRow || orderRow.phone.slice(-4) !== parsed.data.phoneLast4 || !expectedGatewayOrderId || expectedGatewayOrderId !== parsed.data.gatewayOrderId) {
+    return fail("We could not find that payment session. If you were charged, please message us on WhatsApp with your order code.")
   }
 
   const provider =

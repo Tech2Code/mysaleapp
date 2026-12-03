@@ -7,6 +7,7 @@ import styles from "@/components/admin/admin-core.module.css"
 import { AuthFormFallback } from "@/components/admin/auth-form-fallback"
 import { ResetPasswordForm } from "@/components/admin/password-reset-forms"
 import { LogoMark } from "@/components/shared/logo"
+import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { getCurrentUser, hasValidPasswordResetCookie, isAdminUser } from "@/features/auth/guards"
 import { getServerRpcSecret, hashResetToken } from "@/features/email/crypto"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
@@ -54,6 +55,7 @@ export default function AdminResetPasswordPage({
 }) {
   return (
     <main className={styles.authCenteredMain}>
+      <div className={styles.authThemeCorner}><ThemeToggle /></div>
       <div className={cn("adminCard", styles.authCardBox)}>
         <div className={styles.authTopRow}>
           <LogoMark className={styles.logoMark44} />

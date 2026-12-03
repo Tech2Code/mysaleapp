@@ -89,5 +89,13 @@ export async function run(ctx) {
     // adjust_product_stock (admin path) on our own product only: clamps at 0
     const p = await admin.rpc("adjust_product_stock", { p_id: pid, p_delta: -100000 })
     rec("admin", "adjust_product_stock clamps at 0 (own test product)", !p.error && (await ctx.stockOf(pid)) === 0, msg(p))
+
+    // fill_profile_if_empty (0090): anon denied; for a signed-in user it never overwrites what is already saved
+    const fa = await anon.rpc("fill_profile_if_empty", { p_name: "AUDIT TEST", p_phone: "9000000000" })
+    rec("profile", "anon fill_profile_if_empty is denied", !!fa.error, msg(fa))
+    const before = (await admin.from("profiles").select("full_name, phone").eq("id", ctx.adminUid).single()).data
+    const fb = await admin.rpc("fill_profile_if_empty", { p_name: "", p_phone: "" })
+    const after = (await admin.from("profiles").select("full_name, phone").eq("id", ctx.adminUid).single()).data
+    rec("profile", "fill_profile_if_empty with empty values changes nothing", !fb.error && JSON.stringify(before) === JSON.stringify(after), msg(fb) || { before, after })
   }
 }

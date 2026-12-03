@@ -12,32 +12,37 @@ type SectionDef = {
   slug: ProfileSectionSlug
   title: (profile: Profile) => string
   meta: (profile: Profile) => string
+  navLabel: string
   icon: LucideIcon
   danger?: boolean
 }
 
-/** One definition drives the hub list, the desktop section tabs, and every section page's title. */
-const PROFILE_SECTIONS: readonly SectionDef[] = [
+/** One definition drives the hub list, the section tabs, the sidebar sub-links, and every section page's title. */
+export const PROFILE_SECTIONS: readonly SectionDef[] = [
   {
     slug: "personal",
+    navLabel: "Personal details",
     title: () => "Personal details",
     meta: (p) => p.fullName.trim() || p.email || "Name, email & phone",
     icon: UserIcon,
   },
   {
     slug: "password",
+    navLabel: "Password",
     title: (p) => (p.hasPassword === false ? "Set account password" : "Password & security"),
     meta: (p) => (p.hasPassword === false ? "Add a password for email sign-in" : "Change your login password"),
     icon: KeyRoundIcon,
   },
   {
     slug: "privacy",
+    navLabel: "Data & privacy",
     title: () => "Your data & privacy",
     meta: () => "Download a copy of your account data",
     icon: ShieldCheckIcon,
   },
   {
     slug: "deactivate",
+    navLabel: "Deactivate account",
     title: () => "Deactivate account",
     meta: () => "Temporarily disable sign-in on this account",
     icon: UserXIcon,
@@ -70,7 +75,7 @@ export function ProfileHub({ profile }: { profile: Profile }) {
   )
 }
 
-/** The row of section tabs shown from 768px (hidden on phones, where the hub list and the Back link do this job). */
+/** The row of section tabs shown from 768px to 1023px (phones use the hub list + Back link; from 1024px the sidebar nav lists the sections). */
 export function ProfileSectionTabs({ active, profile }: { active: ProfileSectionSlug; profile: Profile }) {
   return (
     <div className={styles.profileTabsDesktopOnly}>

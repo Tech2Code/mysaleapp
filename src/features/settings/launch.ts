@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { v } from "@/lib/validation"
 
 /** What "Data & launch" can wipe. Shared by the admin panel (browser) and the server action. */
 export const RESET_SCOPES = ["orders", "customers", "catalog"] as const
@@ -16,6 +17,8 @@ export const RESET_CONFIRM_WORD = "RESET"
 export const resetSchema = z.object({
   scopes: z.array(z.enum(RESET_SCOPES)).min(1, "Choose what to clear"),
   confirm: z.literal(RESET_CONFIRM_WORD, { error: `Type ${RESET_CONFIRM_WORD} to confirm` }),
+  /** The admin's own password: a constant word alone must not let an unlocked, borrowed session erase the shop. */
+  password: v.password(),
 })
 
 export type LaunchCounts = { orders: number; products: number; categories: number; addresses: number; wishlists: number }

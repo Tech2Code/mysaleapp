@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
+import { VerifyEmailConfirm } from "@/components/store/verify-email-confirm"
 import { LoginView } from "@/components/store/page-views"
 import { getCurrentUser, hasValidPasswordResetCookie } from "@/features/auth/guards"
 import { getServerRpcSecret, hashResetToken } from "@/features/email/crypto"
@@ -25,18 +26,7 @@ export default async function LoginPage({
   let validResetToken: string | null = null
 
   if (params.mode === "verify-email" && rawToken && isSupabaseConfigured) {
-    const supabase = await getServerSupabase()
-    const { data, error } = await supabase.rpc("consume_signup_verify_token", {
-      p_token_hash: hashResetToken(rawToken),
-      p_server_secret: getServerRpcSecret(),
-    })
-    const res = (!error && data ? data : null) as { ok?: boolean } | null
-    const nextPath = safeNextPath(params.next ?? null, "/")
-    const nextQs = nextPath !== "/" ? `&next=${encodeURIComponent(nextPath)}` : ""
-    if (res?.ok) {
-      redirect(`/login?verified=1${nextQs}`)
-    }
-    redirect(`/login?error=verify-expired${nextQs}`)
+    return <VerifyEmailConfirm token={rawToken} next={safeNextPath(params.next ?? null, "/")} />
   }
 
   if (params.mode === "reset-password" && rawToken && isSupabaseConfigured) {

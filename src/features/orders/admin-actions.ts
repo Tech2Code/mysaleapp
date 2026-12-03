@@ -9,7 +9,6 @@ import { istDayKey } from "./dashboard-range"
 import type { Order } from "./types"
 import { logAdminAction } from "@/features/security/audit"
 import { fail, type ActionResult } from "@/lib/action-result"
-import { formatDateTime } from "@/lib/format"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { LIMITS, v } from "@/lib/validation"
 import { decideAddressChangeSchema, expectedDeliveryProblem, gatewayReferenceSchema, shippingSchema } from "./schema"
@@ -165,50 +164,10 @@ export async function revertOrderStatus(input: unknown): Promise<ActionResult> {
     p_clear_shipping: shouldClearShipping,
   })
 
-  if (rpcError) {
-    const fnMissing = rpcError.code === "PGRST202" || rpcError.message.includes("revert_order_status")
-    if (fnMissing && expectedStatus !== "delivered") {
-      // Fallback for non-delivered steps if the SQL migration hasn't been applied yet
-      const { data: updated, error: updateErr } = await supabase
-        .from("orders")
-        .update({
-          status: toStatus,
-          ...(shouldClearShipping
-            ? {
-                shipping_carrier: null,
-                tracking_number: null,
-                tracking_url: null,
-                expected_delivery: null,
-              }
-            : {}),
-        })
-        .eq("id", orderId)
-        .eq("status", expectedStatus)
-        .select("id")
+  if (rpcError) return fail(mapRpcError(rpcError.message, "Could not revert the order status."))
 
-      if (updateErr || !updated?.length) {
-        return fail(mapRpcError(updateErr?.message ?? "", "Could not revert the order status."))
-      }
-      await supabase.from("order_status_history").delete().eq("order_id", orderId).eq("status", expectedStatus)
-    } else {
-      return fail(mapRpcError(rpcError.message, "Could not revert the order status."))
-    }
-  }
-
-  // Append the revert audit entry to the private admin note so the customer never sees internal revert notes
-  const { data: existingNote } = await supabase
-    .from("order_admin_notes")
-    .select("note")
-    .eq("order_id", orderId)
-    .maybeSingle<{ note: string }>()
-
-  const auditLine = `[${formatDateTime(new Date().toISOString())}] Reverted ${STATUS_META[expectedStatus].label} → ${STATUS_META[toStatus].label}: ${reason}`
-  const combinedNote = existingNote?.note?.trim()
-    ? `${existingNote.note.trim()}\n${auditLine}`.slice(0, LIMITS.adminNote.max)
-    : auditLine.slice(0, LIMITS.adminNote.max)
-
-  await supabase.from("order_admin_notes").upsert({ order_id: orderId, note: combinedNote }, { onConflict: "order_id" })
-
+  // The revert history lives only in the append-only audit log (shown by getOrderRevertHistory): an insert cannot lose
+  // a concurrent entry, and it is not squeezed into the 1000-character private note (which used to cut the newest line off).
   await logAdminAction(supabase, {
     actorId: auth.user.id,
     action: "order.status_revert",

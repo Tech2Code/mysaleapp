@@ -6,31 +6,6 @@ import type { ExchangeFulfillmentStatus, OrderItem, OrderReturn, PaymentStatus, 
  * The database enforces the same rules (migration 0012); this is what lets the UI show the right thing first.
  */
 
-export const RETURN_REASONS = [
-  "Damaged or broken",
-  "Not as described",
-  "Wrong item received",
-  "Quality isn't what I expected",
-  "Changed my mind",
-  "Other",
-] as const
-
-export const EXCHANGE_REASONS = [
-  "Need a different size or dimensions",
-  "Prefer a different colour or finish",
-  "Ordered the wrong variant by mistake",
-  "Want to swap for another design",
-  "Other",
-] as const
-
-export const REPLACEMENT_REASONS = [
-  "Damaged or broken in transit",
-  "Defective or flawed piece received",
-  "Wrong item delivered instead of ordered item",
-  "Missing part or incomplete set",
-  "Other",
-] as const
-
 /** A request that still needs attention (counts against "one open request per order"). */
 export const isOpenRequest = (r: Pick<ReturnRequest, "status">) => r.status === "requested" || r.status === "approved"
 

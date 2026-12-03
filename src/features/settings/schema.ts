@@ -156,8 +156,6 @@ export const storeSettingsSchema = z.object({
 export type StoreSettingsInput = z.input<typeof storeSettingsSchema>
 export type StoreSettingsValues = z.output<typeof storeSettingsSchema>
 
-// kept for existing imports
-export const UPI_ID_PATTERN = /^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9]{2,32}$/
 void requiredNumber
 
 export const PROMO_CODE_PATTERN = /^[A-Z0-9_-]{3,24}$/

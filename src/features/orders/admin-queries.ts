@@ -22,20 +22,8 @@ import {
 export const ADMIN_ORDERS_PAGE_SIZE = 20
 
 /** Just enough of the return rows for a list row to show its return stage (see returnStage()). */
-const RETURN_EMBED_BASE = "returns:order_returns(refunded, resolution_type, created_at), return_requests(status, created_at, decided_at, admin_note, pickup_date, picked_up_at, resolution_type, exchange_preference)"
 const RETURN_EMBED = "returns:order_returns(refunded, resolution_type, created_at), return_requests(status, requested_by, created_at, decided_at, admin_note, pickup_date, picked_up_at, resolution_type, exchange_preference, exchange_mode, exchange_status, exchange_shipped_at, exchange_delivered_at, exchange_tracking)"
-const ORDER_DETAIL_BASE = "*, history:order_status_history(status, changed_at), private_note:order_admin_notes(note), returns:order_returns(id, items, reason, refunded, refund_amount, resolution_type, created_at), return_requests(id, items, reason, details, status, admin_note, created_at, decided_at, pickup_date, picked_up_at, resolution_type, exchange_preference)"
 const ORDER_DETAIL = "*, history:order_status_history(status, changed_at), private_note:order_admin_notes(note), returns:order_returns(id, items, reason, refunded, refund_amount, resolution_type, created_at), return_requests(id, items, reason, details, status, requested_by, admin_note, created_at, decided_at, pickup_date, picked_up_at, resolution_type, exchange_preference, exchange_mode, exchange_status, exchange_shipped_at, exchange_delivered_at, exchange_tracking, exchange_shipping)"
-
-const isMissingExchangeCol = (err: { message?: string } | null | undefined) =>
-  Boolean(
-    err?.message &&
-      (err.message.includes("exchange_status") ||
-        err.message.includes("requested_by") ||
-        err.message.includes("exchange_mode") ||
-        err.message.includes("exchange_shipping")) &&
-      err.message.includes("does not exist")
-  )
 
 export type OrderFilters = { status?: string; payment?: string; view?: string; q?: string; page?: string; year?: string; month?: string; today?: string }
 /** Payment filter values the admin orders list accepts (besides "all"). */
@@ -296,10 +284,7 @@ export async function listOrders(filters: OrderFilters): Promise<{ orders: Order
     return query.returns<OrderRow[]>()
   }
 
-  let { data, error, count } = await buildQuery(RETURN_EMBED)
-  if (isMissingExchangeCol(error)) {
-    ({ data, error, count } = await buildQuery(RETURN_EMBED_BASE))
-  }
+  const { data, error, count } = await buildQuery(RETURN_EMBED)
   // PGRST103: ?page= is past the last page (e.g. a filter shrank the list) -> show the first page instead of crashing
   if (error?.code === "PGRST103" && page > 1) return listOrders({ ...filters, page: "1" })
   if (error) throw new Error(error.message)
@@ -322,10 +307,7 @@ export async function getOrderById(idOrCode: string): Promise<OrderWithHistory |
     return (isUuid ? query.eq("id", raw) : query.eq("order_code", upperCode)).maybeSingle<OrderRow>()
   }
   const [, initialRes] = await Promise.all([adminCheck, fetchOrder(ORDER_DETAIL)])
-  let { data, error } = initialRes
-  if (isMissingExchangeCol(error)) {
-    ({ data, error } = await fetchOrder(ORDER_DETAIL_BASE))
-  }
+  const { data, error } = initialRes
   if (error) throw new Error(error.message)
   return data ? mapOrderWithHistory(data) : null
 }
@@ -406,10 +388,7 @@ export async function getDashboard(range: DashboardRange): Promise<DashboardData
         .returns<{ id: string; slug: string; name: string; stock: number; images: string[] | null }[]>(),
     ]),
   ])
-  let recentRes = initialRecentRes
-  if (isMissingExchangeCol(recentRes.error)) {
-    recentRes = await supabase.from("orders").select(`*, ${RETURN_EMBED_BASE}`).order("created_at", { ascending: false }).limit(6).returns<OrderRow[]>()
-  }
+  const recentRes = initialRecentRes
   const failed = [statsRes, recentRes, awaitingRes, fulfilRes, returnsRes, pickupsRes, refundsRes, lowStockRes].find((r) => r.error)
   if (failed?.error) throw new Error(failed.error.message)
   const stats = statsRes.data as DashboardStats

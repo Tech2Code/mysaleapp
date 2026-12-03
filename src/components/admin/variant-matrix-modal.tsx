@@ -2,7 +2,7 @@
 
 import { PlusIcon, SparklesIcon, Trash2Icon, XIcon } from "lucide-react"
 import { useState } from "react"
-import { SelectField } from "@/components/form"
+import { SelectField, TextField } from "@/components/form"
 import { Button } from "@/components/ui/button"
 import { PillTabs } from "@/components/shared/pill-tabs"
 import {
@@ -435,14 +435,17 @@ function serializeVariantsForDiff(list: VariantFormRow[]): string {
               {groups.map((g) => (
                 <div key={g.id} className={styles.groupCard}>
                   <div className={styles.groupTopRow}>
-                    <input
-                      type="text"
+                    <TextField
+                      label="Option group name"
+                      hideLabel
+                      noErrorSpace
+                      fieldSize="md"
                       value={g.name}
                       maxLength={30}
                       placeholder="Option name (e.g. Color, Size)"
-                      aria-label="Option group name"
                       onChange={(e) => updateGroupName(g.id, e.target.value)}
-                      className={styles.groupNameInput}
+                      containerClassName={styles.groupNameField}
+                      className={styles.miniField}
                     />
                     <Button
                       type="button"
@@ -540,35 +543,44 @@ function serializeVariantsForDiff(list: VariantFormRow[]): string {
                               <span className={styles.ruleValCount}>{matchCount} items</span>
                             </span>
                             <div className={styles.ruleInputsRow}>
-                              <input
+                              <TextField
                                 type="number"
                                 inputMode="decimal"
                                 min={1}
                                 placeholder="Price ₹"
-                                aria-label={`Price for all ${val}`}
+                                label={`Price for all ${val}`}
+                                hideLabel
+                                noErrorSpace
+                                fieldSize="md"
                                 value={sample?.price ?? ""}
                                 onChange={(e) => applyPriceForOptionValue(effectiveRuleGroup, val, "price", e.target.value)}
-                                className={styles.ruleMiniInput}
+                                className={styles.monoField}
                               />
-                              <input
+                              <TextField
                                 type="number"
                                 inputMode="decimal"
                                 min={1}
                                 placeholder="MRP ₹"
-                                aria-label={`MRP for all ${val}`}
+                                label={`MRP for all ${val}`}
+                                hideLabel
+                                noErrorSpace
+                                fieldSize="md"
                                 value={sample?.compareAtPrice ?? ""}
                                 onChange={(e) => applyPriceForOptionValue(effectiveRuleGroup, val, "compareAtPrice", e.target.value)}
-                                className={styles.ruleMiniInput}
+                                className={styles.monoField}
                               />
-                              <input
+                              <TextField
                                 type="number"
                                 inputMode="numeric"
                                 min={0}
                                 placeholder="Stock"
-                                aria-label={`Stock for all ${val}`}
+                                label={`Stock for all ${val}`}
+                                hideLabel
+                                noErrorSpace
+                                fieldSize="md"
                                 value={sample?.stock ?? ""}
                                 onChange={(e) => applyPriceForOptionValue(effectiveRuleGroup, val, "stock", e.target.value)}
-                                className={styles.ruleMiniInput}
+                                className={styles.monoField}
                               />
                             </div>
                           </li>
@@ -603,45 +615,48 @@ function serializeVariantsForDiff(list: VariantFormRow[]): string {
                     />
                   </div>
                 )}
-                <div className={styles.bulkField}>
-                  <label htmlFor="bulk-price" className={styles.bulkLabel}>Price (₹)</label>
-                  <input
-                    id="bulk-price"
-                    type="number"
-                    inputMode="decimal"
-                    min={1}
-                    placeholder="799"
-                    value={bulkPrice}
-                    onChange={(e) => setBulkPrice(e.target.value)}
-                    className={styles.bulkInput}
-                  />
-                </div>
-                <div className={styles.bulkField}>
-                  <label htmlFor="bulk-mrp" className={styles.bulkLabel}>MRP (₹)</label>
-                  <input
-                    id="bulk-mrp"
-                    type="number"
-                    inputMode="decimal"
-                    min={1}
-                    placeholder="Optional"
-                    value={bulkCompare}
-                    onChange={(e) => setBulkCompare(e.target.value)}
-                    className={styles.bulkInput}
-                  />
-                </div>
-                <div className={styles.bulkField}>
-                  <label htmlFor="bulk-stock" className={styles.bulkLabel}>Stock</label>
-                  <input
-                    id="bulk-stock"
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    placeholder="5"
-                    value={bulkStock}
-                    onChange={(e) => setBulkStock(e.target.value)}
-                    className={styles.bulkInput}
-                  />
-                </div>
+                <TextField
+                  id="bulk-price"
+                  label="Price (₹)"
+                  type="number"
+                  inputMode="decimal"
+                  min={1}
+                  placeholder="799"
+                  noErrorSpace
+                  fieldSize="md"
+                  value={bulkPrice}
+                  onChange={(e) => setBulkPrice(e.target.value)}
+                  containerClassName={styles.bulkField}
+                  className={styles.monoField}
+                />
+                <TextField
+                  id="bulk-mrp"
+                  label="MRP (₹)"
+                  type="number"
+                  inputMode="decimal"
+                  min={1}
+                  placeholder="Optional"
+                  noErrorSpace
+                  fieldSize="md"
+                  value={bulkCompare}
+                  onChange={(e) => setBulkCompare(e.target.value)}
+                  containerClassName={styles.bulkField}
+                  className={styles.monoField}
+                />
+                <TextField
+                  id="bulk-stock"
+                  label="Stock"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  placeholder="5"
+                  noErrorSpace
+                  fieldSize="md"
+                  value={bulkStock}
+                  onChange={(e) => setBulkStock(e.target.value)}
+                  containerClassName={styles.bulkField}
+                  className={styles.monoField}
+                />
                 <Button type="button" variant="secondary" size="sm" onClick={applyBulk} className={styles.bulkApplyBtn}>
                   Apply
                 </Button>
@@ -675,67 +690,67 @@ function serializeVariantsForDiff(list: VariantFormRow[]): string {
                     </Button>
                   </div>
                   <div className={styles.comboInputsGrid}>
-                    <div className={styles.comboInputCell}>
-                      <label htmlFor={`variant-price-${row.id}`} className={styles.comboCellLabel}>Price (₹) *</label>
-                      <input
-                        id={`variant-price-${row.id}`}
-                        type="number"
-                        inputMode="decimal"
-                        min={1}
-                        aria-label={`${row.label} price in rupees`}
-                        value={row.price}
-                        onChange={(e) =>
-                          setRows((prev) => prev.map((x, i) => (i === idx ? { ...x, price: e.target.value } : x)))
-                        }
-                        className={styles.comboCellInput}
-                      />
-                    </div>
-                    <div className={styles.comboInputCell}>
-                      <label htmlFor={`variant-mrp-${row.id}`} className={styles.comboCellLabel}>MRP (₹)</label>
-                      <input
-                        id={`variant-mrp-${row.id}`}
-                        type="number"
-                        inputMode="decimal"
-                        min={1}
-                        placeholder="Optional"
-                        aria-label={`${row.label} MRP in rupees`}
-                        value={row.compareAtPrice ?? ""}
-                        onChange={(e) =>
-                          setRows((prev) => prev.map((x, i) => (i === idx ? { ...x, compareAtPrice: e.target.value } : x)))
-                        }
-                        className={styles.comboCellInput}
-                      />
-                    </div>
-                    <div className={styles.comboInputCell}>
-                      <label htmlFor={`variant-stock-${row.id}`} className={styles.comboCellLabel}>Stock *</label>
-                      <input
-                        id={`variant-stock-${row.id}`}
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        aria-label={`${row.label} stock quantity`}
-                        value={row.stock}
-                        onChange={(e) =>
-                          setRows((prev) => prev.map((x, i) => (i === idx ? { ...x, stock: e.target.value } : x)))
-                        }
-                        className={styles.comboCellInput}
-                      />
-                    </div>
-                    <div className={styles.comboInputCell}>
-                      <label htmlFor={`variant-sku-${row.id}`} className={styles.comboCellLabel}>SKU</label>
-                      <input
-                        id={`variant-sku-${row.id}`}
-                        type="text"
-                        maxLength={40}
-                        placeholder="Optional"
-                        aria-label={`${row.label} SKU`}
-                        value={row.sku ?? ""}
-                        onChange={(e) =>
-                          setRows((prev) => prev.map((x, i) => (i === idx ? { ...x, sku: e.target.value } : x)))
-                        }
-                        className={styles.comboCellInput}
-                      />
-                    </div>
+                    <TextField
+                      id={`variant-price-${row.id}`}
+                      label="Price (₹) *"
+                      type="number"
+                      inputMode="decimal"
+                      min={1}
+                      aria-label={`${row.label} price in rupees`}
+                      noErrorSpace
+                      fieldSize="md"
+                      value={row.price}
+                      onChange={(e) =>
+                        setRows((prev) => prev.map((x, i) => (i === idx ? { ...x, price: e.target.value } : x)))
+                      }
+                      className={styles.monoField}
+                    />
+                    <TextField
+                      id={`variant-mrp-${row.id}`}
+                      label="MRP (₹)"
+                      type="number"
+                      inputMode="decimal"
+                      min={1}
+                      placeholder="Optional"
+                      aria-label={`${row.label} MRP in rupees`}
+                      noErrorSpace
+                      fieldSize="md"
+                      value={row.compareAtPrice ?? ""}
+                      onChange={(e) =>
+                        setRows((prev) => prev.map((x, i) => (i === idx ? { ...x, compareAtPrice: e.target.value } : x)))
+                      }
+                      className={styles.monoField}
+                    />
+                    <TextField
+                      id={`variant-stock-${row.id}`}
+                      label="Stock *"
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      aria-label={`${row.label} stock quantity`}
+                      noErrorSpace
+                      fieldSize="md"
+                      value={row.stock}
+                      onChange={(e) =>
+                        setRows((prev) => prev.map((x, i) => (i === idx ? { ...x, stock: e.target.value } : x)))
+                      }
+                      className={styles.monoField}
+                    />
+                    <TextField
+                      id={`variant-sku-${row.id}`}
+                      label="SKU"
+                      type="text"
+                      maxLength={40}
+                      placeholder="Optional"
+                      aria-label={`${row.label} SKU`}
+                      noErrorSpace
+                      fieldSize="md"
+                      value={row.sku ?? ""}
+                      onChange={(e) =>
+                        setRows((prev) => prev.map((x, i) => (i === idx ? { ...x, sku: e.target.value } : x)))
+                      }
+                      className={styles.monoField}
+                    />
                   </div>
                 </li>
               ))}

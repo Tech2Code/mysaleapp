@@ -1,6 +1,6 @@
 ﻿"use client"
 
-import { ArrowLeftIcon, CalendarIcon, CheckIcon, RotateCcwIcon, SlidersHorizontalIcon, XIcon } from "lucide-react"
+import { CalendarIcon, CheckIcon, RotateCcwIcon, SlidersHorizontalIcon, XIcon } from "lucide-react"
 import Link from "next/link"
 import { LIMITS } from "@/lib/validation"
 import { useEffect, useOptimistic, useRef, useState, type ReactNode } from "react"
@@ -451,29 +451,28 @@ export function OrdersBrowser({
             </div>
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="ghost" className={cn(styles.pillBtn, styles.footerBackBtn)} onClick={() => setFiltersOpen(false)}>
-              <ArrowLeftIcon className={styles.iconSm} aria-hidden /> Back
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={draftIsDefault}
-              className={styles.pillBtn}
-              onClick={() => setDraft({ status: "all", payment: "all", returns: "none", year: "all", month: "all" })}
-            >
-              <RotateCcwIcon className={styles.iconSm} aria-hidden /> Clear
-            </Button>
-            {/* A real <Link>: the dialog's history handling knows link navigations and won't call history.back() over them. */}
-            <Link
-              href={draftTarget.url}
-              className={cn(buttonVariants(), styles.pillBtn)}
-              onClick={() => {
-                expect(draftTarget.signature)
-                setFiltersOpen(false)
-              }}
-            >
-              <CheckIcon className={styles.iconSm} aria-hidden /> Show results
-            </Link>
+            <div className={styles.footerActions}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={draftIsDefault}
+                className={styles.pillBtn}
+                onClick={() => setDraft({ status: "all", payment: "all", returns: "none", year: "all", month: "all" })}
+              >
+                <RotateCcwIcon className={styles.iconSm} aria-hidden /> Clear
+              </Button>
+              {/* A real <Link>: the dialog's history handling knows link navigations and won't call history.back() over them. */}
+              <Link
+                href={draftTarget.url}
+                className={cn(buttonVariants(), styles.pillBtn)}
+                onClick={() => {
+                  expect(draftTarget.signature)
+                  setFiltersOpen(false)
+                }}
+              >
+                <CheckIcon className={styles.iconSm} aria-hidden /> Show results
+              </Link>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>

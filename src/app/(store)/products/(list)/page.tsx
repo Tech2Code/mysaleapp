@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const shop = await getStoreSettings()
   return pageMetadata(shop, {
     title: "Shop all products",
-    description: `Browse every product at ${shop.shopName}. ${shop.tagline}. Pay securely by UPI.`,
+    description: `Browse every product at ${shop.shopName}. ${shop.tagline}. Pay securely online.`,
     path: "/products",
   })
 }

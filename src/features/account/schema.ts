@@ -1,12 +1,14 @@
 // Customer account: validation for the shopper's own profile. Admin login/password schemas live in features/auth/account-schema.ts.
 import { z } from "zod"
 import { normalizeIndianPhone } from "@/lib/format"
-import { v } from "@/lib/validation"
+import { LIMITS, v } from "@/lib/validation"
 
 /** Name, email and phone. Delivery addresses live in the address book (features/addresses). */
 export const profileSchema = z.object({
   fullName: v.personName("name"),
   email: v.email().optional(),
+  /** Only sent together with a changed email: a borrowed, unlocked session must not be able to re-point the login email. */
+  currentPassword: z.string().max(LIMITS.password.max).optional(),
   phone: z
     .string()
     .trim()

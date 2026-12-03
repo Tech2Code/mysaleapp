@@ -114,7 +114,18 @@ export function createContext(env) {
       return Number((await ctx.getOrder(o.id)).payment_amount)
     },
     refund: (c, id, amt, exp = null, ref = null, note = null) => c.rpc("refund_order", { p_order_id: id, p_amount: amt, p_expected_status: exp, p_reference: ref, p_note: note }),
-    ret: (id, items, refund = false, req = null) => admin.rpc("record_order_return", { p_order_id: id, p_items: items, p_reason: MARK, p_refund: refund, p_request_id: req }),
+    /** Since 0030/0055 a return needs an approved request: when none is given, an admin request is created and approved first (its validation errors are returned as they are). */
+    ret: async (id, items, refund = false, req = null) => {
+      let requestId = req
+      if (!requestId) {
+        const c = await admin.rpc("admin_create_return_request", { p_order_id: id, p_items: items, p_reason: MARK, p_details: null, p_resolution_type: "refund", p_exchange_preference: null })
+        if (c.error) return c
+        const d = await admin.rpc("decide_return_request", { p_request_id: c.data.id, p_approve: true, p_note: MARK })
+        if (d.error) return d
+        requestId = c.data.id
+      }
+      return admin.rpc("record_order_return", { p_order_id: id, p_items: items, p_reason: MARK, p_refund: refund, p_request_id: requestId })
+    },
   }
   return ctx
 }

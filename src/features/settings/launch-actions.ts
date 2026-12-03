@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache"
 import { z } from "zod"
 import { assertAdmin } from "@/features/auth/guards"
 import { CACHE_TAGS } from "@/features/products/queries"
+import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { logAdminAction } from "@/features/security/audit"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { getServerSupabase } from "@/lib/supabase/server"
@@ -40,8 +41,12 @@ export async function resetStoreData(input: unknown): Promise<ActionResult<Launc
   const parsed = resetSchema.safeParse(input)
   if (!parsed.success) return fail("Please confirm what to clear.", z.flattenError(parsed.error).fieldErrors)
   const { scopes } = parsed.data
+  if (!auth.user.email) return fail("This account has no email to verify with.")
+  if (await limited("login", auth.user.email)) return fail(RATE_LIMIT_MESSAGE)
 
   const supabase = await getServerSupabase()
+  const check = await supabase.auth.signInWithPassword({ email: auth.user.email, password: parsed.data.password })
+  if (check.error) return fail("Your password is incorrect. Nothing was deleted.", { password: ["Incorrect password"] })
   const { data, error } = await supabase.rpc("admin_reset_data", { p_scopes: scopes })
   if (error) {
     return fail("Could not clear the data. Nothing was deleted.")

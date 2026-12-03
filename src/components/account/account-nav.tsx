@@ -3,10 +3,11 @@
 import { LogOutIcon, MapPinIcon, PackageIcon, SettingsIcon, UserIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { Suspense, useState, useTransition, type ReactNode } from "react"
+import { Fragment, Suspense, useState, useTransition, type ReactNode } from "react"
 import { toast } from "sonner"
 import { applyClientSignOut } from "@/components/shared/auth-listener"
 import { useBlockWhile, useBusySuccess } from "@/components/shared/busy-overlay"
+import { PROFILE_SECTIONS, profileSectionHref } from "@/components/account/profile-sections"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { ThemeSettingSection } from "@/components/shared/theme-toggle"
 import { Button } from "@/components/ui/button"
@@ -36,22 +37,35 @@ function NavItems({ pathname, tab }: { pathname: string | null; tab: string | nu
               : l.key === "settings"
                 ? isProfilePath && tab === "settings"
                 : isProfilePath && tab !== "addresses" && tab !== "settings"
+        const showSections = l.key === "profile" && isProfilePath && tab !== "addresses" && tab !== "settings"
         return (
-          <Link
-
-            key={l.key}
-            href={l.href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              styles.navLink,
-              l.key === "settings" && styles.navLinkSettings,
-              active && styles.navLinkActive
-            )}
-          >
-            <l.icon className={styles.navIcon} />
-            <span className={styles.mobileLabelText}>{l.mobileLabel}</span>
-            <span className={styles.desktopLabelText}>{l.label}</span>
-          </Link>
+          <Fragment key={l.key}>
+            <Link
+              href={l.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                styles.navLink,
+                l.key === "settings" && styles.navLinkSettings,
+                active && styles.navLinkActive
+              )}
+            >
+              <l.icon className={styles.navIcon} />
+              <span className={styles.mobileLabelText}>{l.mobileLabel}</span>
+              <span className={styles.desktopLabelText}>{l.label}</span>
+            </Link>
+            {showSections &&
+              PROFILE_SECTIONS.map((s) => (
+                <Link
+                  key={s.slug}
+                  href={profileSectionHref(s.slug)}
+                  aria-current={pathname === profileSectionHref(s.slug) ? "page" : undefined}
+                  className={cn(styles.subNavLink, s.danger && styles.subNavLinkDanger, pathname === profileSectionHref(s.slug) && styles.subNavLinkActive)}
+                >
+                  <s.icon className={styles.navIcon} aria-hidden="true" />
+                  {s.navLabel}
+                </Link>
+              ))}
+          </Fragment>
         )
       })}
     </>

@@ -30,17 +30,6 @@ type ExistingRow = {
   updated_at: string | null
 }
 
-function isMissingTableError(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false
-  const msg = (error.message ?? "").toLowerCase()
-  return (
-    error.code === "42P01" ||
-    error.code === "PGRST205" ||
-    msg.includes("does not exist") ||
-    msg.includes("could not find the table")
-  )
-}
-
 /** Saves Gmail SMTP settings from Admin → Settings. App Password is encrypted at rest and never logged. */
 export async function saveEmailSettings(
   input: unknown
@@ -64,9 +53,6 @@ export async function saveEmailSettings(
     .maybeSingle<ExistingRow>()
 
   if (readErr) {
-    if (isMissingTableError(readErr)) {
-      return fail("Email settings database migration (0070) hasn't been pushed yet. Run `npm run db:push` first.")
-    }
     return fail("Could not load existing email settings.")
   }
 
@@ -127,7 +113,6 @@ export async function saveEmailSettings(
         lastTestStatus: existing?.last_test_status ?? null,
         lastTestError: existing?.last_test_error ?? null,
         updatedAt: nowIso,
-        migrationReady: true,
       },
     },
   }
@@ -180,7 +165,6 @@ export async function clearEmailAppPassword(): Promise<ActionResult<{ settings: 
         lastTestStatus: null,
         lastTestError: null,
         updatedAt: nowIso,
-        migrationReady: true,
       },
     },
   }
@@ -207,15 +191,11 @@ export async function sendTestEmail(
   }
 
   const [supabase, shop] = await Promise.all([getServerSupabase(), getStoreSettings()])
-  const { data: existing, error: readErr } = await supabase
+  const { data: existing } = await supabase
     .from("email_settings")
     .select("gmail_user, gmail_app_password_enc, sender_name, reply_to")
     .eq("id", true)
     .maybeSingle<ExistingRow>()
-
-  if (readErr && isMissingTableError(readErr)) {
-    return fail("Email settings database migration (0070) hasn't been pushed yet. Run `npm run db:push` first.")
-  }
 
   const gmailUser = data.gmailUser || existing?.gmail_user || null
   const appPassword = data.gmailAppPassword

@@ -12,7 +12,7 @@
 .searchFieldWrap .searchInput { width: 100%; min-width: 0; flex: 1 1 0%; border: 0; background: transparent; padding: 8px 0; font-size: 16px; line-height: 22px; color: var(--foreground); outline: none; -webkit-appearance: none; appearance: none; }
 .searchFieldWrap .searchInput { text-overflow: ellipsis; }
 .searchFieldWrap .searchInput::placeholder { color: var(--muted-foreground); text-overflow: ellipsis; opacity: 1; }
-.searchFieldWrap .micBtn { display: inline-grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border: 0; border-radius: 9999px; background-color: transparent; padding: 0; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.searchFieldWrap .micBtn { display: inline-grid; width: 44px; height: 44px; flex-shrink: 0; place-items: center; border: 0; border-radius: 9999px; background-color: transparent; padding: 0; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .searchFieldWrap .micBtn:hover { background-color: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }
 .searchFieldWrap .micBtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .searchFieldWrap .micBtnActive { background-color: color-mix(in oklab, var(--destructive) 14%, transparent); color: var(--destructive); }
@@ -21,7 +21,7 @@
 .searchFieldWrap .clearTextBtn:hover { background-color: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }
 .searchFieldWrap .clearTextBtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; color: var(--foreground); }
 .searchInputBar .barDivider { display: none; width: 1px; height: 20px; flex-shrink: 0; background-color: var(--border); }
-.searchInputBar .desktopCloseBtn { display: none; min-width: 32px; min-height: 32px; flex-shrink: 0; place-items: center; border: 0; border-radius: 8px; background-color: transparent; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.searchInputBar .desktopCloseBtn { display: none; min-width: 44px; min-height: 44px; flex-shrink: 0; place-items: center; border: 0; border-radius: 8px; background-color: transparent; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .searchInputBar .desktopCloseBtn:hover { background-color: var(--muted); color: var(--foreground); }
 .searchInputBar .desktopCloseBtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; color: var(--foreground); }
 /* Section: Results Body, Groups & Skeletons */
@@ -83,4 +83,8 @@
   .suggestionRow .suggestionChip { min-height: 30px; padding: 0 12px; }
   .liveErrorBanner .retryBtn { min-height: 32px; padding: 4px 10px; }
   .emptyState .emptyClearBtn { min-height: 36px; }
+}
+@media (min-width: 1024px) {
+  .searchFieldWrap .micBtn { width: 36px; height: 36px; }
+  .searchInputBar .desktopCloseBtn { min-width: 32px; min-height: 32px; }
 }

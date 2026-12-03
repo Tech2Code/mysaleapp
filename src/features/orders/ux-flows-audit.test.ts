@@ -282,11 +282,6 @@ describe("7. Full-Codebase Audit Hardening Pass 2 (migration 0075 & Option A #1â
     expect(code).toContain("<Link")
     expect(code).not.toContain("router.push(item.href)")
   })
-
-  it("createGatewayRetrySession gates PII on row.isOwner rather than any signed-in user", () => {
-    const code = readFileSync(join(SRC, "features/orders/actions.ts"), "utf8")
-    expect(code).toContain("const isOrderOwner = Boolean(user && row.isOwner === true)")
-  })
 })
 
 describe("8. Deep Universal Audit Hardening (2026-11-28)", () => {
@@ -397,14 +392,9 @@ describe("9. Complete Production Audit Regression Guards (2026-11-28)", () => {
     expect(checkout).not.toContain("fullName: initialProfile?.fullName")
   })
 
-  it("Order payment actions enforce paymentMode and verifyGatewayPayment verifies before paid-status branching", () => {
+  it("submitPayment is manual-UPI only (gateway behaviour is covered in gateway-actions.test.ts)", () => {
     const actions = readFileSync(join(SRC, "features/orders/actions.ts"), "utf8")
     expect(actions).toContain('if (shop.paymentMode !== "manual_upi")')
-    expect(actions).toContain('limited("gateway-payment", parsed.data.code)')
-    const verifyIdx = actions.indexOf("adapter.verifyClientPayment(")
-    const alreadyPaidIdx = actions.indexOf("This order is already marked as paid.")
-    expect(verifyIdx).toBeGreaterThan(0)
-    expect(alreadyPaidIdx).toBeGreaterThan(verifyIdx)
   })
 
   it("Authenticated customer mutations enforce assertActiveCustomer()", () => {

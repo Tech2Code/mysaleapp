@@ -1,6 +1,5 @@
 "use client"
 
-import imageCompression from "browser-image-compression"
 import { ArrowLeftIcon, ArrowRightIcon, ImagePlusIcon, Loader2Icon, XIcon } from "lucide-react"
 import Image from "next/image"
 import { useEffect, useId, useRef, useState } from "react"
@@ -100,11 +99,12 @@ export function ImageUploader({
     const urls: string[] = []
     for (const file of picked) {
       try {
+        const { default: imageCompression } = await import("browser-image-compression")
         const compressed = await imageCompression(file, {
           maxWidthOrHeight: 1600,
           maxSizeMB: 0.4,
           fileType: "image/webp",
-          useWebWorker: true,
+          useWebWorker: false, // the worker would load its library from a CDN; a 1600px photo compresses fast enough on the main thread
         })
         const path = `products/${crypto.randomUUID()}.webp`
         const { error } = await supabase.storage.from(BUCKET).upload(path, compressed, {

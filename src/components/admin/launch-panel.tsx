@@ -12,6 +12,7 @@ import { resetStoreData } from "@/features/settings/launch-actions"
 import { RESET_CONFIRM_WORD, RESET_SCOPE_INFO, RESET_SCOPES, type LaunchCounts, type ResetScope } from "@/features/settings/launch"
 import type { ChecklistItem } from "@/features/settings/launch-queries"
 import { cn } from "@/lib/utils"
+import { LIMITS } from "@/lib/validation"
 import { useBlockWhile } from "@/components/shared/busy-overlay"
 import { useSectionNav } from "@/hooks/use-section-nav"
 import { useToastAfter } from "@/hooks/use-toast-after"
@@ -34,6 +35,8 @@ export function LaunchPanel({ counts, checklist, initialSection }: { counts: Lau
   const [scopes, setScopes] = useState<ResetScope[]>(["orders", "customers"])
   const [confirm, setConfirm] = useState("")
   const [confirmError, setConfirmError] = useState<string | null>(null)
+  const [password, setPassword] = useState("")
+  const [passwordError, setPasswordError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   useBlockWhile(pending)
   const later = useToastAfter(pending)
@@ -42,6 +45,8 @@ export function LaunchPanel({ counts, checklist, initialSection }: { counts: Lau
     return () => {
       setConfirm("")
       setConfirmError(null)
+      setPassword("")
+      setPasswordError(null)
     }
   }, [])
 
@@ -49,6 +54,8 @@ export function LaunchPanel({ counts, checklist, initialSection }: { counts: Lau
     if (id !== "reset") {
       setConfirm("")
       setConfirmError(null)
+      setPassword("")
+      setPasswordError(null)
     }
     select(id)
   }, [select])
@@ -56,7 +63,7 @@ export function LaunchPanel({ counts, checklist, initialSection }: { counts: Lau
   const doneCount = checklist.filter((c) => c.done).length
   const ready = checklist.every((c) => c.done)
   const placeholders = checklist.filter((c) => c.settings && !c.done)
-  const canRun = scopes.length > 0 && confirm.trim() === RESET_CONFIRM_WORD && !pending
+  const canRun = scopes.length > 0 && confirm.trim() === RESET_CONFIRM_WORD && password.length > 0 && !pending
   const totalRecords = counts.orders + counts.products + counts.categories + counts.addresses + counts.wishlists
 
   const toggle = (s: ResetScope) => setScopes((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]))
@@ -64,9 +71,11 @@ export function LaunchPanel({ counts, checklist, initialSection }: { counts: Lau
   const run = () =>
     startTransition(async () => {
       setConfirmError(null)
-      const res = await resetStoreData({ scopes, confirm: confirm.trim() })
+      setPasswordError(null)
+      const res = await resetStoreData({ scopes, confirm: confirm.trim(), password })
       if (!res.ok) {
         if (res.fieldErrors?.confirm?.[0]) setConfirmError(res.fieldErrors.confirm[0])
+        if (res.fieldErrors?.password?.[0]) setPasswordError(res.fieldErrors.password[0])
         toast.error(res.error)
         return
       }
@@ -82,6 +91,7 @@ export function LaunchPanel({ counts, checklist, initialSection }: { counts: Lau
         )
       }
       setConfirm("")
+      setPassword("")
       router.refresh()
     })
 
@@ -201,6 +211,20 @@ export function LaunchPanel({ counts, checklist, initialSection }: { counts: Lau
           maxLength={10}
           placeholder={RESET_CONFIRM_WORD}
           error={confirmError ?? undefined}
+        />
+        <TextField
+          label="Your admin password"
+          type="password"
+          fieldSize="md"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value)
+            if (passwordError) setPasswordError(null)
+          }}
+          autoComplete="current-password"
+          maxLength={LIMITS.password.max}
+          hint="Needed because this cannot be undone."
+          error={passwordError ?? undefined}
         />
         <Button type="button" variant="destructive" disabled={!canRun} onClick={run} className={styles.pillBtn}>
           {pending && <Loader2Icon className={styles.spinIcon} aria-hidden="true" />} Clear selected data

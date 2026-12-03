@@ -11,6 +11,9 @@ export const profileSchema = z.object({
 
 export const emailSchema = z.object({ email: v.email() })
 
+/** Changing the login email re-checks the current password, like changing the password does. */
+export const changeEmailSchema = z.object({ email: v.email(), current: v.password() })
+
 export const changePasswordSchema = z
   .object({ current: v.password(), next: v.newPassword(), confirm: z.string() })
   .refine((d) => d.next === d.confirm, { message: "Passwords don't match", path: ["confirm"] })

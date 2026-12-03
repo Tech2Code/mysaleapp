@@ -349,7 +349,6 @@ function StoreSettingsFormInner({
   const isStoreFormSection = STORE_FORM_SECTIONS.has(activeSection)
   const activePromoCount = promoCodes.filter((p) => p.isActive).length
   const emailActive =
-    emailSettings.migrationReady &&
     emailSettings.enabled &&
     Boolean(emailSettings.gmailUser) &&
     emailSettings.hasAppPassword

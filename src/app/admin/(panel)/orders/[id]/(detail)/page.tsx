@@ -7,6 +7,7 @@ import { getAddressChanges } from "@/features/orders/address-change-queries"
 import { getOrderById } from "@/features/orders/admin-queries"
 import { paymentDeadline } from "@/features/orders/deadline"
 import { isAwaitingPayment } from "@/features/orders/types"
+import { getOrderRevertHistory } from "@/features/security/audit"
 import { getStoreSettings } from "@/features/settings/queries"
 import Loading from "./loading"
 
@@ -25,8 +26,8 @@ async function AdminOrderDetails({ params }: Pick<PageProps<"/admin/orders/[id]"
   await connection()
   const [order, shop] = await Promise.all([getOrderById(id), getStoreSettings()])
   if (!order) notFound()
-  const addressChanges = await getAddressChanges(order.id)
+  const [addressChanges, reverts] = await Promise.all([getAddressChanges(order.id), getOrderRevertHistory(order.id)])
   const autoCancelAt = isAwaitingPayment(order) ? paymentDeadline(order.createdAt, shop.unpaidOrderExpiryHours, order.updatedAt) : null
 
-  return <AdminOrderView order={order} autoCancelAt={autoCancelAt} addressChanges={addressChanges} />
+  return <AdminOrderView order={order} autoCancelAt={autoCancelAt} addressChanges={addressChanges} reverts={reverts} />
 }

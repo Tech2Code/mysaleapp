@@ -402,11 +402,19 @@ function TrackOrderBody({ urlCode }: { urlCode: string }) {
     prevUserIdRef.current = userId
     if (!query) return
     let cancelled = false
+    // On failure drop the old result so owner-only details never stay on screen after a sign-in/out.
+    const fail = () => {
+      if (cancelled) return
+      setResult(null)
+      toast.error("Couldn't refresh your order. Please look it up again.")
+    }
     trackOrder(query)
       .then((res) => {
-        if (!cancelled && res.ok) setResult(res.data)
+        if (cancelled) return
+        if (res.ok) setResult(res.data)
+        else fail()
       })
-      .catch(() => {})
+      .catch(fail)
     return () => {
       cancelled = true
     }
@@ -422,41 +430,26 @@ function TrackOrderBody({ urlCode }: { urlCode: string }) {
             {signedIn ? "Takes 5 seconds. Enter your order code and phone's last 4 digits." : "Takes 5 seconds. No login needed."}
           </p>
         </div>
-        <div className={styles.prefixFieldWrap}>
-          <label htmlFor="track-order-code" className={styles.prefixFieldLabel}>
-            Order code
-          </label>
-          <div className={cn(styles.prefixInputShell, form.formState.errors.code && styles.prefixInputShellError)}>
-            <span className={styles.prefixFixedBadge} aria-hidden="true">
-              {orderPrefix}-
-            </span>
-            <input
-              id="track-order-code"
-              type="text"
-              value={codeSuffix}
-              onChange={(e) => {
-                const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "")
-                const cleanSuffix = stripOrderPrefix(raw, orderPrefix)
-                setCodeSuffix(cleanSuffix)
-                form.setValue("code", cleanSuffix ? composeOrderCode(cleanSuffix, orderPrefix) : "", {
-                  shouldValidate: form.formState.isSubmitted,
-                })
-              }}
-              placeholder="7F3K9Q"
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              aria-invalid={Boolean(form.formState.errors.code)}
-              aria-describedby={form.formState.errors.code ? "track-order-code-err" : undefined}
-              className={styles.prefixSuffixInput}
-            />
-          </div>
-          {form.formState.errors.code?.message && (
-            <p id="track-order-code-err" role="alert" data-slot="error-shake" className={styles.prefixFieldError}>
-              {form.formState.errors.code.message}
-            </p>
-          )}
-        </div>
+        <TextField
+          id="track-order-code"
+          label="Order code"
+          fixedPrefix={`${orderPrefix}-`}
+          value={codeSuffix}
+          onChange={(e) => {
+            const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "")
+            const cleanSuffix = stripOrderPrefix(raw, orderPrefix)
+            setCodeSuffix(cleanSuffix)
+            form.setValue("code", cleanSuffix ? composeOrderCode(cleanSuffix, orderPrefix) : "", {
+              shouldValidate: form.formState.isSubmitted,
+            })
+          }}
+          placeholder="7F3K9Q"
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          error={form.formState.errors.code?.message}
+          className={styles.codeFieldInput}
+        />
         <TextField
           label="Last 4 digits of phone" kind="orderLast4"
           inputMode="numeric"

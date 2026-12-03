@@ -11,12 +11,12 @@
 .loginPage { display: grid; min-height: 100dvh; background-color: var(--admin-surface, var(--background)); }
 .loginPage .loginFormColumn { display: flex; flex-direction: column; justify-content: space-between; padding: 28px 16px; }
 .loginFormColumn .loginTopRow { margin: 0 auto; display: flex; width: 100%; max-width: 448px; align-items: center; justify-content: space-between; gap: 12px; }
-.loginBrandGroup { display: flex; align-items: center; gap: 12px; }
+.loginBrandGroup { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .loginBrandGroup .logoMark40 { width: 40px; height: 40px; font-size: 20px; }
 .loginBrandGroup .shopNameTitle { margin: 0; font-family: var(--font-heading); font-size: 18px; line-height: 1.25; font-weight: 600; color: var(--foreground); }
 .loginBrandGroup .workspaceSubtitle { margin: 2px 0 0 0; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: var(--muted-foreground); text-transform: uppercase; }
-.loginTopRow .storefrontBackPill { margin-left: auto; display: inline-flex; height: 34px; align-items: center; gap: 6px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 0 14px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); transition: color 150ms ease, border-color 150ms ease, transform 150ms ease; }
-.loginTopRow .storefrontBackPill:hover { border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); color: var(--foreground); transform: translateY(-1px); }
+.loginTopRow > :last-child { margin-left: auto; }
+.loginTopRow .loginBrandGroup .shopNameTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .loginFormColumn .loginCardWrap { margin: auto; width: 100%; max-width: 448px; padding: 28px 0; }
 .authCardBox { width: 100%; max-width: 448px; border-radius: var(--radiusModal, 16px); border: 1px solid color-mix(in oklab, var(--border) 90%, transparent); background-color: var(--card); padding: 24px; box-shadow: var(--admin-shadow-sm); }
 .authCardBox .authHeaderBlock { margin-bottom: 24px; display: flex; flex-direction: column; align-items: flex-start; }
@@ -52,6 +52,7 @@
 .showcaseTrustItem svg { color: var(--primary); }
 .authCenteredMain { display: grid; min-height: 100dvh; place-items: center; padding: 32px 16px; }
 .authCardBox .authTopRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.authCenteredMain .authThemeCorner { position: fixed; top: 12px; right: 12px; z-index: 10; }
 .authTopRow .logoMark44 { width: 44px; height: 44px; font-size: 20px; }
 .authCardBox .authTitle { margin: 24px 0 0 0; font-family: var(--font-heading); font-size: 24px; font-weight: 600; letter-spacing: -0.4px; color: var(--foreground); }
 .authCardBox .backSignInLink { margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 14px; font-weight: 500; color: var(--muted-foreground); transition: color 150ms ease; }
@@ -80,20 +81,6 @@
 .spinIcon { width: 16px; height: 16px; animation: spinAnim 1s linear infinite; }
 .roundedFullBtn { border-radius: var(--radiusControl); }
 /* Section: Admin Sidebar, Topbar, Quick Jump & Mobile Bottom Nav */
-.quickJumpContent { gap: 0; overflow: hidden; padding: 0; }
-.quickJumpContent .quickJumpSearchRow { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding: 12px 16px; }
-.quickJumpSearchRow .iconMuted16 { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-foreground); }
-.quickJumpSearchRow .quickJumpInput { width: 100%; border: 0; background: transparent; font-size: 14px; color: var(--foreground); outline: none; }
-.quickJumpSearchRow .quickJumpInput::placeholder { color: var(--muted-foreground); }
-.quickJumpSearchRow .escKbd { display: none; border-radius: 6px; border: 1px solid var(--border); background-color: var(--muted); padding: 2px 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--muted-foreground); }
-.quickJumpContent .quickJumpListWrap { max-height: 320px; overflow-y: auto; padding: 8px; }
-.quickJumpListWrap .quickJumpEmpty { margin: 0; padding: 32px 0; text-align: center; font-size: 12px; color: var(--muted-foreground); }
-.quickJumpListWrap .quickJumpUl { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
-.quickJumpUl .quickJumpItemBtn { display: flex; width: 100%; align-items: center; gap: 12px; border-radius: 8px; border: 0; background: transparent; padding: 8px 12px; text-align: left; transition: background-color 150ms ease; }
-.quickJumpUl .quickJumpItemBtn:hover { background-color: var(--muted); }
-.quickJumpItemBtn .quickJumpItemText { min-width: 0; flex: 1 1 0%; }
-.quickJumpItemText .quickJumpItemLabel { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--foreground); }
-.quickJumpItemText .quickJumpItemHint { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted-foreground); }
 .navGroupBlock { display: flex; flex-direction: column; gap: 2px; }
 .navGroupBlock .navGroupTitle { margin: 0; padding: 0 10px 4px 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: color-mix(in oklab, var(--muted-foreground) 75%, transparent); text-transform: uppercase; }
 .navGroupBlock .navGroupDivider { margin: 8px auto; height: 1px; width: 24px; background-color: var(--border); }
@@ -103,7 +90,7 @@
 }
 .navGroupBlock .navItemExpanded { gap: 10px; padding: 0 10px; }
 .navGroupBlock .navItemCollapsed { justify-content: center; padding: 0; }
-.navGroupBlock .navItemActive { background-color: var(--muted); font-weight: 600; color: var(--foreground); }
+.navGroupBlock .navItemActive { background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent), 0 2px 4px -1px var(--shadow-color); font-weight: 600; color: var(--foreground); }
 .navGroupBlock .navItemInactive { font-weight: 500; color: var(--muted-foreground); }
 .navGroupBlock .navItemInactive:hover { background-color: color-mix(in oklab, var(--muted) 60%, transparent); color: var(--foreground); }
 .navItemLink .navActiveBar { position: absolute; top: 6px; bottom: 6px; left: 0; width: 3px; border-radius: 0 9999px 9999px 0; background-color: var(--primary); }
@@ -160,7 +147,6 @@
 .topbarRightActions .topbarSearchBtn:hover { color: var(--foreground); }
 .topbarRightActions .topbarLockBtn { width: 40px; height: 40px; border-radius: var(--radiusControl); color: var(--muted-foreground); }
 .topbarRightActions .topbarLockBtn:hover { color: var(--foreground); }
-.topbarRightActions .topbarNewProdBtn { display: none; height: var(--controlHSm); border-radius: var(--radiusControl); padding: 0 12px; font-size: 13px; font-weight: 600; }
 .topbarRightActions .topbarThemeToggle { display: none; }
 .mobileBottomNav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent); background-color: color-mix(in oklab, var(--card) 95%, transparent); padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: 0 -6px 28px -10px var(--shadow-color); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 .mobileBottomNav .bottomTabsUl { margin: 0; padding: 0 6px; list-style: none; display: grid; height: 62px; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; }
@@ -177,7 +163,7 @@
 .bottomTabAction .tabTextLabel { font-size: 11px; line-height: 1.25; font-weight: 500; letter-spacing: -0.2px; color: var(--muted-foreground); }
 .bottomTabAction .tabTextActive { font-size: 11px; line-height: 1.25; font-weight: 600; letter-spacing: -0.2px; color: var(--primary); }
 /* Section: Admin Account Menu & PIN Gate Dialog */
-.accountTriggerBtn { display: grid; width: 36px; height: 36px; place-items: center; overflow: hidden; border-radius: 9999px; background-color: var(--secondary); box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 20%, transparent); transition: box-shadow 150ms ease; }
+.accountTriggerBtn { display: grid; width: 44px; height: 44px; place-items: center; overflow: hidden; border-radius: 9999px; background-color: var(--secondary); box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 20%, transparent); transition: box-shadow 150ms ease; }
 .accountTriggerBtn:hover { box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 50%, transparent); }
 .accountTriggerBtn .avatarImg { width: 100%; height: 100%; object-fit: cover; }
 .accountTriggerBtn .avatarInitial { font-size: 14px; line-height: 1; font-weight: 600; color: var(--primary); }
@@ -202,10 +188,6 @@
 .textPrimaryLinkBtn:hover { text-decoration: underline; }
 .pinDialogForm .recoveryOptionsWrap { display: flex; flex-direction: column; gap: 6px; }
 .recoveryOptionsWrap .recoveryLabel { display: block; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
-.recoveryOptionsWrap .recoveryTabsGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-radius: 12px; background-color: var(--muted); padding: 4px; }
-.recoveryTabsGrid .recoveryTabBtn { min-width: 0; border-radius: 8px; border: 0; background: transparent; padding: 6px 4px; font-size: 11px; line-height: 14px; font-weight: 500; text-align: center; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
-.recoveryTabsGrid .recoveryTabBtn:hover { color: var(--foreground); }
-.recoveryTabsGrid .recoveryTabActive { background-color: var(--background); color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); }
 /* Section: Admin Page Header & Page Views */
 .pageHeader { margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
 .pageHeader .headerTextCol { min-width: 0; }
@@ -217,7 +199,6 @@
 .backNavRow .backNavLink { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); transition: color 150ms ease; }
 .backNavRow .backNavLink:hover { color: var(--foreground); }
 /* Section: Account Forms & Settings Cards */
-.accountSettingsGrid { display: block; }
 .accountCard { margin-bottom: 16px; break-inside: avoid; overflow: hidden; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--border) 80%, transparent); transition: border-color 150ms ease, box-shadow 150ms ease; }
 .accountCardDirty { border-color: color-mix(in oklab, var(--tone-warning-solid) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone-warning-solid) 20%, transparent); }
 .accountCard .accountCardHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent); background-color: color-mix(in oklab, var(--muted) 20%, transparent); padding: 14px 16px; transition: background-color 150ms ease, border-color 150ms ease; }
@@ -249,8 +230,6 @@
 .flexWrapGap2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pinVerifyHeaderRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .pinVerifyHeaderRow .verifyMutedLabel { font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
-.destructiveGhostBtn { border-radius: var(--radiusControl); color: var(--destructive); }
-.destructiveGhostBtn:hover { background-color: color-mix(in oklab, var(--destructive) 10%, transparent); color: var(--destructive); }
 .disableConfirmBox { display: flex; flex-direction: column; gap: 12px; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 5%, transparent); padding: 14px; }
 .disableConfirmBox .disableConfirmText { margin: 0; font-size: 12px; color: var(--muted-foreground); }
 .disableConfirmText .confirmHighlight { font-weight: 500; color: var(--foreground); }
@@ -273,12 +252,6 @@
 .chartSummaryDl .metricSubDd { margin: 0; font-size: 16px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
 .metricSubDd .peakLabelSpan { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
 .chartHeaderRow .chartControlsRow { display: flex; align-items: center; gap: 8px; }
-.chartControlsRow .segmentedGroup { display: inline-flex; height: 32px; align-items: center; border-radius: 8px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 60%, transparent); padding: 2px; }
-.segmentedGroup .modeIconBtn { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 6px; border: 0; background: transparent; color: var(--muted-foreground); transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
-.segmentedGroup .modeIconBtn:hover { color: var(--foreground); }
-.segmentedGroup .metricTabBtn { height: 28px; border-radius: 6px; border: 0; background: transparent; padding: 0 12px; font-size: 12px; line-height: 1; font-weight: 500; color: var(--muted-foreground); transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
-.segmentedGroup .metricTabBtn:hover { color: var(--foreground); }
-.segmentedGroup .segBtnActive { background-color: var(--card); color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); }
 .salesChartWrap .emptyChartBox { display: grid; flex: 1 1 0%; min-height: 224px; place-items: center; border-radius: 12px; border: 1px dashed var(--border); font-size: 12px; color: var(--muted-foreground); }
 .salesChartWrap .chartPlotFlex { display: flex; flex: 1 1 0%; gap: 8px; }
 .chartPlotFlex .yAxisCol { position: relative; margin-bottom: 24px; min-height: 224px; width: 44px; flex-shrink: 0; text-align: right; font-family: var(--font-mono); font-size: 10px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
@@ -323,15 +296,16 @@
 .customRangeGroup .rangeToWord { margin-bottom: 10px; font-size: 14px; color: var(--muted-foreground); }
 /* Section: Dashboard View, Cards, KPI, Delta & Attention Tile */
 .dashboardView { display: flex; flex-direction: column; gap: 20px; }
-.dashboardView .dashboardHeader { display: flex; flex-direction: column; gap: 16px; }
-.dashboardHeader .greetingCol { min-width: 0; }
+.dashboardView .dashboardHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dashboardHeader .greetingCol { min-width: 0; flex: 1 1 0%; }
 .greetingCol .todayText { margin: 0; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
 .greetingCol .greetingHeading { margin: 4px 0 0 0; font-family: var(--font-heading); font-size: 24px; font-weight: 600; letter-spacing: -0.4px; color: var(--foreground); }
-.greetingCol .greetingSub { margin: 4px 0 0 0; font-size: 14px; color: var(--muted-foreground); }
-.dashboardHeader .headerCtaRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.headerCtaRow .viewStoreBtn { height: var(--controlHSm); border-radius: var(--radiusControl); background-color: var(--card); padding: 0 14px; font-size: 13px; font-weight: 600; }
+.greetingCol .greetingSub { margin: 4px 0 0 0; font-size: 14px; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dashboardHeader .headerCtaRow { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+.headerCtaRow .ctaLabel { display: none; }
+.headerCtaRow .viewStoreBtn { width: 44px; height: 44px; border-radius: var(--radiusControl); background-color: var(--card); padding: 0; font-size: 13px; font-weight: 600; }
 .headerCtaRow .viewStoreBtn:hover { background-color: var(--card); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); transform: translateY(-1px); }
-.headerCtaRow .addProductBtn { height: var(--controlHSm); border-radius: var(--radiusControl); padding: 0 16px; font-size: 13px; font-weight: 600; }
+.headerCtaRow .addProductBtn { width: 44px; height: 44px; border-radius: var(--radiusControl); padding: 0; font-size: 13px; font-weight: 600; }
 .dashboardCard { display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; border: 1px solid var(--border); }
 .dashboardCardFull { height: 100%; }
 .dashboardCard .dashboardCardHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent); padding: 14px 16px; }
@@ -355,25 +329,6 @@
 .kpiToneEmerald { color: var(--tone-success-icon); }
 .kpiToneSky { color: var(--tone-info-solid); }
 .kpiToneViolet { color: var(--primary); }
-.attentionTile { display: flex; align-items: center; gap: 12px; border-radius: var(--radiusCard); border: 1px solid var(--border); padding: 14px; transition: transform 160ms ease, opacity 160ms ease, box-shadow 160ms ease; }
-.attentionTile:hover { transform: translateY(-2px); }
-.attentionTile:active { transform: scale(0.99); }
-.attentionTileIdle { opacity: 0.75; }
-.attentionTileIdle:hover { opacity: 1; }
-.attentionTile .tileIconBox { position: relative; display: grid; width: 40px; height: 40px; flex-shrink: 0; place-items: center; border-radius: 12px; }
-.tileToneSky { background-color: var(--tone-info-bg-soft); color: var(--tone-info-icon); box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone-info-solid) 20%, transparent); }
-.tileToneAmber { background-color: color-mix(in oklab, var(--tone-warning-solid) 14%, transparent); color: var(--tone-warning-icon); box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone-warning-solid) 20%, transparent); }
-.tileToneViolet { background-color: var(--tone-shipping-bg-soft); color: var(--tone-shipping-icon); box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone-shipping-solid) 20%, transparent); }
-.tileToneRose { background-color: var(--tone-danger-bg-soft); color: var(--tone-danger-icon); box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone-danger-solid) 20%, transparent); }
-.tileIconBox .tilePulseDot { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 9999px; background-color: currentColor; box-shadow: 0 0 0 2px var(--card); }
-.tileIconBox .tileSvg { position: relative; width: 18px; height: 18px; }
-.attentionTile .tileContentCol { min-width: 0; flex: 1 1 0%; }
-.tileContentCol .tileCountRow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.tileCountRow .tileCountNum { margin: 0; font-family: var(--font-heading); font-size: 20px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
-.tileCountRow .tileArrowIcon { display: none; width: 14px; height: 14px; flex-shrink: 0; color: var(--muted-foreground); transition: transform 150ms ease, color 150ms ease; }
-.attentionTile:hover .tileArrowIcon { transform: translateX(2px); color: var(--foreground); }
-.tileContentCol .tileLabel { margin: 6px 0 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--foreground); }
-.tileContentCol .tileHint { margin: 0; display: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted-foreground); }
 /* Section: Dashboard Body & Bento Grid */
 .gaugeSvg { margin: 0 auto; display: block; width: 100%; max-width: 176px; }
 .gaugeSvg .gaugeTrack { stroke: color-mix(in oklab, var(--primary) 15%, transparent); }
@@ -389,9 +344,6 @@
 .dashZoneHead .dashZoneLink:hover { text-decoration: underline; }
 .dashZoneGrid { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .bentoSpan12 { min-width: 0; }
-.bentoCol8 { min-width: 0; }
-.bentoCol6 { min-width: 0; }
-.bentoCol4 { min-width: 0; }
 .bentoCol5 { min-width: 0; }
 .bentoCol7 { min-width: 0; }
 .queueTotalPill { display: inline-flex; height: 24px; min-width: 24px; align-items: center; justify-content: center; border-radius: 9999px; padding: 0 8px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -429,7 +381,6 @@
 .queueItemLink:hover .queueChevron { transform: translateX(2px); color: var(--foreground); }
 .cardActionLink { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--primary); }
 .cardActionLink:hover { text-decoration: underline; }
-.emptySmallState { margin: 0; padding: 16px 0; text-align: center; font-size: 12px; color: var(--muted-foreground); }
 .emptyLargeState { margin: 0; padding: 32px 0; text-align: center; font-size: 12px; color: var(--muted-foreground); }
 .lowStockRowLink { display: flex; min-height: 52px; align-items: center; gap: 12px; padding: 10px 16px; transition: background-color 150ms ease; }
 .lowStockRowLink:hover { background-color: color-mix(in oklab, var(--muted) 50%, transparent); }
@@ -464,22 +415,12 @@
 .orderMetaCol .orderDateLine { margin: 2px 0 0 0; font-size: 11px; color: var(--muted-foreground); }
 .recentOrderLink .recentOrderRight { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .recentOrderRight .orderTotalMono { min-width: 0; text-align: right; font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
-.topProductsOl { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.topProductsOl .topProductLi { display: flex; align-items: center; gap: 12px; }
-.topProductLi .rankNum { width: 16px; text-align: center; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
-.topProductLi .thumbBox40 { position: relative; width: 40px; height: 40px; flex-shrink: 0; overflow: hidden; border-radius: 8px; background-color: var(--muted); container-type: inline-size; }
-.topProductLi .topProductMeta { min-width: 0; flex: 1 1 0%; }
-.topProductMeta .topProductName { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--foreground); }
-.topProductMeta .topProductSold { margin: 0; font-size: 11px; color: var(--muted-foreground); }
-.topProductLi .topProductRev { margin: 0; font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
 /* Section: Responsive Media Queries */
 @media (min-width: 640px) {
   .adminPanelMainCol .adminMainContent { padding: 24px; }
   .loginPage .loginFormColumn { padding: 32px; }
   .authCardBox { padding: 32px; }
   .authCardBox .loginHeading { font-size: 30px; }
-  .quickJumpContent { max-width: 512px; }
-  .quickJumpSearchRow .escKbd { display: inline-block; }
   .adminTopbar { padding: 0 24px; }
   .adminTopbar .topbarRightActions { gap: 8px; }
   .topbarRightActions .topbarThemeToggle { display: inline-flex; }
@@ -505,20 +446,16 @@
   .rangeControls .selectContainer { width: 208px; flex: none; }
   .rangeControls .customRangeGroup { width: auto; }
   .customRangeGroup .dateContainer { width: 160px; flex: none; }
-  .dashboardView .dashboardHeader { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .dashboardView .dashboardHeader { align-items: flex-end; }
+  .headerCtaRow .ctaLabel { display: inline; }
+  .headerCtaRow .viewStoreBtn { width: auto; height: var(--controlHSm); padding: 0 14px; }
+  .headerCtaRow .addProductBtn { width: auto; height: var(--controlHSm); padding: 0 16px; }
   .greetingCol .greetingHeading { font-size: 30px; }
   .dashboardHeader .headerCtaRow { flex-shrink: 0; }
   .dashboardCard .dashboardCardHeader { padding-left: 20px; padding-right: 20px; }
   .dashboardCard .dashboardCardBody { padding: 20px; }
   .kpiCard .kpiBody { padding: 20px 20px 4px 20px; }
   .kpiBody .kpiValueText { font-size: 28px; }
-  .attentionTile { gap: 14px; padding: 16px; }
-  .attentionTile .tileIconBox { width: 44px; height: 44px; }
-  .tileIconBox .tileSvg { width: 20px; height: 20px; }
-  .tileCountRow .tileCountNum { font-size: 24px; }
-  .tileCountRow .tileArrowIcon { display: block; }
-  .tileContentCol .tileLabel { font-size: 14px; }
-  .tileContentCol .tileHint { display: block; }
   .bleedListWrap { margin: -20px; }
   .queueGroupSection .queueGroupHeading { padding-left: 20px; padding-right: 20px; }
   .queueGroupUl .queueItemLink { padding-left: 20px; padding-right: 20px; }
@@ -532,9 +469,9 @@
 }
 @media (min-width: 768px) {
   .topbarRightActions .topbarSearchBtn { display: none; }
-  .topbarRightActions .topbarNewProdBtn { display: inline-flex; }
 }
 @media (min-width: 1024px) {
+  .accountTriggerBtn { width: 36px; height: 36px; }
   .adminPanelLayout { display: flex; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
   .adminPanelMainCol .adminMainContent { padding: 32px; }
   .loginPage { grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); }
@@ -556,12 +493,6 @@
   .dashZone { gap: 14px; }
   .dashZoneGrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
   .bentoSpan12 { grid-column: span 12 / span 12; }
-  .bentoCol8 { grid-column: span 8 / span 8; }
-  .bentoCol6 { grid-column: span 6 / span 6; }
-  .bentoCol4 { grid-column: span 4 / span 4; }
   .bentoCol5 { grid-column: span 5 / span 5; }
   .bentoCol7 { grid-column: span 7 / span 7; }
-}
-@media (min-width: 1280px) {
-  .accountSettingsGrid { columns: 2; column-gap: 20px; }
 }

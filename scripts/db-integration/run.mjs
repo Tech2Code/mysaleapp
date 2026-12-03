@@ -5,7 +5,7 @@
 //   npm run test:db -- --only=money   (comma separated suite names)
 import { MARK, NO_ID, createContext, loadEnv, msg } from "./lib.mjs"
 
-const SUITES = ["orders", "guest", "money", "access", "addresschange"] // order matters: orders creates the products the others use
+const SUITES = ["orders", "guest", "money", "access", "addresschange", "promo", "payments"] // order matters: orders creates the products the others use
 const args = process.argv.slice(2)
 const dry = args.includes("--dry")
 const onlyArg = args.find((a) => a.startsWith("--only="))
@@ -108,6 +108,7 @@ async function cleanup() {
     }
     const del = await admin.from("orders").delete().eq("customer_name", MARK).select("id")
     ctx.info("orders deleted", { n: del.data?.length, err: msg(del) })
+    await admin.from("promo_codes").delete().like("code", "AUDITTEST%")
     const dp = await admin.from("products").delete().like("name", `${MARK} %`).select("id")
     ctx.info("products deleted", { n: dp.data?.length, err: msg(dp) })
   } catch (e) {
@@ -144,6 +145,7 @@ try {
       await (await import(`./suites/${name}.mjs`)).run(ctx)
     } catch (e) {
       ctx.rec(name, "suite threw", false, e.message)
+      console.log(String(e.stack).split(String.fromCharCode(10)).slice(1, 5).join(String.fromCharCode(10)))
       if (name === "orders") console.log("   (later suites depend on the products created here)")
     }
   }

@@ -183,3 +183,51 @@ describe("razorpay gateway adapter", () => {
     })
   })
 })
+
+describe("razorpay createOrderSession: one gateway order per shop order (no double payment)", () => {
+  const originalEnv = { ...process.env }
+  const input = { orderCode: "KK-ABC123", amountInr: 499, shopName: "Shop", customerName: "A", customerPhone: "9876543210" }
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })
+
+  beforeEach(() => {
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID = "rzp_test_12345"
+    process.env.RAZORPAY_KEY_SECRET = "rzp_secret_test_key"
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "service_role_dummy"
+  })
+  afterEach(() => {
+    process.env = { ...originalEnv }
+    vi.restoreAllMocks()
+  })
+
+  it("a retry reuses the open gateway order and never creates a second one", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(json({ id: "order_OLD1", amount: 49900, currency: "INR", status: "attempted" }))
+    const session = await getGatewayAdapter("razorpay").createOrderSession({ ...input, reuseGatewayOrderId: "order_OLD1" })
+    expect(session).toMatchObject({ gatewayOrderId: "order_OLD1", amountPaise: 49900, orderCode: "KK-ABC123" })
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(fetchSpy.mock.calls[0][0]).toContain("/orders/order_OLD1")
+    expect(fetchSpy.mock.calls[0][1]?.method).toBe("GET")
+  })
+
+  it("refuses a new session when the gateway order is already paid", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(json({ id: "order_OLD1", amount: 49900, currency: "INR", status: "paid" }))
+    await expect(getGatewayAdapter("razorpay").createOrderSession({ ...input, reuseGatewayOrderId: "order_OLD1" })).rejects.toThrow("ALREADY_PAID_AT_GATEWAY")
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it("opens a fresh gateway order only when the old one no longer matches the total", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(json({ id: "order_OLD1", amount: 30000, currency: "INR", status: "created" }))
+      .mockResolvedValueOnce(json({ id: "order_NEW2", amount: 49900, currency: "INR" }))
+    const session = await getGatewayAdapter("razorpay").createOrderSession({ ...input, reuseGatewayOrderId: "order_OLD1" })
+    expect(session.gatewayOrderId).toBe("order_NEW2")
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it("without an existing gateway order it creates one", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(json({ id: "order_NEW2", amount: 49900, currency: "INR" }))
+    const session = await getGatewayAdapter("razorpay").createOrderSession(input)
+    expect(session.gatewayOrderId).toBe("order_NEW2")
+    expect(fetchSpy.mock.calls[0][1]?.method).toBe("POST")
+  })
+})

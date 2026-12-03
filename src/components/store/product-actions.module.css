@@ -193,10 +193,6 @@
 .distBarTrack .distBarFill { height: 100%; border-radius: 9999px; background-color: var(--tone-star-soft); transition: width 300ms ease; }
 .distCountNum { width: 22px; flex-shrink: 0; text-align: right; font-weight: 500; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .summaryLeftCard .rateBottomBlock { display: flex; flex-direction: column; gap: 12px; border: 0; padding-top: 4px; }
-.rateBottomBlock .rateWidgetBox { border-radius: 16px; border: 0; background-color: var(--store-section-tint, var(--muted)); padding: 14px; }
-.rateKicker { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: var(--primary); text-transform: uppercase; }
-.rateSub { margin: 2px 0 0 0; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
-.rateWidgetBox .ratePickerMargin { margin-top: 10px; }
 .rateBottomBlock .fullPillBtn { width: 100%; border-radius: var(--radiusControl); }
 .icon12 { width: 12px; height: 12px; flex-shrink: 0; }
 .icon14 { width: 14px; height: 14px; flex-shrink: 0; }
@@ -230,14 +226,6 @@
 .feedToolbar .feedSearchRow { display: flex; flex-direction: column; gap: 12px; }
 .feedSearchRow .feedSearchBox { min-width: 0; flex: 1 1 0%; }
 .feedSearchRow .feedSortSelect { width: 100%; }
-.feedToolbar .aspectFilterRow { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 4px; margin: -4px; scrollbar-width: none; }
-.feedToolbar .aspectFilterRow::-webkit-scrollbar { display: none; }
-.aspectFilterRow .aspectFilterChip { display: inline-flex; height: 34px; flex-shrink: 0; align-items: center; gap: 6px; border-radius: 9999px; border: 0; background-color: var(--store-section-tint, var(--muted)); padding: 0 14px; font-size: 12.5px; font-weight: 500; color: var(--foreground); transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1); }
-.aspectFilterRow .aspectFilterChip:hover { background-color: var(--secondary); transform: translateY(-1px); }
-.aspectFilterRow .aspectFilterChipActive { background-color: var(--primary); font-weight: 600; color: var(--primary-foreground); box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--primary) 42%, transparent); }
-.aspectFilterRow .aspectFilterChipActive:hover { background-color: var(--store-accent-hover, var(--primary)); color: var(--primary-foreground); }
-.aspectFilterChip .aspectChipCount { border-radius: 9999px; background-color: var(--card); padding: 1px 7px; font-size: 11px; font-weight: 700; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
-.aspectFilterChip .aspectChipCountActive { background-color: color-mix(in oklab, var(--primary-foreground) 22%, transparent); color: var(--primary-foreground); }
 .feedCardShell .showingCountBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted-foreground); }
 .showingCountBar .showingCountText { margin: 0; }
 .showingCountBar .resetReviewsFilterBtn { display: inline-flex; height: var(--controlHXs); align-items: center; gap: 5px; border-radius: var(--radiusControlSm); border: 0; background-color: color-mix(in oklab, var(--primary) 10%, transparent); padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--primary); transition: background-color 150ms ease; }
@@ -245,8 +233,6 @@
 .emptyReviewsCard { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: var(--radiusCard); border: 1px dashed var(--border); background-color: var(--card); padding: 56px 24px; text-align: center; box-shadow: var(--store-elevation-sm); }
 .emptyReviewsCard .emptyTitle { margin: 4px 0 0 0; font-family: var(--font-sans); font-size: 18px; font-weight: 600; color: var(--foreground); }
 .emptyReviewsCard .emptySub { margin: 0; max-width: 448px; font-size: 13.5px; line-height: 20px; color: var(--muted-foreground); }
-.feedbackTitle { margin: 0; font-family: var(--font-sans); font-size: 16px; font-weight: 600; color: var(--foreground); }
-.feedbackSub { margin: 2px 0 0 0; font-size: 12.5px; color: var(--muted-foreground); }
 .clearStarFilterBtn { flex-shrink: 0; height: var(--controlHSm); border-radius: var(--radiusControlSm); border: 0; background-color: color-mix(in oklab, var(--primary) 14%, transparent); padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--primary); transition: background-color 150ms ease; }
 .clearStarFilterBtn:hover { background-color: color-mix(in oklab, var(--primary) 20%, transparent); }
 .noStarFilterBox { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border-radius: 16px; border: 1px dashed var(--border); background-color: var(--store-section-tint, var(--muted)); padding: 40px 16px; text-align: center; }
@@ -308,7 +294,6 @@
   .reviewsFeedCol .feedCardShell { padding: 24px; }
   .feedToolbar .feedSearchRow { flex-direction: row; align-items: center; }
   .feedSearchRow .feedSortSelect { width: 220px; flex: 0 0 220px; }
-  .feedToolbar .aspectFilterRow { flex-wrap: wrap; }
   .fullReviewsList .reviewCardItem { padding: 20px; }
 }
 @media (pointer: coarse) {

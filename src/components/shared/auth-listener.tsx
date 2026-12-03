@@ -3,9 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect } from "react"
 import { toast } from "sonner"
-import { getMyProfile } from "@/features/account/actions"
-import { getMyReviewEligibilitySnapshot } from "@/features/products/actions"
-import { syncWishlist } from "@/features/wishlist/actions"
+import { getPostLoginSnapshot } from "@/features/account/actions"
 import { clearUserReviewStateCache, primeUserReviewStateCache } from "@/components/store/product-actions"
 import { getBrowserSupabase } from "@/lib/supabase/client"
 import { authAreaForPath, cleanMetaName, safeAvatarUrl } from "@/lib/supabase/config"
@@ -13,6 +11,18 @@ import { readCachedAuthSnapshot, useAuth, type SessionUser } from "@/store/auth"
 import { useCart } from "@/store/cart"
 import { useWishlist } from "@/store/wishlist"
 import type { User } from "@supabase/supabase-js"
+
+function redirectAdminToLogin() {
+  const p = window.location.pathname
+  if (!p.startsWith("/admin/login") && !p.startsWith("/admin/forgot-password") && !p.startsWith("/admin/reset-password")) {
+    window.location.replace("/admin/login")
+  }
+}
+
+// Admin pages use their own login session and never touch the storefront stores (auth cache, wishlist, order drafts).
+function inAdminArea(): boolean {
+  return typeof window !== "undefined" && authAreaForPath(window.location.pathname) === "admin"
+}
 
 let lastSyncedUserId: string | null = null
 let explicitSignOutUntil = 0
@@ -56,6 +66,7 @@ function toSessionUser(user: User): SessionUser {
  * JWT `user_metadata` from overwriting them on subsequent route checks.
  */
 export function applyClientProfileUpdate(patch: { name?: string; email?: string; avatarUrl?: string | null }) {
+  if (inAdminArea()) return
   const current = useAuth.getState().user
   if (!current) return
   const prev = profileOverrides.get(current.id) ?? {}
@@ -87,11 +98,7 @@ function runBackgroundAccountSync(userId: string, skipWishlist = false) {
   }
   const snapshot = new Set(localIds)
   setTimeout(async () => {
-    const [wishRes, profile, reviewSnapshot] = await Promise.all([
-      skipWishlist ? Promise.resolve(null) : syncWishlist(localIds),
-      getMyProfile({ consumeReactivated: true }).catch(() => null),
-      getMyReviewEligibilitySnapshot().catch(() => null),
-    ])
+    const { profile, reviewSnapshot, wishlist: wishRes } = await getPostLoginSnapshot({ localWishlistIds: localIds, skipWishlist }).catch(() => ({ profile: null, reviewSnapshot: null, wishlist: null }))
     if (useAuth.getState().user?.id !== userId) return
     if (!profile) useAuth.getState().markVerified()
     if (reviewSnapshot) {
@@ -125,6 +132,7 @@ function runBackgroundAccountSync(userId: string, skipWishlist = false) {
  * (used right after signInCustomer / signUpCustomer / signInAdmin Server Actions).
  */
 export function applyClientSignIn(user: SessionUser, wishlistIds?: string[]) {
+  if (inAdminArea()) return
   const prevOwnerId = useWishlist.getState().ownerId
   if (prevOwnerId !== null && prevOwnerId !== user.id) {
     clearOrderSession()
@@ -143,6 +151,10 @@ export function applyClientSignIn(user: SessionUser, wishlistIds?: string[]) {
  * Immediately clears client auth and account-bound wishlist state on sign-out.
  */
 export function applyClientSignOut() {
+  if (inAdminArea()) {
+    explicitSignOutUntil = Date.now() + 5000
+    return
+  }
   explicitSignOutUntil = Date.now() + 5000
   lastSyncedUserId = null
   profileOverrides.clear()
@@ -161,6 +173,11 @@ export function applyClientSignOut() {
 }
 
 function handleSessionChange(user: User | null, isSignedOutEvent = false) {
+  if (inAdminArea()) {
+    // Only the "session ended" redirect applies here; the storefront stores stay untouched.
+    if (!user && isSignedOutEvent && Date.now() >= explicitSignOutUntil) redirectAdminToLogin()
+    return
+  }
   const currentUser = useAuth.getState().user
   if (!user) {
     useAuth.getState().setUser(null)
@@ -178,13 +195,6 @@ function handleSessionChange(user: User | null, isSignedOutEvent = false) {
         const p = window.location.pathname
         if (p === "/account" || p.startsWith("/account/")) {
           window.location.replace(`/login?next=${encodeURIComponent(p)}`)
-        } else if (
-          (p === "/admin" || p.startsWith("/admin/")) &&
-          !p.startsWith("/admin/login") &&
-          !p.startsWith("/admin/forgot-password") &&
-          !p.startsWith("/admin/reset-password")
-        ) {
-          window.location.replace("/admin/login")
         }
       }
     }

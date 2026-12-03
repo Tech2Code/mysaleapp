@@ -5,6 +5,7 @@ import { ThemeProvider } from "next-themes"
 import { Suspense, type ReactNode } from "react"
 import { Toaster } from "@/components/ui/sonner"
 import { ScrollReset } from "./scroll-reset"
+import { ThemeColorSync } from "./theme-color-sync"
 import { AuthListener } from "./auth-listener"
 import { BusyOverlayProvider } from "./busy-overlay"
 import { RouteProgressProvider } from "./route-progress"
@@ -26,6 +27,7 @@ export function Providers({ children }: { children: ReactNode }) {
             <ScrollReset />
           </Suspense>
           <AuthListener />
+          <ThemeColorSync />
           <ServiceWorkerRegister />
         </LazyMotion>
       </MotionConfig>

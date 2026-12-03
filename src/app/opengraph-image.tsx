@@ -26,7 +26,7 @@ export default async function OpengraphImage() {
         <BrandMark size={96} />
         <div style={{ fontSize: 84, fontWeight: 700, marginTop: 40, letterSpacing: -2 }}>{shop.shopName}</div>
         <div style={{ fontSize: 40, marginTop: 12, color: "#8a4b33" }}>{shop.tagline}</div>
-        <div style={{ fontSize: 28, marginTop: 40, color: "#6b5348" }}>Pay securely by UPI · Delivery across India</div>
+        <div style={{ fontSize: 28, marginTop: 40, color: "#6b5348" }}>Pay securely online · Delivery across India</div>
       </div>
     ),
     size

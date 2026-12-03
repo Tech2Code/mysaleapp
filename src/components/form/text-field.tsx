@@ -15,6 +15,8 @@ export type TextFieldProps = ComponentProps<"input"> & {
   hint?: ReactNode
   /** Short text or icon shown inside the left edge, e.g. "₹" or "+91". */
   leading?: ReactNode
+  /** Fixed text badge attached to the left edge outside the input, e.g. an order-code prefix "KK-". */
+  fixedPrefix?: string
   /** Autocomplete suggestions (the user can still type anything else). */
   suggestions?: readonly string[]
   fieldSize?: FieldSize
@@ -56,6 +58,7 @@ export function TextField({
   error,
   hint,
   leading,
+  fixedPrefix,
   suggestions,
   fieldSize = "lg",
   pill,
@@ -87,7 +90,8 @@ export function TextField({
 
   return (
     <FieldShell id={id} label={label} hideLabel={hideLabel} error={error} hint={hint} className={containerClassName} noErrorSpace={noErrorSpace || pill}>
-      <div className={styles.relativeWrap}>
+      <div className={cn(styles.relativeWrap, fixedPrefix && styles.prefixRow)}>
+        {fixedPrefix && <span aria-hidden className={styles.prefixBadge}>{fixedPrefix}</span>}
         {leading && <Leading>{leading}</Leading>}
         <Input
           id={id}
@@ -103,6 +107,7 @@ export function TextField({
             pill ? PILL : FIELD_HEIGHT[fieldSize],
             leading && (wideLeading ? styles.inputPlWide : styles.inputPlNarrow),
             isPassword && styles.inputPasswordPr,
+            fixedPrefix && styles.inputAfterPrefix,
             className
           )}
           {...props}

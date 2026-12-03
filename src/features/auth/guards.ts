@@ -56,7 +56,7 @@ export async function assertActiveCustomer(): Promise<
     .eq("id", user.id)
     .maybeSingle<{ deactivated_at: string | null }>()
   if (profile?.deactivated_at) {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: "local" })
     return { ok: false, error: "Your account is deactivated. Please sign in again to restore it." }
   }
   return { ok: true, user }
@@ -75,7 +75,7 @@ export async function requireUser(nextPath = "/account/orders"): Promise<User> {
     .eq("id", user.id)
     .maybeSingle<{ deactivated_at: string | null }>()
   if (profile?.deactivated_at) {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: "local" })
     redirect("/login")
   }
   return user
@@ -149,11 +149,6 @@ function isAdminSessionExpired(user: User): boolean {
   return !Number.isNaN(signedInAt) && Date.now() - signedInAt >= ADMIN_SESSION_MAX_AGE_MS
 }
 
-export function hasRecentPasswordRecovery(user: User, windowMs = 60 * 60 * 1000): boolean {
-  const recoverySentMs = user.recovery_sent_at ? Date.parse(user.recovery_sent_at) : NaN
-  return !Number.isNaN(recoverySentMs) && Date.now() - recoverySentMs < windowMs
-}
-
 export async function isAdminPinLocked(): Promise<boolean> {
   const pin = await getAdminPinStatus()
   if (pin.mode !== "enabled" || !pin.hasPin) return false
@@ -169,7 +164,7 @@ export async function requireAdmin(options?: { allowWhenPinLocked?: boolean }): 
   }
   if (isAdminSessionExpired(user)) {
     const supabase = await getServerSupabase()
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: "local" })
     try {
       cookieStore.delete("kk_admin_pin_at")
     } catch {
@@ -197,7 +192,7 @@ export async function assertAdmin(options?: {
   }
   if (isAdminSessionExpired(user)) {
     const supabase = await getServerSupabase()
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: "local" })
     cookieStore.delete("kk_admin_pin_at")
     return { ok: false, error: "Your 7-day admin session has expired. Please sign in again." }
   }

@@ -25,7 +25,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
     price,
     stock,
     name,
-    images,
+    images: images.slice(0, 1), // the cart only shows the first photo
     slug,
     weightGrams,
     shippingClass,

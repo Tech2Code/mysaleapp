@@ -15,20 +15,8 @@ type EmailSettingsRow = {
   updated_at: string | null
 }
 
-function isMissingTableError(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false
-  const msg = (error.message ?? "").toLowerCase()
-  return (
-    error.code === "42P01" ||
-    error.code === "PGRST205" ||
-    msg.includes("does not exist") ||
-    msg.includes("could not find the table")
-  )
-}
-
 /**
  * Reads the admin Gmail SMTP settings without ever returning the raw or encrypted App Password.
- * Gracefully degrades if migration 0070 has not been pushed yet.
  */
 export async function getEmailSettings(): Promise<EmailSettingsPublic> {
   await requireAdmin()
@@ -42,9 +30,6 @@ export async function getEmailSettings(): Promise<EmailSettingsPublic> {
     .maybeSingle<EmailSettingsRow>()
 
   if (error) {
-    if (isMissingTableError(error)) {
-      return { ...DEFAULT_EMAIL_SETTINGS, migrationReady: false }
-    }
     return { ...DEFAULT_EMAIL_SETTINGS }
   }
 
@@ -60,6 +45,5 @@ export async function getEmailSettings(): Promise<EmailSettingsPublic> {
     lastTestStatus: data.last_test_status,
     lastTestError: data.last_test_error,
     updatedAt: data.updated_at,
-    migrationReady: true,
   }
 }

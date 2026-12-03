@@ -21,6 +21,7 @@ import type { ReturnStage } from "@/features/orders/returns"
 import { STATUS_META, type OrderStatus, type PaymentStatus, type ShippingDetails } from "@/features/orders/types"
 import { useStoreSettings } from "@/components/store/store-settings-provider"
 import { buildStatusUpdateMessage, whatsappLink } from "@/features/orders/whatsapp"
+import type { RevertLogEntry } from "@/features/security/audit"
 import { LIMITS } from "@/lib/validation"
 import { useBlockWhile } from "@/components/shared/busy-overlay"
 import { useToastAfter } from "@/hooks/use-toast-after"
@@ -601,9 +602,11 @@ function parseAdminNoteParts(raw: string | null): {
   }
 }
 
-export function AdminNoteForm({ orderId, note }: { orderId: string; note: string | null }) {
+export function AdminNoteForm({ orderId, note, reverts = [] }: { orderId: string; note: string | null; reverts?: RevertLogEntry[] }) {
   const router = useRouter()
-  const { editableNote, auditEntries } = parseAdminNoteParts(note)
+  const { editableNote, auditEntries: legacyEntries } = parseAdminNoteParts(note)
+  // Reverts made before they moved to the audit log still sit in the note; show them first, then the logged ones.
+  const auditEntries = [...legacyEntries, ...reverts]
   const [value, setValue] = useState(editableNote)
   const [pending, startTransition] = useTransition()
   const later = useToastAfter(pending)

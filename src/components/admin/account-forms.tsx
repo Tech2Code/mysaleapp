@@ -21,7 +21,7 @@ import {
 } from "@/features/auth/account-actions"
 import {
   changePasswordSchema,
-  emailSchema,
+  changeEmailSchema,
   profileSchema,
   setPinSchema,
   type AdminPinStatus,
@@ -173,10 +173,10 @@ function EmailForm({ email }: { email: string }) {
   const router = useRouter()
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [callbackBanner, setCallbackBanner] = useState<{ tone: "success" | "error"; text: string } | null>(null)
-  const form = useForm<z.input<typeof emailSchema>>({ resolver: zodResolver(emailSchema), defaultValues: { email: "" } })
+  const form = useForm<z.input<typeof changeEmailSchema>>({ resolver: zodResolver(changeEmailSchema), defaultValues: { email: "", current: "" } })
   const { errors } = form.formState
   const emailVal = useWatch({ control: form.control, name: "email" })
-  const { pending, run, later } = useSubmit<{ email: string }>((n, m) => form.setError(n, { message: m }))
+  const { pending, run, later } = useSubmit<{ email: string; current: string }>((n, m) => form.setError(n, { message: m }))
   const cleanEmail = (emailVal ?? "").trim().toLowerCase()
   const emailUnchanged = !cleanEmail || cleanEmail === email.trim().toLowerCase()
 
@@ -220,7 +220,7 @@ function EmailForm({ email }: { email: string }) {
 
   useEffect(() => {
     return () => {
-      form.reset({ email: "" })
+      form.reset({ email: "", current: "" })
       setSentTo(null)
       setCallbackBanner(null)
     }
@@ -248,6 +248,16 @@ function EmailForm({ email }: { email: string }) {
         Signed in as <span className={styles.fontSemibold}>{email}</span>
       </p>
       <TextField label="New email address" kind="email" fieldSize="md" error={errors.email?.message} {...form.register("email")} />
+      <TextField
+        label="Current password"
+        type="password"
+        fieldSize="md"
+        autoComplete="current-password"
+        maxLength={LIMITS.password.max}
+        hint="Needed to confirm it is really you."
+        error={errors.current?.message}
+        {...form.register("current")}
+      />
       {callbackBanner && (
         <p
 

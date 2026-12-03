@@ -3,6 +3,8 @@ import { connection } from "next/server"
 import { getGatewayAdapter, getServiceRoleSupabase } from "@/features/orders/payment-gateway"
 import { PAYMENT_GATEWAY_PROVIDERS, type PaymentGatewayProvider } from "@/features/orders/types"
 
+const PERMANENT_PAYMENT_ERRORS = ["ORDER_NOT_FOUND", "ALREADY_PAID", "AMOUNT_MISMATCH", "DUPLICATE_REFERENCE", "INVALID_REFERENCE"] as const
+
 function resolveProvider(request: Request): PaymentGatewayProvider | null {
   const url = new URL(request.url)
   const q = url.searchParams.get("provider")?.trim().toLowerCase()
@@ -58,21 +60,31 @@ export async function POST(request: Request) {
       p_method: verified.method,
     })
     if (error) {
-      if (error.message.includes("ORDER_NOT_FOUND") || error.message.includes("ALREADY_PAID")) {
+      // Permanent errors: the gateway re-sending the same payload can never fix them, so answer 200 (no retry storm)
+      // but log loudly. They are money taken but not recorded (e.g. a second capture for an already paid order):
+      // the owner must refund or reconcile by hand.
+      const permanent = PERMANENT_PAYMENT_ERRORS.find((code) => error.message.includes(code))
+      if (permanent) {
+        console.error(`[payment-webhook] ${permanent}: order=${verified.orderCode ?? "?"} gatewayOrder=${verified.gatewayOrderId} payment=${verified.paymentReference} amount=${verified.amountInr}`)
         return Response.json({ ok: true, ignored: true })
       }
+      console.error(`[payment-webhook] confirm_gateway_payment failed (will be retried): ${error.message}`)
       return Response.json({ ok: false, error: "Could not record payment" }, { status: 500 })
     }
     revalidatePath("/account", "layout")
     revalidatePath("/admin", "layout")
     revalidatePath("/track")
   } else if (verified.event === "failed") {
-    await serviceSupabase.rpc("record_gateway_failure", {
+    const { error: failureError } = await serviceSupabase.rpc("record_gateway_failure", {
       p_code: verified.orderCode ?? "",
       p_gateway: provider,
       p_gateway_order_id: verified.gatewayOrderId ?? null,
       p_note: verified.reason ?? null,
     })
+    if (failureError) {
+      console.error(`[payment-webhook] record_gateway_failure failed (will be retried): ${failureError.message}`)
+      return Response.json({ ok: false, error: "Could not record failure" }, { status: 500 })
+    }
     revalidatePath("/account", "layout")
     revalidatePath("/admin", "layout")
     revalidatePath("/track")

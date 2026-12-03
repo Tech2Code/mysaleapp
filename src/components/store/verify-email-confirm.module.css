@@ -1,0 +1,5 @@
+/* Section: confirm card */
+.verifyWrap { display: flex; justify-content: center; padding: 48px 16px; }
+.verifyCard { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px; padding: 24px; text-align: center; background-color: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+.verifyCard .verifyTitle { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--foreground); }
+.verifyCard .verifyText { margin: 0; font-size: 14px; line-height: 22px; color: var(--muted-foreground); }

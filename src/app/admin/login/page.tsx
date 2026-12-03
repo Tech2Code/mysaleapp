@@ -6,6 +6,7 @@ import styles from "@/components/admin/admin-core.module.css"
 import { AdminLoginForm } from "@/components/admin/admin-login-form"
 import { AuthFormFallback } from "@/components/admin/auth-form-fallback"
 import { LogoMark } from "@/components/shared/logo"
+import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { getStoreSettings } from "@/features/settings/queries"
 import { cn } from "@/lib/utils"
 
@@ -104,9 +105,7 @@ export default async function AdminLoginPage() {
               <p className={styles.workspaceSubtitle}>Admin Workspace</p>
             </div>
           </div>
-          <Link href="/" className={styles.storefrontBackPill}>
-            <ArrowLeftIcon className={styles.icon14} aria-hidden /> Back to storefront
-          </Link>
+          <ThemeToggle />
         </div>
 
         <div className={styles.loginCardWrap}>
@@ -125,6 +124,9 @@ export default async function AdminLoginPage() {
             <Suspense fallback={<AuthFormFallback fields={2} />}>
               <AdminLoginForm />
             </Suspense>
+            <Link href="/" className={styles.backSignInLink}>
+              <ArrowLeftIcon className={styles.icon14} aria-hidden /> Back to storefront
+            </Link>
           </div>
         </div>
 

@@ -3,6 +3,7 @@
 import type { User } from "@supabase/supabase-js"
 import { revalidatePath } from "next/cache"
 import { cookies, headers } from "next/headers"
+import { redirect } from "next/navigation"
 import { z } from "zod"
 import { siteConfig } from "@/config/site"
 import { saveProfileFields } from "@/features/account/profile-row"
@@ -10,8 +11,12 @@ import { hasValidPasswordResetCookie, signAdminPinCookie } from "@/features/auth
 import { generateResetToken, getServerRpcSecret, hashResetToken } from "@/features/email/crypto"
 import { resolveMailerPayload, sendEmailWithGmailSmtp, type EncryptedMailerPayload } from "@/features/email/mailer"
 import {
-  buildPasswordChangedEmail,
-  buildPasswordResetEmail,
+  consumeResetTokenAndSignIn,
+  sendPasswordChangedMail,
+  setPasswordForRecoverySession,
+  trySendResetEmailViaSmtp,
+} from "@/features/email/reset-mail"
+import {
   buildSignupVerifyEmail,
   buildWelcomeEmail,
 } from "@/features/email/templates"
@@ -119,7 +124,6 @@ export async function signInCustomer(
   const cookieStore = await cookies()
   cookieStore.delete("kk_cust_pw_reset")
 
-  revalidatePath("/", "layout")
 
   return {
     ok: true,
@@ -229,7 +233,6 @@ export async function signUpCustomer(
       // Non-blocking: account is already created and signed in.
     }
 
-    revalidatePath("/", "layout")
     return {
       ok: true,
       data: {
@@ -293,17 +296,14 @@ export async function signUpCustomer(
 export async function signOutCustomer(): Promise<ActionResult> {
   if (isSupabaseConfigured) {
     const supabase = await getServerSupabase()
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: "local" })
   }
   const cookieStore = await cookies()
   cookieStore.delete("kk_cust_pw_reset")
   cookieStore.delete("kk_acct_reactivated")
-  cookieStore.delete("kk_recovery_intent")
-  cookieStore.delete("kk_admin_pin_at")
-  cookieStore.delete("kk_pw_reset")
+  cookieStore.delete("kk_recovery_intent_customer")
   revalidatePath("/account", "layout")
   revalidatePath("/checkout")
-  revalidatePath("/", "layout")
   return { ok: true }
 }
 
@@ -323,23 +323,6 @@ const customerResetSchema = z
     path: ["confirm"],
   })
 
-type CreateResetTokenRpc = {
-  smtpEnabled?: boolean
-  found?: boolean
-  email?: string
-  recipientName?: string | null
-  mailer?: EncryptedMailerPayload | null
-}
-
-type ConsumeResetTokenRpc = {
-  ok?: boolean
-  code?: string
-  email?: string
-  recipientName?: string | null
-  reactivated?: boolean
-  mailer?: EncryptedMailerPayload | null
-}
-
 /** Customer "Forgot password?": sends a one-time password recovery email link via Gmail SMTP (if enabled) or Supabase Auth. */
 export async function requestCustomerPasswordReset(input: unknown): Promise<ActionResult> {
   if (!isSupabaseConfigured) return fail("Password reset is unavailable in demo mode. Connect Supabase first (see README).")
@@ -356,57 +339,13 @@ export async function requestCustomerPasswordReset(input: unknown): Promise<Acti
   const nextPath = safeNextPath(parsed.data.next ?? null, "/")
   const baseUrl = origin ?? siteConfig.url
 
-  // Try Gmail SMTP token flow first (active when Admin → Settings → Gmail SMTP is enabled)
-  const rawToken = generateResetToken()
-  const tokenHash = hashResetToken(rawToken)
-  const { data: rpcData, error: rpcErr } = await supabase.rpc("create_password_reset_token", {
-    p_email: parsed.data.email,
-    p_scope: "customer",
-    p_token_hash: tokenHash,
-    p_server_secret: getServerRpcSecret(),
-    p_ttl_minutes: 30,
-  })
-  const tokenRes = (!rpcErr && rpcData ? rpcData : null) as CreateResetTokenRpc | null
-
-  if (tokenRes?.smtpEnabled) {
-    if (!tokenRes.found || !tokenRes.email) {
-      // Never reveal whether an email is registered
-      return { ok: true }
-    }
-    const smtp = resolveMailerPayload(tokenRes.mailer)
-    if (!smtp) {
-      return fail("Email service is misconfigured. Please contact support.")
-    }
-    const shop = await getStoreSettings()
-    const resetUrl = `${baseUrl}/login?mode=reset-password&token=${encodeURIComponent(rawToken)}${nextPath !== "/" ? `&next=${encodeURIComponent(nextPath)}` : ""}`
-    const emailDoc = buildPasswordResetEmail({
-      shopName: shop.shopName,
-      recipientName: tokenRes.recipientName,
-      resetUrl,
-      scope: "customer",
-      expiresMinutes: 30,
-    })
-    const sendRes = await sendEmailWithGmailSmtp(
-      {
-        ...smtp,
-        senderName: smtp.senderName || shop.shopName,
-        replyTo: smtp.replyTo || shop.email || smtp.gmailUser,
-      },
-      {
-        to: tokenRes.email,
-        subject: emailDoc.subject,
-        html: emailDoc.html,
-        text: emailDoc.text,
-      }
-    )
-    if (!sendRes.ok) {
-      return fail("Could not send the password reset email right now. Please try again later.")
-    }
-    return { ok: true }
-  }
+  // Gmail SMTP one-time token flow first (active when Admin → Settings → Gmail SMTP is enabled)
+  const resetUrl = (token: string) =>
+    `${baseUrl}/login?mode=reset-password&token=${encodeURIComponent(token)}${nextPath !== "/" ? `&next=${encodeURIComponent(nextPath)}` : ""}`
+  if (await trySendResetEmailViaSmtp(supabase, { scope: "customer", email: parsed.data.email, resetUrl })) return { ok: true }
 
   // Fallback: Supabase built-in recovery email when Gmail SMTP is disabled
-  cookieStore.set("kk_recovery_intent", "customer", {
+  cookieStore.set("kk_recovery_intent_customer", "customer", {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -444,79 +383,39 @@ export async function resetCustomerPassword(
 
   // Gmail SMTP one-time token flow
   if (parsed.data.token) {
-    const tokenHash = hashResetToken(parsed.data.token)
-    if (await limited("password-reset", `consume:${tokenHash.slice(0, 16)}`)) return fail(RATE_LIMIT_MESSAGE)
-    const { data: consumeData, error: consumeErr } = await supabase.rpc("consume_password_reset_token", {
-      p_token_hash: tokenHash,
-      p_scope: "customer",
-      p_new_password: parsed.data.next,
-      p_server_secret: getServerRpcSecret(),
+    const consumed = await consumeResetTokenAndSignIn(supabase, {
+      scope: "customer",
+      token: parsed.data.token,
+      newPassword: parsed.data.next,
+      signInFailedMessage: "Password updated, but automatic sign-in failed. Please sign in with your new password.",
     })
-    const res = (!consumeErr && consumeData ? consumeData : null) as ConsumeResetTokenRpc | null
-    if (!res?.ok || !res.email) {
-      if (res?.code === "same_password") {
-        return fail("Use a new password, not your current one.", {
-          next: ["Use a new password, not your current one"],
-        })
-      }
-      return fail("This reset link has expired. Please request a new one.")
-    }
+    if (!consumed.ok) return consumed.result
 
-    const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
-      email: res.email,
-      password: parsed.data.next,
-    })
-    if (signInErr || !signInData.user) {
-      return fail("Password updated, but automatic sign-in failed. Please sign in with your new password.")
-    }
-
-    const signedUser = signInData.user
+    const signedUser = consumed.user
     const { data: existing } = await supabase
       .from("profiles")
       .select("full_name, avatar_url")
       .eq("id", signedUser.id)
       .maybeSingle<{ full_name: string | null; avatar_url: string | null }>()
 
-    // Best-effort security confirmation email via Gmail SMTP
-    const smtp = resolveMailerPayload(res.mailer)
-    if (smtp) {
-      try {
-        const [shop, origin] = await Promise.all([getStoreSettings(), customerOrigin()])
-        const loginUrl = `${origin ?? siteConfig.url}/login`
-        const confirmDoc = buildPasswordChangedEmail({
-          shopName: shop.shopName,
-          recipientName: res.recipientName ?? existing?.full_name,
-          scope: "customer",
-          loginUrl,
-        })
-        await sendEmailWithGmailSmtp(
-          {
-            ...smtp,
-            senderName: smtp.senderName || shop.shopName,
-            replyTo: smtp.replyTo || shop.email || smtp.gmailUser,
-          },
-          {
-            to: res.email,
-            subject: confirmDoc.subject,
-            html: confirmDoc.html,
-            text: confirmDoc.text,
-          }
-        )
-      } catch {
-        // Non-blocking: password is already updated and session established.
-      }
-    }
+    await sendPasswordChangedMail({
+      mailer: consumed.mailer,
+      to: consumed.email,
+      recipientName: consumed.recipientName ?? existing?.full_name,
+      scope: "customer",
+      loginUrl: (origin) => `${origin}/login`,
+      origin: customerOrigin,
+    })
 
     cookieStore.delete("kk_cust_pw_reset")
-    cookieStore.delete("kk_recovery_intent")
+    cookieStore.delete("kk_recovery_intent_customer")
     cookieStore.delete("kk_acct_reactivated")
     revalidatePath("/account", "layout")
-    revalidatePath("/", "layout")
     return {
       ok: true,
       data: {
         user: buildSessionUser(signedUser, existing?.full_name, existing?.avatar_url),
-        ...(res.reactivated ? { reactivated: true } : {}),
+        ...(consumed.reactivated ? { reactivated: true } : {}),
       },
     }
   }
@@ -531,20 +430,11 @@ export async function resetCustomerPassword(
     return fail("This reset link has expired. Please request a new one.")
   }
 
-  const { error } = await supabase.auth.updateUser({
-    password: parsed.data.next,
-    data: { has_password: true },
-  })
-  if (error) {
-    const msg = error.message.toLowerCase()
-    if (msg.includes("different") || msg.includes("same") || error.code === "same_password") {
-      return fail("Use a new password, not your current one.", {
-        next: ["Use a new password, not your current one"],
-      })
-    }
-    return fail("Could not set the new password. Please request a new reset link.")
-  }
+  const updateFailure = await setPasswordForRecoverySession(supabase, { password: parsed.data.next, data: { has_password: true } })
+  if (updateFailure) return updateFailure
 
+  // The reset link may have been requested because the account was compromised: end every other session.
+  await supabase.auth.signOut({ scope: "others" })
   const [{ data: existing }, { data: restored }] = await Promise.all([
     supabase
       .from("profiles")
@@ -556,10 +446,9 @@ export async function resetCustomerPassword(
   const reactivated = Boolean(restored)
 
   cookieStore.delete("kk_cust_pw_reset")
-  cookieStore.delete("kk_recovery_intent")
+  cookieStore.delete("kk_recovery_intent_customer")
   cookieStore.delete("kk_acct_reactivated")
   revalidatePath("/account", "layout")
-  revalidatePath("/", "layout")
   return {
     ok: true,
     data: {
@@ -589,7 +478,7 @@ export async function signInAdmin(input: unknown): Promise<ActionResult<{ user: 
 
   const { data: isAdmin } = await supabase.rpc("is_admin")
   if (isAdmin !== true) {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: "local" })
     // Return the exact same message as wrong credentials so we never reveal that a non-admin account exists.
     return fail("Incorrect email or password.")
   }
@@ -630,14 +519,12 @@ export async function signOutAdmin(
 ): Promise<ActionResult<{ redirectTo: string }>> {
   if (isSupabaseConfigured) {
     const supabase = await getServerSupabase()
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: "local" })
   }
   const cookieStore = await cookies()
   cookieStore.delete("kk_admin_pin_at")
   cookieStore.delete("kk_pw_reset")
-  cookieStore.delete("kk_recovery_intent")
-  cookieStore.delete("kk_cust_pw_reset")
-  cookieStore.delete("kk_acct_reactivated")
+  cookieStore.delete("kk_recovery_intent_admin")
   revalidatePath("/admin", "layout")
   revalidatePath("/", "layout")
   return {
@@ -649,4 +536,21 @@ export async function signOutAdmin(
           : "/admin/login",
     },
   }
+}
+
+/** Form target of the "Confirm my email" button. The link in the email only shows this button: opening a link (a mail scanner prefetching it, for example) must not use up the one-time token. */
+export async function confirmSignupVerification(rawToken: string, next: string): Promise<void> {
+  const token = String(rawToken ?? "").trim()
+  const nextPath = safeNextPath(String(next ?? "") || null, "/")
+  const nextQs = nextPath !== "/" ? `&next=${encodeURIComponent(nextPath)}` : ""
+  let ok = false
+  if (isSupabaseConfigured && token.length >= 32 && token.length <= 128) {
+    const supabase = await getServerSupabase()
+    const { data, error } = await supabase.rpc("consume_signup_verify_token", {
+      p_token_hash: hashResetToken(token),
+      p_server_secret: getServerRpcSecret(),
+    })
+    ok = !error && (data as { ok?: boolean } | null)?.ok === true
+  }
+  redirect(ok ? `/login?verified=1${nextQs}` : `/login?error=verify-expired${nextQs}`)
 }

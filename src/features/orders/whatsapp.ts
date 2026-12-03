@@ -66,37 +66,6 @@ export function buildOrderMessage(
   ].join("\n")
 }
 
-/** Message the ADMIN sends after verifying (or rejecting) a payment. */
-export function buildPaymentMessage(
-  shop: Shop,
-  input: {
-    orderCode: string
-    customerName: string
-    result: "paid" | "failed"
-    amount?: number | null
-    reason?: string | null
-  }
-): string {
-  const first = input.customerName.split(" ")[0]
-  if (input.result === "paid") {
-    return [
-      `Hi ${first}, this is ${shop.shopName} 🙏`,
-      ``,
-      `✅ We received your payment${input.amount ? ` of ${formatPrice(input.amount)}` : ""} for order *${input.orderCode}*.`,
-      `Your order is confirmed and we're getting it ready.`,
-      ``,
-      `Track anytime: ${siteConfig.url}/track?code=${input.orderCode}`,
-    ].join("\n")
-  }
-  return [
-    `Hi ${first}, this is ${shop.shopName} 🙏`,
-    ``,
-    `We couldn't verify the payment for order *${input.orderCode}*.`,
-    ...(input.reason ? [`Reason: ${input.reason}`] : []),
-    `Please check the UTR / reference number and submit it again here:`,
-    `${siteConfig.url}/track?code=${input.orderCode}`,
-  ].join("\n")
-}
 
 /** Message the ADMIN sends to the customer when updating an order's status. */
 export function buildStatusUpdateMessage(

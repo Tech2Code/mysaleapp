@@ -12,7 +12,6 @@ export type EmailSettingsPublic = {
   lastTestError: string | null
   updatedAt: string | null
   /** False if migration 0070 has not been pushed to Supabase yet. */
-  migrationReady: boolean
 }
 
 export const DEFAULT_EMAIL_SETTINGS: EmailSettingsPublic = {
@@ -25,7 +24,6 @@ export const DEFAULT_EMAIL_SETTINGS: EmailSettingsPublic = {
   lastTestStatus: null,
   lastTestError: null,
   updatedAt: null,
-  migrationReady: true,
 }
 
 export function cleanAppPasswordInput(raw: string): string {

@@ -2,6 +2,7 @@
 
 import { AlertTriangleIcon, CheckIcon, MoonIcon, RotateCcwIcon, SlidersHorizontalIcon, SunIcon } from "lucide-react"
 import { useState } from "react"
+import { ColorField } from "@/components/form"
 import { Button } from "@/components/ui/button"
 import {
   DEFAULT_CUSTOM_THEME,
@@ -320,80 +321,33 @@ export function ThemeSettingsSection({
           </div>
 
           <div className={styles.colorPickersGrid}>
-            <div className={styles.colorPickerField}>
-              <label htmlFor="theme-custom-primary" className={styles.colorFieldLabel}>
-                Primary Brand (Buttons & Links)
-              </label>
-              <div className={styles.colorInputWrap}>
-                <input
-                  type="color"
-                  aria-label="Pick Primary Brand color"
-                  className={styles.nativeColorSwatch}
-                  value={isValidHexColor(customColors.primary) ? customColors.primary : DEFAULT_CUSTOM_THEME.primary}
-                  onChange={(e) => updateCustomField("primary", e.target.value)}
-                />
-                <input
-                  id="theme-custom-primary"
-                  type="text"
-                  maxLength={7}
-                  className={styles.hexTextInput}
-                  value={customColors.primary}
-                  onChange={(e) => updateCustomField("primary", e.target.value)}
-                  placeholder="#B84A27"
-                />
-              </div>
-              {customErrors?.primary && <p className={styles.colorFieldError}>{customErrors.primary}</p>}
-            </div>
-
-            <div className={styles.colorPickerField}>
-              <label htmlFor="theme-custom-bg" className={styles.colorFieldLabel}>
-                Page Background
-              </label>
-              <div className={styles.colorInputWrap}>
-                <input
-                  type="color"
-                  aria-label="Pick Page Background color"
-                  className={styles.nativeColorSwatch}
-                  value={isValidHexColor(customColors.background) ? customColors.background : DEFAULT_CUSTOM_THEME.background}
-                  onChange={(e) => updateCustomField("background", e.target.value)}
-                />
-                <input
-                  id="theme-custom-bg"
-                  type="text"
-                  maxLength={7}
-                  className={styles.hexTextInput}
-                  value={customColors.background}
-                  onChange={(e) => updateCustomField("background", e.target.value)}
-                  placeholder="#FAF8F5"
-                />
-              </div>
-              {customErrors?.background && <p className={styles.colorFieldError}>{customErrors.background}</p>}
-            </div>
-
-            <div className={styles.colorPickerField}>
-              <label htmlFor="theme-custom-fg" className={styles.colorFieldLabel}>
-                Text Ink
-              </label>
-              <div className={styles.colorInputWrap}>
-                <input
-                  type="color"
-                  aria-label="Pick Text Ink color"
-                  className={styles.nativeColorSwatch}
-                  value={isValidHexColor(customColors.foreground) ? customColors.foreground : DEFAULT_CUSTOM_THEME.foreground}
-                  onChange={(e) => updateCustomField("foreground", e.target.value)}
-                />
-                <input
-                  id="theme-custom-fg"
-                  type="text"
-                  maxLength={7}
-                  className={styles.hexTextInput}
-                  value={customColors.foreground}
-                  onChange={(e) => updateCustomField("foreground", e.target.value)}
-                  placeholder="#231B17"
-                />
-              </div>
-              {customErrors?.foreground && <p className={styles.colorFieldError}>{customErrors.foreground}</p>}
-            </div>
+            <ColorField
+              id="theme-custom-primary"
+              label="Primary Brand (Buttons & Links)"
+              value={customColors.primary}
+              swatchValue={isValidHexColor(customColors.primary) ? customColors.primary : DEFAULT_CUSTOM_THEME.primary}
+              onValueChange={(v) => updateCustomField("primary", v)}
+              placeholder="#B84A27"
+              error={customErrors?.primary}
+            />
+            <ColorField
+              id="theme-custom-bg"
+              label="Page Background"
+              value={customColors.background}
+              swatchValue={isValidHexColor(customColors.background) ? customColors.background : DEFAULT_CUSTOM_THEME.background}
+              onValueChange={(v) => updateCustomField("background", v)}
+              placeholder="#FAF8F5"
+              error={customErrors?.background}
+            />
+            <ColorField
+              id="theme-custom-fg"
+              label="Text Ink"
+              value={customColors.foreground}
+              swatchValue={isValidHexColor(customColors.foreground) ? customColors.foreground : DEFAULT_CUSTOM_THEME.foreground}
+              onValueChange={(v) => updateCustomField("foreground", v)}
+              placeholder="#231B17"
+              error={customErrors?.foreground}
+            />
           </div>
 
           <div className={styles.contrastBar}>

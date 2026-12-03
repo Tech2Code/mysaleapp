@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
-  AlertTriangleIcon,
   CheckCircle2Icon,
   HelpCircleIcon,
   Loader2Icon,
@@ -98,7 +97,7 @@ export function EmailSettingsCard({
   }, [settings, form])
 
   const { errors, isDirty } = form.formState
-  const isActive = settings.migrationReady && settings.enabled && Boolean(settings.gmailUser) && settings.hasAppPassword
+  const isActive = settings.enabled && Boolean(settings.gmailUser) && settings.hasAppPassword
   const testedLabel = formatTestedTime(settings.lastTestAt)
 
   const onSubmit = form.handleSubmit((values) => {
@@ -195,12 +194,7 @@ export function EmailSettingsCard({
             </p>
           </div>
         </div>
-        {!settings.migrationReady ? (
-          <span className={cn(styles.statusBadge, styles.statusWarn)}>
-            <span className={styles.statusDot} aria-hidden />
-            Migration pending
-          </span>
-        ) : isActive ? (
+        {isActive ? (
           <span className={cn(styles.statusBadge, styles.statusActive)}>
             <span className={styles.statusDot} aria-hidden />
             Gmail SMTP active
@@ -213,16 +207,6 @@ export function EmailSettingsCard({
         )}
       </div>
 
-      {!settings.migrationReady && (
-        <div role="alert" className={styles.migrationBanner}>
-          <AlertTriangleIcon className={styles.bannerIcon} aria-hidden />
-          <div>
-            Database migration <code className={styles.inlineCode}>0070_email_settings.sql</code> hasn&apos;t been applied yet. Push it with{" "}
-            <code className={styles.inlineCode}>npm run db:push</code> before saving Gmail SMTP settings. Until then, password resets fall back to Supabase&apos;s default sender.
-          </div>
-        </div>
-      )}
-
       <form onSubmit={onSubmit} noValidate className={styles.emailForm}>
         <Controller
           control={form.control}
@@ -233,7 +217,7 @@ export function EmailSettingsCard({
               description="When turned on, customer and admin forgot-password links are delivered from your Gmail account instead of Supabase's 3-email/hour free sender."
               checked={Boolean(field.value)}
               onCheckedChange={field.onChange}
-              disabled={!settings.migrationReady || busy}
+              disabled={busy}
             />
           )}
         />
@@ -247,7 +231,7 @@ export function EmailSettingsCard({
             placeholder="yourshop@gmail.com"
             autoComplete="email"
             hint="The Gmail or Google Workspace address that sends your store's emails."
-            disabled={!settings.migrationReady || busy}
+            disabled={busy}
             error={errors.gmailUser?.message}
             {...form.register("gmailUser")}
           />
@@ -264,7 +248,7 @@ export function EmailSettingsCard({
                   : "xxxx xxxx xxxx xxxx"
               }
               hint="16-character Google App Password (spaces are ignored). Encrypted before saving and never shown again."
-              disabled={!settings.migrationReady || busy}
+              disabled={busy}
               error={errors.gmailAppPassword?.message}
               {...form.register("gmailAppPassword")}
             />
@@ -294,7 +278,7 @@ export function EmailSettingsCard({
             maxLength={80}
             placeholder={shopName}
             hint={`Optional. Shown as the sender name in customer inboxes (defaults to "${shopName}").`}
-            disabled={!settings.migrationReady || busy}
+            disabled={busy}
             error={errors.senderName?.message}
             {...form.register("senderName")}
           />
@@ -305,7 +289,7 @@ export function EmailSettingsCard({
             fieldSize="md"
             placeholder="support@yourshop.com"
             hint="Optional. Customer replies go here (defaults to your Gmail address)."
-            disabled={!settings.migrationReady || busy}
+            disabled={busy}
             error={errors.replyTo?.message}
             {...form.register("replyTo")}
           />
@@ -355,7 +339,7 @@ export function EmailSettingsCard({
           )}
           <Button
             type="submit"
-            disabled={!settings.migrationReady || !isDirty || busy}
+            disabled={!isDirty || busy}
             className={styles.primaryBtn}
           >
             {saving ? <Loader2Icon className={styles.spinIcon} /> : <SaveIcon className={styles.icon16} aria-hidden />}
@@ -391,13 +375,13 @@ export function EmailSettingsCard({
               placeholder="you@gmail.com"
               value={testRecipient}
               onChange={(e) => setTestRecipient(e.target.value)}
-              disabled={!settings.migrationReady || busy}
+              disabled={busy}
             />
           </div>
           <Button
             type="button"
             variant="outline"
-            disabled={!settings.migrationReady || busy}
+            disabled={busy}
             onClick={onSendTest}
             className={styles.testBtn}
           >

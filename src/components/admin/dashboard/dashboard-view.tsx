@@ -27,11 +27,11 @@ export function DashboardView({ d, range, today }: { d: DashboardData; range: Pi
           </p>
         </div>
         <div className={styles.headerCtaRow}>
-          <Link href="/" target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }), styles.viewStoreBtn)}>
-            <ExternalLinkIcon className={styles.icon14} /> View store
+          <Link href="/" target="_blank" rel="noopener noreferrer" aria-label="View store" className={cn(buttonVariants({ variant: "outline", size: "sm" }), styles.viewStoreBtn)}>
+            <ExternalLinkIcon className={styles.icon14} aria-hidden /> <span className={styles.ctaLabel}>View store</span>
           </Link>
-          <Link href="/admin/products/new" className={cn(buttonVariants({ size: "sm" }), styles.addProductBtn)}>
-            <PlusIcon className={styles.icon14} /> Add product
+          <Link href="/admin/products/new" aria-label="Add product" className={cn(buttonVariants({ size: "sm" }), styles.addProductBtn)}>
+            <PlusIcon className={styles.icon14} aria-hidden /> <span className={styles.ctaLabel}>Add product</span>
           </Link>
         </div>
       </header>

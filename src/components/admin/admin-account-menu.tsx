@@ -22,6 +22,7 @@ import {
 import { ADMIN_SESSION_MAX_AGE_MS, type AdminPinStatus } from "@/features/auth/account-schema"
 import { signOutAdmin } from "@/features/auth/actions"
 import { useAdminSignOut } from "@/hooks/use-admin-sign-out"
+import { suspendDrafts } from "@/lib/draft-storage"
 import { getBrowserSupabase } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { lockAdminNow, useAdminPinState } from "./admin-pin-sync"
@@ -66,6 +67,7 @@ export function AdminAccountMenu({ account }: { account: AdminAccount }) {
       expired = true
       startExpire(async () => {
         const res = await signOutAdmin("session-expired")
+        suspendDrafts() // unsaved admin form drafts must not outlive the session
         applyClientSignOut()
         await getBrowserSupabase()?.auth.signOut({ scope: "local" })
         showSuccess("Session expired")

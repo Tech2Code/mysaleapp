@@ -153,7 +153,7 @@ A full-stack, multi-domain deep audit was conducted across the entire 48-commit 
 | --- | --- | --- |
 | **Apply Migration `0077_audit_hardening.sql`** | Operational | **Applied** to linked Supabase project (`nepfgwfunxebhsfrfxeb`) via `npx supabase db push --remote --yes`. |
 | **Browser-direct Storage uploads bypass Admin PIN lock** | Medium (Trade-off) | `ImageUploader` uploads directly to Supabase Storage (RLS checks `is_admin()`, 5 MB max, image-only MIME types). Proxying through Next.js Server Actions hits Vercel's 4.5 MB body limit; consider signed upload URLs minted by an `assertAdmin()` Server Action in a future release. |
-| **CSP `https://cdn.jsdelivr.net`** | Low (Trade-off) | Required by `browser-image-compression`'s default web worker. Can be removed if `useWebWorker: false` is acceptable or if the worker script is self-hosted under `/public`. |
+| **CSP `https://cdn.jsdelivr.net`** | Resolved | Removed: `browser-image-compression` now runs with `useWebWorker: false`, so no CDN script is needed. |
 | **Admin Audit Logs Viewer UI** | Medium (Feature gap) | `admin_audit_logs` is populated on mutations; building a read-only viewer tab in Admin → Account/Launch is recommended as a follow-up feature. |
 | **Dead CSS Module Classes (~145 selectors) & Legacy Deps (`cn`, `cva`)** | Low (Tech debt) | Non-functional bloat from recent tab/button migrations; safe to prune incrementally alongside visual regression snapshots. |
 | **Stale `ui-redesign` branch** | Low (Git hygiene) | Fully merged into `main`; delete via `git branch -d ui-redesign` and `git push origin --delete ui-redesign`. |

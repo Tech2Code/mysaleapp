@@ -11,6 +11,12 @@ import {
   supabaseConfig,
 } from "./config"
 
+// Best practice: set a dedicated COOKIE_SECRET. The other secrets below are only a deterministic fallback (so every
+// serverless copy signs the same way) and rotating any of them would invalidate PIN-unlock / reset cookies.
+if (process.env.NODE_ENV === "production" && !process.env.COOKIE_SECRET) {
+  console.warn("[proxy] COOKIE_SECRET is not set; signed cookies reuse another secret. Set a dedicated COOKIE_SECRET.")
+}
+
 const PROD_FALLBACK_SECRET =
   process.env.NODE_ENV === "production" &&
   !process.env.COOKIE_SECRET &&
@@ -116,7 +122,7 @@ export async function updateSession(request: NextRequest) {
     authAreaForPath(pathname) === "admin" ||
     (pathname === "/auth/callback" &&
       (authAreaForPath(callbackNext.split("?")[0]) === "admin" ||
-        request.cookies.get("kk_recovery_intent")?.value === "admin"))
+        (request.cookies.has("kk_recovery_intent_admin") && !request.cookies.has("kk_recovery_intent_customer"))))
       ? "admin"
       : "customer"
   request.headers.set(AUTH_AREA_HEADER, area)
@@ -130,7 +136,7 @@ export async function updateSession(request: NextRequest) {
   // forward immediately to /auth/callback so the user lands on the proper UI with a clean URL.
   // Never intercept /order-placed?code=... or /track?code=... where `code` is an order code!
   const hasSessionOrAction =
-    request.cookies.getAll().some((c) => c.name.startsWith("sb-")) || request.headers.has("next-action")
+    request.cookies.getAll().some((c) => c.name.startsWith("sb-") && !c.name.includes("-admin-auth-token")) || request.headers.has("next-action")
   if (pathname === "/" && request.method === "GET") {
     const hasAuthCallbackParams =
       searchParams.has("code") ||
@@ -149,6 +155,26 @@ export async function updateSession(request: NextRequest) {
 
   let response = NextResponse.next({ request })
   if (!isSupabaseConfigured) return response
+  let authCacheHeaders: Record<string, string> = {}
+  // A redirect keeps the refreshed session cookies AND the no-store headers set above.
+  const redirectKeepingSession = (url: URL) => {
+    const redirectResponse = NextResponse.redirect(url)
+    for (const cookie of response.cookies.getAll()) redirectResponse.cookies.set(cookie)
+    for (const [name, value] of Object.entries(authCacheHeaders)) redirectResponse.headers.set(name, value)
+    return redirectResponse
+  }
+
+  // Only requests that can read or change the session pay for the Supabase Auth round trip (getUser below): Server
+  // Actions, non-GET requests, /admin, /account, /checkout, /login and /auth. Public storefront pages never read the
+  // user on the server (the logged-in state lives in the client store), and the browser client refreshes its own token.
+  const isGetLike = request.method === "GET" || request.method === "HEAD"
+  const touchesSession =
+    !isGetLike ||
+    request.headers.has("next-action") ||
+    ["/admin", "/account", "/auth"].some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
+    pathname === "/checkout" ||
+    pathname === "/login"
+  if (!touchesSession) return response
 
   const supabase = createServerClient(supabaseConfig.url, supabaseConfig.anonKey, {
     ...(authCookies ? { cookieOptions: authCookies } : {}),
@@ -156,12 +182,16 @@ export async function updateSession(request: NextRequest) {
       getAll() {
         return request.cookies.getAll()
       },
-      setAll(cookiesToSet) {
+      setAll(cookiesToSet, headers) {
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value)
         response = NextResponse.next({ request })
         for (const { name, value, options } of cookiesToSet) {
           response.cookies.set(name, value, options)
         }
+        // A response that carries a (refreshed) session must never be cached by a CDN or proxy: the library hands us
+        // the no-store headers for exactly that, otherwise one user's session token could be served to another.
+        authCacheHeaders = headers
+        for (const [name, value] of Object.entries(headers)) response.headers.set(name, value)
       },
     },
   })
@@ -198,22 +228,16 @@ export async function updateSession(request: NextRequest) {
       const url = request.nextUrl.clone()
       url.pathname = "/admin/reset-password"
       url.search = ""
-      const redirectResponse = NextResponse.redirect(url)
-      for (const cookie of response.cookies.getAll()) {
-        redirectResponse.cookies.set(cookie)
-      }
+      const redirectResponse = redirectKeepingSession(url)
       return redirectResponse
     }
     const signedInAt = user.last_sign_in_at ? Date.parse(user.last_sign_in_at) : NaN
     if (!Number.isNaN(signedInAt) && Date.now() - signedInAt >= ADMIN_SESSION_MAX_AGE_MS) {
-      await supabase.auth.signOut()
+      await supabase.auth.signOut({ scope: "local" })
       const url = request.nextUrl.clone()
       url.pathname = "/admin/login"
       url.search = "?reason=session-expired"
-      const redirectResponse = NextResponse.redirect(url)
-      for (const cookie of response.cookies.getAll()) {
-        redirectResponse.cookies.set(cookie)
-      }
+      const redirectResponse = redirectKeepingSession(url)
       redirectResponse.cookies.delete("kk_admin_pin_at")
       return redirectResponse
     }
@@ -224,10 +248,7 @@ export async function updateSession(request: NextRequest) {
       const url = request.nextUrl.clone()
       url.pathname = "/login"
       url.search = "?mode=reset-password"
-      const redirectResponse = NextResponse.redirect(url)
-      for (const cookie of response.cookies.getAll()) {
-        redirectResponse.cookies.set(cookie)
-      }
+      const redirectResponse = redirectKeepingSession(url)
       return redirectResponse
     }
   }
@@ -242,10 +263,7 @@ export async function updateSession(request: NextRequest) {
     } else {
       url.search = ""
     }
-    const redirectResponse = NextResponse.redirect(url)
-    for (const cookie of response.cookies.getAll()) {
-      redirectResponse.cookies.set(cookie)
-    }
+    const redirectResponse = redirectKeepingSession(url)
     return redirectResponse
   }
 

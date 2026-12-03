@@ -21,6 +21,7 @@ import { whatsappLink } from "@/features/orders/whatsapp"
 import { formatDeadline } from "@/features/orders/deadline"
 import { CANCELLABLE_BY_ADMIN } from "@/features/orders/transitions"
 import { canVerifyPayment, type OrderWithHistory } from "@/features/orders/types"
+import type { RevertLogEntry } from "@/features/security/audit"
 import { formatDateTime } from "@/lib/format"
 import styles from "./admin-orders.module.css"
 
@@ -47,11 +48,14 @@ export function AdminOrderView({
   order,
   autoCancelAt,
   addressChanges = [],
+  reverts = [],
 }: {
   order: OrderWithHistory
   autoCancelAt: Date | null
   /** The order's address change requests, newest first (the open one gets a decision card, decided ones a history). */
   addressChanges?: AddressChangeRequest[]
+  /** Status reverts from the audit log, oldest first. */
+  reverts?: RevertLogEntry[]
 }) {
   const openAddressChange = addressChanges.find((c) => c.status === "requested") ?? null
   const hasAddressHistory = addressChanges.some((c) => c.status !== "requested")
@@ -238,7 +242,7 @@ export function AdminOrderView({
           )}
 
           <Card>
-            <AdminNoteForm key={`note-${order.adminNote ?? ""}`} orderId={order.id} note={order.adminNote} />
+            <AdminNoteForm key={`note-${order.adminNote ?? ""}-${reverts.length}`} orderId={order.id} note={order.adminNote} reverts={reverts} />
           </Card>
         </aside>
       </div>

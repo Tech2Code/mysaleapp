@@ -22,15 +22,6 @@
 .detailGrid .infoColumn { min-width: 0; }
 .infoColumn .categoryEyebrow { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 1.4px; color: var(--primary); text-transform: uppercase; }
 .infoColumn .productHeading { margin: 8px 0 0 0; font-size: 30px; line-height: 36px; font-weight: 600; color: var(--foreground); }
-.infoColumn .priceHeaderRow { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
-.priceHeaderRow .mainPriceText { font-family: var(--font-heading); font-size: 30px; line-height: 36px; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
-.priceHeaderRow .comparePriceText { font-size: 18px; color: var(--muted-foreground); text-decoration: line-through; font-variant-numeric: tabular-nums; }
-.priceHeaderRow .saveBadge { border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 12%, transparent); padding: 4px 12px; font-size: 14px; font-weight: 600; color: var(--primary); }
-.priceHeaderRow .reviewsAnchorPill { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--foreground); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1); }
-.priceHeaderRow .reviewsAnchorPill:hover { transform: translateY(-1px); box-shadow: var(--store-elevation-md); }
-.reviewsAnchorPill .starGoldIcon { width: 14px; height: 14px; fill: var(--tone-star); color: var(--tone-star); }
-.reviewsAnchorPill .ratingScoreText { font-variant-numeric: tabular-nums; }
-.reviewsAnchorPill .ratingCountText { color: var(--muted-foreground); }
 .infoColumn .taxNoteText { margin: 4px 0 0 0; font-size: 12px; color: var(--muted-foreground); }
 .infoColumn .summaryText { margin: 12px 0 0 0; line-height: 26px; color: var(--muted-foreground); }
 .infoColumn .highlightsList { margin: 16px 0 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
@@ -71,7 +62,6 @@
   .crumbsBar { padding: 24px 24px 16px 24px; }
   .detailGrid { padding: 0 24px; gap: 32px; }
   .infoColumn .productHeading { font-size: 38px; line-height: 44px; }
-  .infoColumn .priceHeaderRow { margin-top: 20px; }
   .infoColumn .summaryText { margin-top: 20px; }
   .infoColumn .highlightsList { margin-top: 20px; gap: 10px; }
   .infoColumn .surchargesBox { margin-top: 20px; }

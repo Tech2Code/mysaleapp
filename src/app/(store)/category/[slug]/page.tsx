@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
     title: category.name,
     description:
       category.description ||
-      `Shop ${category.name.toLowerCase()} at ${shop.shopName}. ${shop.tagline}. Pay securely by UPI.`,
+      `Shop ${category.name.toLowerCase()} at ${shop.shopName}. ${shop.tagline}. Pay securely online.`,
     path: `/category/${category.slug}`,
   })
 }

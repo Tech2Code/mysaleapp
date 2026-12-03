@@ -91,7 +91,7 @@ self.addEventListener("fetch", (event) => {
             .then((res) => {
               if (res.ok) {
                 const copy = res.clone()
-                caches.open(STATIC_CACHE).then((c) => c.put(request, copy))
+                caches.open(STATIC_CACHE).then((c) => c.put(request, copy)).then(() => trimCache(STATIC_CACHE, 200))
               }
               return res
             })

@@ -65,6 +65,12 @@ export interface PaymentGatewayAdapter {
     shopName: string
     customerName: string
     customerPhone: string
+    /**
+     * The gateway order this shop order already has. A retry must REUSE it instead of opening a second one: a gateway
+     * order accepts only one successful payment, so a customer can never pay one shop order twice (two open sessions
+     * could both be paid). Throws ALREADY_PAID_AT_GATEWAY when that order was already paid.
+     */
+    reuseGatewayOrderId?: string | null
   }): Promise<GatewayClientSession>
   verifyClientPayment(input: {
     expectedGatewayOrderId: string
@@ -95,6 +101,9 @@ function razorpayBasicAuth(keyId: string, keySecret: string): string {
   return `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`
 }
 
+/** Razorpay calls run after stock is reserved, so a hung request must fail fast and let the caller cancel the order. */
+const RAZORPAY_TIMEOUT_MS = 8000
+
 const razorpayAdapter: PaymentGatewayAdapter = {
   provider: "razorpay",
 
@@ -109,8 +118,37 @@ const razorpayAdapter: PaymentGatewayAdapter = {
       throw new Error("GATEWAY_UNAVAILABLE")
     }
     const amountPaise = Math.round(input.amountInr * 100)
+    const base = {
+      provider: "razorpay" as const,
+      currency: "INR" as const,
+      keyId,
+      orderCode: input.orderCode,
+      shopName: input.shopName,
+      customerName: input.customerName,
+      customerPhone: input.customerPhone,
+    }
+    if (input.reuseGatewayOrderId) {
+      const existing = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(input.reuseGatewayOrderId)}`, {
+        method: "GET",
+        signal: AbortSignal.timeout(RAZORPAY_TIMEOUT_MS),
+        headers: { Authorization: razorpayBasicAuth(keyId, keySecret) },
+      })
+      if (!existing.ok) throw new Error("GATEWAY_UNAVAILABLE")
+      const order = (await existing.json()) as { id?: string; amount?: number; currency?: string; status?: string }
+      if (order.id === input.reuseGatewayOrderId && order.status === "paid") throw new Error("ALREADY_PAID_AT_GATEWAY")
+      if (
+        order.id === input.reuseGatewayOrderId &&
+        (order.status === "created" || order.status === "attempted") &&
+        order.currency === "INR" &&
+        Number(order.amount) === amountPaise
+      ) {
+        return { ...base, gatewayOrderId: order.id, amountPaise }
+      }
+      // Anything else (the total changed since, unknown status): fall through and open a fresh gateway order.
+    }
     const res = await fetch("https://api.razorpay.com/v1/orders", {
       method: "POST",
+      signal: AbortSignal.timeout(RAZORPAY_TIMEOUT_MS),
       headers: {
         Authorization: razorpayBasicAuth(keyId, keySecret),
         "Content-Type": "application/json",
@@ -129,17 +167,7 @@ const razorpayAdapter: PaymentGatewayAdapter = {
     if (!data.id) {
       throw new Error("GATEWAY_UNAVAILABLE")
     }
-    return {
-      provider: "razorpay",
-      gatewayOrderId: data.id,
-      amountPaise: Number(data.amount ?? amountPaise),
-      currency: "INR",
-      keyId,
-      orderCode: input.orderCode,
-      shopName: input.shopName,
-      customerName: input.customerName,
-      customerPhone: input.customerPhone,
-    }
+    return { ...base, gatewayOrderId: data.id, amountPaise: Number(data.amount ?? amountPaise) }
   },
 
   async verifyClientPayment(input) {
@@ -157,6 +185,7 @@ const razorpayAdapter: PaymentGatewayAdapter = {
 
     const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(input.paymentId)}`, {
       method: "GET",
+      signal: AbortSignal.timeout(RAZORPAY_TIMEOUT_MS),
       headers: { Authorization: razorpayBasicAuth(keyId, keySecret) },
     })
     if (!res.ok) {

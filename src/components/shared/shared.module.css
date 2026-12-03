@@ -30,10 +30,6 @@
 .copyBtnCopied { color: var(--success); }
 .copyableRefWrap { display: inline-flex; max-width: 100%; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 4px; vertical-align: middle; }
 .copyableRefWrap .refMonoText { word-break: break-all; font-family: var(--font-mono); }
-.refreshBtn { display: inline-flex; height: var(--controlHSm); align-items: center; justify-content: center; text-align: center; gap: 8px; border-radius: var(--radiusControlSm); border: 1px solid var(--input); background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--foreground); transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1); }
-.refreshBtn:hover { background-color: var(--card); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); color: var(--primary); transform: translateY(-1px); box-shadow: var(--store-elevation-md); }
-.refreshBtn:active { transform: scale(0.98); }
-.refreshBtn:disabled { opacity: 0.7; }
 .readMoreCollapsible { position: relative; overflow: hidden; transition: max-height 500ms ease-out; }
 .readMoreCollapsed { max-height: 152px; }
 .readMoreExpanded { max-height: 3200px; }
@@ -149,7 +145,6 @@
 .shippingDl .shippingRowWithAction { padding-right: 52px; }
 .shippingRow .shippingDt { display: flex; min-width: 84px; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap; color: var(--muted-foreground); }
 .shippingRow .shippingDd { margin: 0; min-width: 0; flex: 1 1 auto; font-weight: 500; overflow-wrap: anywhere; color: var(--foreground); }
-.shippingDd .shippingEstNote { font-weight: 400; color: var(--muted-foreground); }
 .shippingRow .trackingMonoDd { margin: 0; display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 4px; font-family: var(--font-mono); font-weight: 600; color: var(--foreground); }
 .trackingMonoDd .trackingBreak { min-width: 0; word-break: break-all; }
 .trackingMonoDd .compactCopyBtn { width: 22px; height: 22px; flex-shrink: 0; }
@@ -207,10 +202,6 @@
 :global(.dark) .themeToggleBtn .sunSvg { transform: scale(0) rotate(-90deg); }
 .themeToggleBtn .moonSvg { position: absolute; width: 18px; height: 18px; transform: scale(0) rotate(90deg); transition: transform 150ms ease; }
 :global(.dark) .themeToggleBtn .moonSvg { transform: scale(1) rotate(0deg); }
-.themeSegmentedGroup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 12px; border: 1px solid var(--border); background-color: var(--secondary); padding: 4px; }
-.themeSegmentedGroup .segmentBtn { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; border: 0; background: transparent; padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
-.themeSegmentedGroup .segmentBtn:hover { color: var(--foreground); }
-.themeSegmentedGroup .segmentBtnActive { background-color: var(--card); font-weight: 600; color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color-soft), 0 0 0 1px var(--border); }
 .themeSettingCard { display: flex; flex-direction: column; gap: 12px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 20px; box-shadow: var(--store-elevation-sm); }
 .themeSettingCard .settingTextCol { display: flex; flex-direction: column; gap: 2px; }
 .settingTextCol .settingTitle { margin: 0; font-family: var(--font-sans); font-size: 16px; font-weight: 600; color: var(--foreground); }
@@ -241,15 +232,10 @@
 .theadRow .thMiddleRight { padding: 12px 8px; text-align: right; font-weight: 600; }
 .theadRow .thRight { padding: 12px 0 12px 8px; text-align: right; font-weight: 600; }
 .invoiceTable .tbodyRow { border-bottom: 1px solid var(--border); }
-.invoiceTable .tbodyPromoRow { border-bottom: 1px solid var(--border); color: var(--tone-success-fg-strong); }
 .invoiceTable .tdLeft { padding: 12px 8px 12px 0; }
 .tdLeft .invoiceVariantNote { color: var(--muted-foreground); font-size: 13px; }
-.invoiceTable .tdLeftMedium { padding: 12px 8px 12px 0; font-weight: 500; }
 .invoiceTable .tdMiddleNum { padding: 12px 8px; text-align: right; font-variant-numeric: tabular-nums; }
 .invoiceTable .tdRightNum { padding: 12px 0 12px 8px; text-align: right; font-variant-numeric: tabular-nums; }
-.invoiceTable .tdRightBoldNum { padding: 12px 0 12px 8px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-.invoiceTable .tfootTh { padding: 16px 8px 0 0; text-align: right; font-size: 16px; font-weight: 600; }
-.invoiceTable .tfootTd { padding: 16px 0 0 8px; text-align: right; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .invoiceArticle .invoiceSummaryWrap { margin-top: 20px; display: flex; justify-content: flex-end; }
 .invoiceSummaryWrap .invoiceSummaryBox { margin: 0; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 8px; border: 0; border-radius: 0; padding: 0; box-shadow: none; font-size: 14px; }
 .invoiceSummaryBox .summaryRow { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; color: var(--foreground); }
@@ -262,11 +248,6 @@
 .summaryRowPromo .summaryValueBold { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .summaryGrandTotalRow .summaryGrandTotalLabel { margin: 0; font-size: 15px; font-weight: 700; }
 .summaryGrandTotalRow .summaryGrandTotalValue { margin: 0; text-align: right; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.invoiceArticle .gstSection { margin-top: 20px; border-radius: 12px; border: 1px solid var(--border); padding: 16px; font-size: 14px; }
-.gstSection .gstRow { margin: 0; display: flex; justify-content: space-between; gap: 16px; }
-.gstSection .gstRowTop { margin: 4px 0 0 0; display: flex; justify-content: space-between; gap: 16px; }
-.gstSection .tabularSpan { font-variant-numeric: tabular-nums; }
-.gstSection .gstFootnote { margin: 8px 0 0 0; font-size: 12px; color: var(--muted-foreground); }
 .invoiceArticle .nonGstNote { margin: 20px 0 0 0; font-size: 12px; color: var(--muted-foreground); }
 .invoiceArticle .invoiceFooter { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px; text-align: center; font-size: 12px; color: var(--muted-foreground); }
 /* Section: Badges, Busy Overlay, Success Tick, Confirm Dialog, Route Progress & Skeletonize */

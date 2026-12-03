@@ -2,8 +2,8 @@
 
 import Link from "next/link"
 import { useMemo, useState } from "react"
-import { DashboardCard } from "@/components/admin/dashboard/dashboard-card"
 import { SelectField } from "@/components/form"
+import { DashboardCard } from "@/components/admin/dashboard/dashboard-card"
 import { ProductImage } from "@/components/store/product-image"
 import type { TopProduct } from "@/features/orders/admin-queries"
 import { formatPrice } from "@/lib/format"
@@ -73,11 +73,11 @@ export function TopProductsCard({ products }: { products: TopProduct[] }) {
             <SelectField
               label="Number of products"
               hideLabel
-              pill
               value={String(limit)}
               options={LIMIT_OPTIONS.map((n) => ({ value: String(n), label: `Top ${n}` }))}
               onValueChange={(next) => setLimit(Number(next) as Limit)}
               containerClassName={styles.limitSelect}
+              className={styles.limitTrigger}
             />
           </div>
           <ol className={styles.productList}>

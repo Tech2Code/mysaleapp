@@ -13,7 +13,7 @@
 :root:has([data-slot="admin-layout"]) .adminWell { box-shadow: var(--skField); background-image: var(--skWell); }
 :root:has([data-slot="admin-layout"]) [class*="adminTopbar"] { background-image: var(--skRaise); box-shadow: inset 0 -1px 0 var(--skInsetShade), 0 4px 10px -6px var(--skLo); }
 :root:has([data-slot="admin-layout"]) [class*="sidebarBody"] { background-image: var(--skRaise); box-shadow: inset -1px 0 0 var(--skInsetShade), inset 1px 0 0 var(--skHi); }
-:root:has([data-slot="admin-layout"]) [class*="navItemActive"] { background-image: var(--skWell); box-shadow: var(--skField); }
+:root:has([data-slot="admin-layout"]) [class*="navItemActive"], :root:has([data-slot="admin-layout"]) [class*="settingsNavBtnActive"] { background-image: linear-gradient(180deg, color-mix(in oklab, var(--primary) 14%, var(--card)) 0%, color-mix(in oklab, var(--primary) 8%, var(--card)) 100%); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent), inset 0 1px 0 var(--skHi), 0 2px 4px -1px var(--skLo); }
 :root:has([data-slot="admin-layout"]) [data-slot="table-header"] { background-image: var(--skRaise); box-shadow: inset 0 -1px 0 var(--skInsetShade); }
 
 /* Section: Buttons (glossy raised keys, press = sunken) */
@@ -40,6 +40,7 @@
 /* Section: Fields (sunken wells) */
 :root:has([data-slot="admin-layout"]) [data-slot="input"], :root:has([data-slot="admin-layout"]) [data-slot="textarea"], :root:has([data-slot="admin-layout"]) [class*="selectTrigger"], :root:has([data-slot="admin-layout"]) [class*="searchInputBase"] { background-image: var(--skWell); box-shadow: var(--skField); }
 :root:has([data-slot="admin-layout"]) [data-slot="input"]:focus-visible, :root:has([data-slot="admin-layout"]) [data-slot="textarea"]:focus-visible, :root:has([data-slot="admin-layout"]) [class*="selectTrigger"]:focus-visible, :root:has([data-slot="admin-layout"]) [class*="selectTrigger"][data-popup-open], :root:has([data-slot="admin-layout"]) [class*="searchInputBase"]:focus-visible { box-shadow: var(--skField), var(--focusRing); }
+:root:has([data-slot="admin-layout"]) [class*="limitTrigger"] { background-image: none; box-shadow: none; }
 
 /* Section: Switch (recessed track, metal-like thumb) */
 :root:has([data-slot="admin-layout"]) [data-slot="switch"] { box-shadow: inset 0 2px 4px var(--skLoDeep), 0 1px 0 var(--skHiSoft); }

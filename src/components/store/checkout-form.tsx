@@ -485,7 +485,7 @@ export function CheckoutForm({
         setOffers(res.offers)
         setOffersToday(res.today)
       })
-      .catch(() => {})
+      .catch(() => toast.error("Couldn't load offers right now. You can still enter a promo code.", { id: "offers-load" }))
     return () => {
       cancelled = true
     }

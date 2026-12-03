@@ -28,17 +28,23 @@ export async function GET(request: NextRequest) {
   const oauthError = searchParams.get("error")
   const errorCode = searchParams.get("error_code")
   const errorDescription = (searchParams.get("error_description") ?? "").toLowerCase()
-  const recoveryIntent = request.cookies.get("kk_recovery_intent")?.value
   const next = safeNextPath(searchParams.get("next"), "/")
   const nextPathname = next.split("?")[0]
   const isAdminNext = nextPathname === "/admin" || nextPathname.startsWith("/admin/")
+  // Admin and customer recovery flows use separate cookies so one flow never overwrites or clears the other.
+  const adminIntentCookie = request.cookies.get("kk_recovery_intent_admin")?.value
+  const customerIntentCookie = request.cookies.get("kk_recovery_intent_customer")?.value
+  const recoveryIntent: "admin" | "customer" | undefined = isAdminNext
+    ? adminIntentCookie ? "admin" : undefined
+    : customerIntentCookie ? "customer" : adminIntentCookie ? "admin" : undefined
+  const intentCookieName = recoveryIntent ? `kk_recovery_intent_${recoveryIntent}` : null
   const isCustomerRecovery =
     !isAdminNext &&
     (next.includes("mode=reset-password") || otpType === "recovery" || recoveryIntent === "customer")
 
   const clearIntentAndRedirect = (url: URL) => {
     const res = NextResponse.redirect(url)
-    res.cookies.delete("kk_recovery_intent")
+    if (intentCookieName) res.cookies.delete(intentCookieName)
     return res
   }
 
@@ -64,7 +70,7 @@ export async function GET(request: NextRequest) {
       }
     }
     const response = NextResponse.redirect(targetUrl)
-    response.cookies.delete("kk_recovery_intent")
+    if (intentCookieName) response.cookies.delete(intentCookieName)
     if (mode === "admin-recovery" && userId) {
       response.cookies.set("kk_pw_reset", signPasswordResetCookie("admin", userId), {
         httpOnly: true,
@@ -149,7 +155,7 @@ export async function GET(request: NextRequest) {
 
       if (wantsAdminReset) {
         if (isAdmin !== true || !user) {
-          await supabase.auth.signOut()
+          await supabase.auth.signOut({ scope: "local" })
           return clearIntentAndRedirect(new URL("/admin/login", base))
         }
         return finishSuccess("/admin/reset-password", "admin-recovery", user.id)

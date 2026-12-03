@@ -12,7 +12,7 @@ export async function run(ctx) {
     const S = "refund"
     const PR = await mkProduct("REFUND", 100, 20)
     const x = await newOrder([{ productId: PR.id, quantity: 2 }])
-    const paid = await pay(x)
+    const paid = await pay(x, "shipped") // refunds are refused before dispatch (migration 0043)
     let o = await getOrder(x.id)
     const snap = (q) => JSON.stringify([q.refunded_amount, q.payment_status, q.refunded_at, q.refund_reference])
     let r = await refund(admin, x.id, 50)
@@ -39,14 +39,14 @@ export async function run(ctx) {
     rec(S, "second full refund -> NOT_PAID", has(r, "NOT_PAID"), msg(r))
     const u = await newOrder([{ productId: PR.id, quantity: 1 }])
     r = await refund(admin, u.id, 10)
-    rec(S, "unpaid order -> NOT_PAID", has(r, "NOT_PAID"), msg(r))
+    rec(S, "unpaid, not dispatched order -> REFUND_BEFORE_DISPATCH", has(r, "REFUND_BEFORE_DISPATCH"), msg(r))
     const c = await newOrder([{ productId: PR.id, quantity: 1 }])
     await pay(c)
     await admin.from("orders").update({ status: "cancelled", cancelled_by: "admin", cancel_reason: MARK, cancelled_at: new Date().toISOString() }).eq("id", c.id)
     r = await refund(admin, c.id, null, "cancelled")
     rec(S, "a cancelled but paid order can be refunded", !r.error && r.data.fullyRefunded === true, msg(r))
     const l = await newOrder([{ productId: PR.id, quantity: 1 }])
-    await pay(l)
+    await pay(l, "shipped")
     r = await refund(admin, l.id, 10, null, "R".repeat(100), "N".repeat(400))
     o = await getOrder(l.id)
     rec(S, "reference truncated to 60 and note to 300 characters", !r.error && o.refund_reference?.length === 60 && o.payment_note?.length === 300, msg(r))
@@ -90,19 +90,19 @@ export async function run(ctx) {
     rec(S, "anon record_order_return rejected", !!r.error, msg(r))
     r = await ret(x.id, [it(P1, true, 2), it(P2, true, 1)], true)
     ob = await getOrder(x.id)
-    rec(S, "returning everything with refund -> refunded, refunded_amount = paid", !r.error && ob.payment_status === "refunded" && eqn(ob.refunded_amount, T), { err: msg(r), ps: ob.payment_status, ra: ob.refunded_amount, T })
+    rec(S, "returning everything with refund -> refunded, refunded_amount = items only (delivery charges are never refunded)", !r.error && ob.payment_status === "refunded" && eqn(ob.refunded_amount, 700) && Number(ob.refunded_amount) < T, { err: msg(r), ps: ob.payment_status, ra: ob.refunded_amount, T })
 
     // goodwill refund first, then item refunds: capped at what was paid
     x = await newOrder([{ productId: P1.id, quantity: 1 }, { productId: P2.id, quantity: 1 }])
-    const paidA = await pay(x)
+    const paidA = await pay(x, "shipped")
     await refund(admin, x.id, 100)
-    await deliver(x.id)
+    await admin.from("orders").update({ status: "delivered" }).eq("id", x.id)
     r = await ret(x.id, [it(P1)], true)
     ob = await getOrder(x.id)
     rec(S, "item refund after a goodwill refund adds up (100 + 100 = 200)", !r.error && ob.payment_status === "paid" && eqn(ob.refunded_amount, 200), msg(r) || r.data)
     r = await ret(x.id, [it(P2)], true)
     ob = await getOrder(x.id)
-    rec(S, "last item -> refunded, refunded_amount = paid", !r.error && r.data.fullyRefunded === true && ob.payment_status === "refunded" && eqn(ob.refunded_amount, paidA), msg(r) || r.data)
+    rec(S, "last item -> refunded, refunded_amount = all items (100 + 100 + 100 = 300, charges kept)", !r.error && r.data.fullyRefunded === true && ob.payment_status === "refunded" && eqn(ob.refunded_amount, 300) && Number(ob.refunded_amount) <= paidA, msg(r) || r.data)
 
     // refund = false leaves money alone; refund_amount recorded per refunded return
     x = await newOrder([{ productId: P1.id, quantity: 2 }, { productId: P2.id, quantity: 1 }])
@@ -202,11 +202,15 @@ export async function run(ctx) {
     rec(S, "bad bucket -> BAD_BUCKET", has(r, "BAD_BUCKET"), msg(r))
 
     const compute = async (s, e, ps, pe, bucket) => {
-      const all = (await admin.from("orders").select("id,status,payment_status,items,created_at,total,subtotal,refunded_amount").limit(100000)).data
-      const rets = (await admin.from("order_returns").select("order_id,items")).data
+      const all = (await admin.from("orders").select("id,status,payment_status,items,created_at,total,subtotal,refunded_amount,payment_amount,discount_amount").limit(100000)).data
+      const rets = (await admin.from("order_returns").select("order_id,items,resolution_type")).data
       const inR = (o, a, b) => new Date(o.created_at) >= a && new Date(o.created_at) < b
-      const net = (o) => Math.max(Number(o.total ?? o.subtotal) - Number(o.refunded_amount || 0), 0)
+      // what the shop kept: the amount paid minus refunds. Items-only refunds leave the delivery charges behind, so a
+      // fully refunded order still counts as revenue for those charges (same rule as dashboard_stats).
+      const paidAmt = (o) => Number(o.payment_amount) || Number(o.total ?? o.subtotal)
+      const net = (o) => Math.max(paidAmt(o) - Number(o.refunded_amount || 0), 0)
       const paid = (o) => o.status !== "cancelled" && o.payment_status === "paid"
+      const hasRev = (o) => o.status !== "cancelled" && (o.payment_status === "paid" || (o.payment_status === "refunded" && net(o) > 0))
       const sum = (xs) => xs.reduce((a, o) => a + net(o), 0)
       const cur = all.filter((o) => inR(o, s, e))
       const prev = ps ? all.filter((o) => inR(o, ps, pe)) : []
@@ -217,16 +221,28 @@ export async function run(ctx) {
         const d = new Date(new Date(o.created_at).getTime() + 5.5 * 36e5).toISOString() // India time
         const k = bucket === "month" ? d.slice(0, 7) : d.slice(0, 10)
         const b = (buckets[k] ||= { revenue: 0, orders: 0 })
-        if (paid(o)) b.revenue += net(o)
+        if (hasRev(o)) b.revenue += net(o)
         if (o.status !== "cancelled") b.orders++
       })
+      // top products: units kept (sold minus returned, exchanges excluded) x unit price, scaled to what was really paid
+      // for the items (discounts come off every line in proportion, charges are not part of an item's revenue)
       const lines = {}
-      const paidIds = new Set(cur.filter(paid).map((o) => o.id))
-      cur.filter(paid).forEach((o) => o.items.forEach((i) => { const l = (lines[i.productId] ||= { qty: 0, rev: 0 }); l.qty += i.quantity; l.rev += Number(i.price) * i.quantity }))
-      const back = {}
-      rets.filter((q) => paidIds.has(q.order_id)).forEach((q) => q.items.forEach((i) => (back[i.productId] = (back[i.productId] || 0) + i.quantity)))
-      const top = Object.entries(lines).map(([pid, l]) => ({ pid, qty: l.qty - (back[pid] || 0), rev: l.rev - (back[pid] || 0) * (l.rev / l.qty) })).filter((t) => t.qty > 0).sort((a, b) => b.rev - a.rev)
-      return { rev: sum(cur.filter(paid)), orders: cur.filter((o) => o.status !== "cancelled").length, paid: cur.filter(paid).length, prevRev: sum(prev.filter(paid)), prevOrders: prev.filter((o) => o.status !== "cancelled").length, byStatus, buckets, top }
+      cur.filter(paid).forEach((o) => {
+        const gross = o.items.reduce((a, i) => a + Number(i.price) * i.quantity, 0)
+        const itemsNet = Math.min(Math.max(gross - Number(o.discount_amount || 0), 0), paidAmt(o))
+        const perProduct = {}
+        o.items.forEach((i) => { const p = (perProduct[i.productId] ||= { qty: 0, unit: 0 }); p.qty += i.quantity; p.unit = Math.max(p.unit, Number(i.price)) })
+        const back = {}
+        rets.filter((q) => q.order_id === o.id && (q.resolution_type ?? "refund") !== "exchange").forEach((q) => q.items.forEach((i) => (back[i.productId] = (back[i.productId] || 0) + i.quantity)))
+        for (const [pid, p] of Object.entries(perProduct)) {
+          const kept = Math.max(p.qty - (back[pid] || 0), 0)
+          const l = (lines[pid] ||= { qty: 0, rev: 0 })
+          l.qty += kept
+          l.rev += gross > 0 ? Math.round(kept * p.unit * (itemsNet / gross) * 100) / 100 : 0
+        }
+      })
+      const top = Object.entries(lines).map(([pid, l]) => ({ pid, qty: l.qty, rev: l.rev })).filter((t) => t.qty > 0).sort((a, b) => b.rev - a.rev || (a.pid < b.pid ? -1 : 1))
+      return { rev: sum(cur.filter(hasRev)), orders: cur.filter((o) => o.status !== "cancelled").length, paid: cur.filter(paid).length, prevRev: sum(prev.filter(hasRev)), prevOrders: prev.filter((o) => o.status !== "cancelled").length, byStatus, buckets, top }
     }
     const check = async (label, s, e, ps, pe, bucket) => {
       const res = await call(admin, s, e, ps, pe, bucket)
@@ -246,9 +262,9 @@ export async function run(ctx) {
         const b = x.buckets[k] || { revenue: 0, orders: 0 }
         if (!eqn(a.revenue, b.revenue) || a.orders != b.orders) probs.push(["bucket " + k, a, b])
       }
-      const t5 = x.top.slice(0, 5)
+      const t5 = x.top.slice(0, 20) // dashboard_stats returns the top 20 (migration 0079)
       if (d.topProducts.length !== t5.length) probs.push(["top length", d.topProducts.length, t5.length])
-      d.topProducts.forEach((t, i) => { if (!t5[i] || !eqn(t.revenue, t5[i].rev) || t.quantity != t5[i].qty) probs.push(["top" + i, { q: t.quantity, r: t.revenue }, t5[i]]) })
+      d.topProducts.forEach((t, i) => { if (!t5[i] || Math.abs(Number(t.revenue) - t5[i].rev) > 0.02 || t.quantity != t5[i].qty) probs.push(["top" + i, { q: t.quantity, r: t.revenue }, t5[i]]) })
       rec(S, label, probs.length === 0, probs)
     }
     await check("day buckets, last 30 days + previous 30", start, end, prevStart, start, "day")

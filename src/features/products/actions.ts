@@ -119,19 +119,11 @@ export async function saveProduct(
 
   const insertPayload = toRowWithStock(parsed.data)
   if (!id) {
-    let { data, error } = await supabase
+    const { data, error } = await supabase
       .from("products")
       .insert(insertPayload)
       .select("id, stock")
       .single<{ id: string; stock: number }>()
-    // Backward-compatible fallback if migration 0069 (variants column) is not yet pushed and no variants were added
-    if (error && parsed.data.variants.length === 0 && /variants/i.test(error.message)) {
-      const { variants: _ignored, ...fallbackInsert } = insertPayload
-      void _ignored
-      const retry = await supabase.from("products").insert(fallbackInsert).select("id, stock").single<{ id: string; stock: number }>()
-      data = retry.data
-      error = retry.error
-    }
     if (error || !data) return fail(friendlyDbError(error?.message ?? "", error?.code))
     await logAdminAction(supabase, {
       actorId: auth.user.id,
@@ -144,57 +136,54 @@ export async function saveProduct(
     return { ok: true, data: { id: data.id, stock: data.stock } }
   }
 
-  const { data: before } = await supabase
-    .from("products")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle<Record<string, unknown> & { images: string[]; variants?: { id?: string; stock?: number }[] | null }>()
-
-  const updatePayload = toRow(parsed.data)
-  const hasVariants = parsed.data.variants.length > 0
-  const prevVariants = Array.isArray(before?.variants) ? before.variants : []
-  const prevStockByVariant = new Map(
-    prevVariants.filter((v): v is { id: string; stock?: number } => typeof v?.id === "string").map((v) => [v.id, Number(v.stock ?? 0)])
-  )
-
-  // Preserve live DB variant stock on the metadata UPDATE so concurrent customer orders are never overwritten;
-  // per-variant stock deltas are applied atomically via `adjust_product_variant_stock` right below.
+  type BeforeRow = Record<string, unknown> & { images: string[]; updated_at?: string; variants?: { id?: string; stock?: number }[] | null }
+  // The variants JSON is written whole, so a customer order between our read and our write would be overwritten.
+  // products.updated_at moves on every update (trigger), so the write only applies if it is still the value we read; else re-read and retry.
+  let before: BeforeRow | null = null
+  let updatePayload: ReturnType<typeof toRow> = toRow(parsed.data)
+  let prevStockByVariant = new Map<string, number>()
   const variantDeltas: Record<string, number> = {}
-  if (hasVariants) {
-    updatePayload.variants = parsed.data.variants.map((vr) => {
-      const expectedVarStock = expectedVariantStocks?.[vr.id]
-      const liveVarStock = prevStockByVariant.get(vr.id)
-      const normalized = {
-        ...vr,
-        compareAtPrice: vr.compareAtPrice ?? null,
-        sku: vr.sku ?? null,
-      }
-      if (liveVarStock !== undefined && Number.isInteger(expectedVarStock)) {
-        const d = vr.stock - (expectedVarStock as number)
-        if (d !== 0) variantDeltas[vr.id] = d
-        return { ...normalized, stock: liveVarStock }
-      }
-      return normalized
-    })
+  const hasVariants = parsed.data.variants.length > 0
+  let data: { id: string; stock: number } | null = null
+  for (let attempt = 0; attempt < 4 && !data; attempt++) {
+    const read = await supabase.from("products").select("*").eq("id", id).maybeSingle<BeforeRow>()
+    before = read.data
+    updatePayload = toRow(parsed.data)
+    const prevVariants = Array.isArray(before?.variants) ? before.variants : []
+    prevStockByVariant = new Map(
+      prevVariants.filter((v): v is { id: string; stock?: number } => typeof v?.id === "string").map((v) => [v.id, Number(v.stock ?? 0)])
+    )
+    for (const k of Object.keys(variantDeltas)) delete variantDeltas[k]
+    // Preserve live DB variant stock on the metadata UPDATE; per-variant stock deltas are applied atomically via
+    // `adjust_product_variant_stock` right below.
+    if (hasVariants) {
+      updatePayload.variants = parsed.data.variants.map((vr) => {
+        const expectedVarStock = expectedVariantStocks?.[vr.id]
+        const liveVarStock = prevStockByVariant.get(vr.id)
+        const normalized = { ...vr, compareAtPrice: vr.compareAtPrice ?? null, sku: vr.sku ?? null }
+        if (liveVarStock !== undefined && Number.isInteger(expectedVarStock)) {
+          const d = vr.stock - (expectedVarStock as number)
+          if (d !== 0) variantDeltas[vr.id] = d
+          return { ...normalized, stock: liveVarStock }
+        }
+        return normalized
+      })
+    }
+    // Only the columns that changed are written (stock is applied separately as a delta, see below).
+    const patch = changedColumns(updatePayload, before)
+    if (Object.keys(patch).length === 0) {
+      const r = await supabase.from("products").select("id, stock").eq("id", id).single<{ id: string; stock: number }>()
+      if (r.error || !r.data) return fail(friendlyDbError(r.error?.message ?? "", r.error?.code))
+      data = r.data
+      break
+    }
+    let q = supabase.from("products").update(patch).eq("id", id)
+    if (hasVariants && before?.updated_at) q = q.eq("updated_at", before.updated_at)
+    const r = await q.select("id, stock").maybeSingle<{ id: string; stock: number }>()
+    if (r.error) return fail(friendlyDbError(r.error.message, r.error.code))
+    data = r.data // null = someone changed the row meanwhile: loop again
   }
-
-  // Only the columns that changed are written (stock is applied separately as a delta, see below).
-  const patch = changedColumns(updatePayload, before)
-  let { data, error } =
-    Object.keys(patch).length > 0
-      ? await supabase.from("products").update(patch).eq("id", id).select("id, stock").single<{ id: string; stock: number }>()
-      : await supabase.from("products").select("id, stock").eq("id", id).single<{ id: string; stock: number }>()
-  if (error && !hasVariants && /variants/i.test(error.message)) {
-    const { variants: _ignored, ...fallbackUpdate } = patch
-    void _ignored
-    const retry =
-      Object.keys(fallbackUpdate).length > 0
-        ? await supabase.from("products").update(fallbackUpdate).eq("id", id).select("id, stock").single<{ id: string; stock: number }>()
-        : await supabase.from("products").select("id, stock").eq("id", id).single<{ id: string; stock: number }>()
-    data = retry.data
-    error = retry.error
-  }
-  if (error || !data) return fail(friendlyDbError(error?.message ?? "", error?.code))
+  if (!data) return fail("This product was changed by someone else while you were saving. Please try again.")
 
   const kept = new Set(parsed.data.images)
   const removedPaths = extractStoragePaths((before?.images ?? []).filter((u) => !kept.has(u)))
@@ -210,41 +199,8 @@ export async function saveProduct(
       p_deltas: variantDeltas,
     })
     if (varStockErr) {
-      // Fallback if migration 0077 is not yet applied on the remote DB
-      if (/adjust_product_variant_stock|Could not find the function/i.test(varStockErr.message)) {
-        const mergedVariants = parsed.data.variants.map((vr) => {
-          const liveVarStock = prevStockByVariant.get(vr.id)
-          const d = variantDeltas[vr.id] ?? 0
-          const nextVarStock = liveVarStock !== undefined ? Math.max(0, Math.min(100000, liveVarStock + d)) : vr.stock
-          return { ...vr, stock: nextVarStock }
-        })
-        const { error: fbErr } = await supabase.from("products").update({ variants: mergedVariants }).eq("id", id)
-        if (fbErr) {
-          refreshCatalogue()
-          return fail("Saved, but variant stock could not be synced. Please try again.")
-        }
-        const mergedTotal = mergedVariants.reduce((sum, vr) => sum + vr.stock, 0)
-        const variantDelta = mergedTotal - data.stock
-        appliedStockDelta = variantDelta
-        if (variantDelta !== 0) {
-          const { data: after, error: stockError } = await supabase.rpc("adjust_product_stock", { p_id: id, p_delta: variantDelta })
-          if (stockError) {
-            refreshCatalogue()
-            return fail("Saved, but the stock could not be updated. Please try again.")
-          }
-          stock = Number(after)
-        }
-        const variantRestocked = mergedVariants.some((vr) => {
-          const prev = prevStockByVariant.get(vr.id)
-          return prev !== undefined && prev <= 0 && vr.stock > 0
-        })
-        if ((data.stock <= 0 && stock > 0) || variantRestocked) {
-          await supabase.from("products").update({ restocked_at: new Date().toISOString() }).eq("id", id)
-        }
-      } else {
-        refreshCatalogue()
-        return fail("Saved, but variant stock could not be updated. Please try again.")
-      }
+      refreshCatalogue()
+      return fail("Saved, but variant stock could not be updated. Please try again.")
     } else {
       const nextStock = Number(afterVar)
       appliedStockDelta = nextStock - data.stock
@@ -646,7 +602,7 @@ export async function subscribeStockAlert(
   })
   if (error) {
     if (error.message.includes("ALREADY_IN_STOCK")) {
-      refreshCatalogue()
+      updateTag(CACHE_TAGS.products) // public action: only the product cache, never every page
       return fail("Good news! This item is already back in stock — refresh to order.")
     }
     if (error.message.includes("PRODUCT_NOT_FOUND")) {

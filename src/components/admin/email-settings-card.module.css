@@ -13,9 +13,6 @@
 .emailHeader .statusWarn { background-color: var(--tone-warning-bg-soft); color: var(--tone-warning-fg-strong); }
 .statusBadge .statusDot { width: 7px; height: 7px; border-radius: 9999px; background-color: currentColor; }
 /* Alerts & Notices */
-.emailSection .migrationBanner { display: flex; align-items: flex-start; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 12px 14px; font-size: 13px; line-height: 19px; color: var(--tone-warning-fg-strong); }
-.migrationBanner .bannerIcon { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
-.migrationBanner .inlineCode { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
 /* Form Layout */
 .emailSection .emailForm { display: flex; flex-direction: column; gap: 16px; }
 .emailForm .fieldsGrid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); column-gap: 18px; row-gap: 4px; }
