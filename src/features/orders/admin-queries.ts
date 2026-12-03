@@ -3,6 +3,7 @@ import { cache } from "react"
 import { z } from "zod"
 import { requireAdmin } from "@/features/auth/guards"
 import { normalizeIndianPhone } from "@/lib/format"
+import { searchTokens, tokenOrFilter } from "@/lib/search-tokens"
 import { LIMITS } from "@/lib/validation"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { istDayKey, resolveOrderPeriod, type DashboardRange } from "./dashboard-range"
@@ -282,7 +283,10 @@ export async function listOrders(filters: OrderFilters): Promise<{ orders: Order
     if (narrowable) query = narrowByStatusAndPayment(query, filters.status, filters.payment)
 
     if (q) {
-      query = query.or(`order_code.ilike.%${q}%,phone.ilike.%${q}%,customer_name.ilike.%${q}%,payment_reference.ilike.%${q}%`)
+      // every word must match (in any of the fields), so "priya sharma" finds "Priya K Sharma" and dropping a word widens the list
+      for (const token of searchTokens(q)) {
+        query = query.or(tokenOrFilter(token, ["order_code", "phone", "customer_name", "payment_reference"]))
+      }
     } else if (narrowable && (filters.year !== undefined || filters.month !== undefined)) {
       const period = resolveOrderPeriod({ year: filters.year, month: filters.month }, filters.today)
       if (period.startIso && period.endIso) {

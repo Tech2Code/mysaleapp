@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Suspense } from "react"
 import styles from "@/components/admin/admin-core.module.css"
 import { AdminLoginForm } from "@/components/admin/admin-login-form"
+import { AuthFormFallback } from "@/components/admin/auth-form-fallback"
 import { LogoMark } from "@/components/shared/logo"
 import { getStoreSettings } from "@/features/settings/queries"
 import { cn } from "@/lib/utils"
@@ -121,7 +122,7 @@ export default async function AdminLoginPage() {
                 Sign in with your administrator credentials to manage {shop.shopName}.
               </p>
             </div>
-            <Suspense>
+            <Suspense fallback={<AuthFormFallback fields={2} />}>
               <AdminLoginForm />
             </Suspense>
           </div>

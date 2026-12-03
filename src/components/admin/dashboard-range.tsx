@@ -94,6 +94,12 @@ export function DashboardRangeShell({
   return (
     <div className={styles.rangeShell}>
       <div className={cn("adminCard", styles.rangeControlsCard)}>
+        <p className={styles.showingText} aria-live="polite">
+          <CalendarRangeIcon className={styles.calendarIcon} aria-hidden />
+          <span className={styles.showingLabel}>Showing</span>
+          <span className={styles.showingStrong}>{showing}</span>
+        </p>
+        <div className={styles.rangeControls}>
         <SelectField
           label="Financial year"
           hideLabel
@@ -116,7 +122,6 @@ export function DashboardRangeShell({
         />
         {monthSel === "custom" && (
           <div className={styles.customRangeGroup} role="group" aria-label="Custom date range">
-            <CalendarRangeIcon className={styles.calendarIcon} aria-hidden />
             <DateField
               label="From"
               hideLabel
@@ -151,9 +156,7 @@ export function DashboardRangeShell({
             />
           </div>
         )}
-        <p className={styles.showingText} aria-live="polite">
-          Showing: <span className={styles.showingStrong}>{showing}</span>
-        </p>
+        </div>
       </div>
       <div aria-busy={loading}>
         {loading ?<Skeletonize><DashboardBody d={placeholderDashboard()} bucket="day" /></Skeletonize> : children}

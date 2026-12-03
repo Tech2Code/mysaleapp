@@ -91,7 +91,7 @@ export function PromoOffersDialog({
               </button>
             </div>
             {codeError && (
-              <p role="alert" className={styles.codeError}>
+              <p role="alert" data-slot="error-shake" className={styles.codeError}>
                 {codeError}
               </p>
             )}

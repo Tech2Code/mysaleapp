@@ -10,7 +10,6 @@ import { ProfileHub, ProfileSectionShell, ProfileSectionTabs, type ProfileSectio
 import { CustomerOrdersFilterBar, type CustomerOrderFilters, type CustomerOrderRenderItem } from "@/components/account/customer-orders-filter"
 import { CancellationNotice } from "@/components/shared/cancellation-notice"
 import { CopyButton } from "@/components/shared/copy-button"
-import { RefreshButton } from "@/components/shared/refresh-button"
 import { InvoiceDocument } from "@/components/shared/invoice-document"
 import { OrderSummary } from "@/components/shared/order-summary"
 import { OrderTimeline } from "@/components/shared/order-timeline"
@@ -48,31 +47,37 @@ function MyOrderCard({ o, shop }: { o: Order; shop: StoreSettings }) {
       href={`/account/orders/${o.orderCode}`}
       className={styles.myOrderCard}
     >
-      <OrderItemThumbs items={o.items} />
-      <div className={styles.orderMainInfo}>
-        <div className={styles.orderTopRow}>
+      <div className={styles.orderCardHead}>
+        <div className={styles.orderCardId}>
           <span className={styles.orderCodeMono}>{o.orderCode}</span>
-          <OrderStatusBadge status={o.status} returnStage={o.returnStage} paymentStatus={o.paymentStatus} audience="customer" />
+          <span className={styles.orderDateNote}>{formatDate(o.createdAt)}</span>
         </div>
+        <span className={styles.orderTotalAmount}>{formatPrice(o.total)}</span>
+      </div>
+      <div className={styles.orderCardBody}>
+        <OrderItemThumbs items={o.items} size="md" />
         <p className={styles.orderItemsTrunc}>
           {o.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}
         </p>
-        {o.returnStage?.badge && o.returnStage.active && (
-          <p className={styles.returnStageNote}>{o.returnStage.customerDetail}</p>
-        )}
-        <p className={styles.orderDateNote}>{formatDate(o.createdAt)}</p>
-        {isAwaitingPayment(o) && shop.unpaidOrderExpiryHours > 0 && (
-          <p className={styles.deadlineWarning}>
-            {shop.paymentMode === "gateway"
-              ? `Complete payment by ${formatDeadline(paymentDeadline(o.createdAt, shop.unpaidOrderExpiryHours, o.updatedAt)!)} · unpaid orders are cancelled automatically after ${describeHours(shop.unpaidOrderExpiryHours)}`
-              : o.paymentStatus === "failed"
-                ? `Update UTR by ${formatDeadline(paymentDeadline(o.createdAt, shop.unpaidOrderExpiryHours, o.updatedAt)!)} · orders with a rejected payment are cancelled automatically after ${describeHours(shop.unpaidOrderExpiryHours)}`
-                : `Submit UTR by ${formatDeadline(paymentDeadline(o.createdAt, shop.unpaidOrderExpiryHours, o.updatedAt)!)} · unpaid orders are cancelled automatically after ${describeHours(shop.unpaidOrderExpiryHours)}`}
-          </p>
-        )}
       </div>
-      <span className={styles.orderTotalAmount}>{formatPrice(o.total)}</span>
-      <ChevronRightIcon className={styles.chevronSvg} />
+      {o.returnStage?.badge && o.returnStage.active && (
+        <p className={styles.returnStageNote}>{o.returnStage.customerDetail}</p>
+      )}
+      {isAwaitingPayment(o) && shop.unpaidOrderExpiryHours > 0 && (
+        <p className={styles.deadlineWarning}>
+          {shop.paymentMode === "gateway"
+            ? `Complete payment by ${formatDeadline(paymentDeadline(o.createdAt, shop.unpaidOrderExpiryHours, o.updatedAt)!)} · unpaid orders are cancelled automatically after ${describeHours(shop.unpaidOrderExpiryHours)}`
+            : o.paymentStatus === "failed"
+              ? `Update UTR by ${formatDeadline(paymentDeadline(o.createdAt, shop.unpaidOrderExpiryHours, o.updatedAt)!)} · orders with a rejected payment are cancelled automatically after ${describeHours(shop.unpaidOrderExpiryHours)}`
+              : `Submit UTR by ${formatDeadline(paymentDeadline(o.createdAt, shop.unpaidOrderExpiryHours, o.updatedAt)!)} · unpaid orders are cancelled automatically after ${describeHours(shop.unpaidOrderExpiryHours)}`}
+        </p>
+      )}
+      <div className={styles.orderCardFoot}>
+        <OrderStatusBadge status={o.status} returnStage={o.returnStage} paymentStatus={o.paymentStatus} audience="customer" />
+        <span className={styles.viewDetailsHint} aria-hidden="true">
+          View details <ChevronRightIcon className={styles.viewDetailsIcon} />
+        </span>
+      </div>
     </Link>
   )
 }
@@ -219,20 +224,14 @@ export function MyOrderView({
       </Link>
       <div className={styles.orderDetailStack}>
         <div className={styles.orderHeaderCard}>
-          <div>
+          <div className={styles.headerMain}>
             <div className={styles.codeRow}>
               <h2 className={styles.codeHeading}>{order.orderCode}</h2>
               <CopyButton value={stripOrderPrefix(order.orderCode, shop.orderCodePrefix)} label="Order code" />
             </div>
             <p className={styles.placedSubtext}>Placed on {formatDate(order.createdAt)}</p>
           </div>
-          <div className={styles.headerActionsGroup}>
-            <RefreshButton />
-            {order.status !== "cancelled" && (
-              <Link href={`/account/orders/${order.orderCode}/invoice`} className={styles.invoicePillLink}>
-                <ReceiptTextIcon className={styles.icon16} /> Invoice
-              </Link>
-            )}
+          <div className={styles.headerBadge}>
             <OrderStatusBadge status={order.status} returnStage={order.returnStage} paymentStatus={order.paymentStatus} audience="customer" className={styles.badgeTextSm} pulse alwaysShow />
           </div>
           <p className={styles.statusDescriptionLine}>
@@ -240,6 +239,13 @@ export function MyOrderView({
               canRequestAgain: order.status === "delivered" ? canRequestAgain(order.returnRequests, win.open) : undefined,
             })}
           </p>
+          {order.status !== "cancelled" && (
+            <div className={styles.headerActionsGroup}>
+              <Link href={`/account/orders/${order.orderCode}/invoice`} className={styles.invoicePillLink}>
+                <ReceiptTextIcon className={styles.icon16} /> Invoice
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Progress gets the wide column; what you ordered + what you paid sits beside it. */}

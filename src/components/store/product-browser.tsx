@@ -368,9 +368,9 @@ function ProductBrowserBody({
                     return Number(b.isFeatured) - Number(a.isFeatured)
                   })
                   .slice(0, PRODUCTS_PER_PAGE)
-                  .map((p, i) => (
+                  .map((p) => (
                     <div key={p.id}>
-                      <ProductCard product={p} priority={i < 4} />
+                      <ProductCard product={p} />
                     </div>
                   ))
               })()}
@@ -381,9 +381,9 @@ function ProductBrowserBody({
             {pageTransitioning ? (
               <Skeletonize>
                 <div className={styles.browserGrid}>
-                  {paginatedProducts.map((p, i) => (
+                  {paginatedProducts.map((p) => (
                     <div key={p.id}>
-                      <ProductCard product={p} priority={i < 4} />
+                      <ProductCard product={p} />
                     </div>
                   ))}
                 </div>

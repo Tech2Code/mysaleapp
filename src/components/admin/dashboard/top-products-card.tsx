@@ -1,7 +1,9 @@
 "use client"
 
+import Link from "next/link"
 import { useMemo, useState } from "react"
 import { DashboardCard } from "@/components/admin/dashboard/dashboard-card"
+import { SelectField } from "@/components/form"
 import { ProductImage } from "@/components/store/product-image"
 import type { TopProduct } from "@/features/orders/admin-queries"
 import { formatPrice } from "@/lib/format"
@@ -68,16 +70,20 @@ export function TopProductsCard({ products }: { products: TopProduct[] }) {
         <>
           <div className={styles.filterBar}>
             <Segmented label="Rank products by" value={sort} options={SORT_OPTIONS} onChange={setSort} />
-            <Segmented
+            <SelectField
               label="Number of products"
-              value={limit}
-              options={LIMIT_OPTIONS.map((n) => ({ value: n, label: `Top ${n}` }))}
-              onChange={setLimit}
+              hideLabel
+              pill
+              value={String(limit)}
+              options={LIMIT_OPTIONS.map((n) => ({ value: String(n), label: `Top ${n}` }))}
+              onValueChange={(next) => setLimit(Number(next) as Limit)}
+              containerClassName={styles.limitSelect}
             />
           </div>
           <ol className={styles.productList}>
             {ranked.map((p, i) => (
-              <li key={p.productId} className={styles.productRow}>
+              <li key={p.productId}>
+                <Link href={`/admin/products/${p.productId}`} className={styles.productRow}>
                 <span className={styles.rankNum}>{i + 1}</span>
                 <span className={styles.thumb}>
                   <ProductImage src={p.image} alt={p.name} sizes="40px" />
@@ -87,6 +93,7 @@ export function TopProductsCard({ products }: { products: TopProduct[] }) {
                   <p className={styles.secondary}>{sort === "revenue" ? `${p.quantity} sold` : formatPrice(p.revenue)}</p>
                 </div>
                 <p className={styles.primary}>{sort === "revenue" ? formatPrice(p.revenue) : `${p.quantity} sold`}</p>
+                </Link>
               </li>
             ))}
           </ol>

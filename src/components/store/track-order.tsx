@@ -28,7 +28,6 @@ import { WhatsAppIcon } from "./brand-icons"
 import { CancellationNotice } from "@/components/shared/cancellation-notice"
 import { CopyButton } from "@/components/shared/copy-button"
 import { CancelOrder } from "./cancel-order"
-import { RefreshButton } from "@/components/shared/refresh-button"
 import { RequestReturn, ReturnRequestsPanel } from "./request-return"
 import { ReturnsList } from "@/components/shared/returns-list"
 import { DeliveryEditor } from "./delivery-editor"
@@ -130,7 +129,6 @@ function TrackResult({
           </p>
         </div>
         <div className={styles.headerBadgesRow}>
-          <RefreshButton onRefresh={() => refetch()} />
           <OrderStatusBadge status={result.status} returnStage={returnStage(stageInputOf(result))} paymentStatus={result.paymentStatus} audience="customer" pulse alwaysShow />
         </div>
       </div>
@@ -454,7 +452,7 @@ function TrackOrderBody({ urlCode }: { urlCode: string }) {
             />
           </div>
           {form.formState.errors.code?.message && (
-            <p id="track-order-code-err" role="alert" className={styles.prefixFieldError}>
+            <p id="track-order-code-err" role="alert" data-slot="error-shake" className={styles.prefixFieldError}>
               {form.formState.errors.code.message}
             </p>
           )}

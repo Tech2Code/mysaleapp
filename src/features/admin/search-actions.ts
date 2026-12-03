@@ -2,6 +2,7 @@
 
 import { assertAdmin } from "@/features/auth/guards"
 import { limited, RATE_LIMIT_MESSAGE } from "@/features/security/rate-limit"
+import { searchTokens, tokenOrFilter } from "@/lib/search-tokens"
 import { getServerSupabase } from "@/lib/supabase/server"
 
 export type AdminSearchOrder = {
@@ -79,31 +80,25 @@ export async function searchAdminGlobal(rawQuery: string): Promise<AdminGlobalSe
   }
 
   const supabase = await getServerSupabase()
-  const pattern = `%${q}%`
+  // every word must match, in any order ("red saree" finds "Saree - Red"); dropping a word widens the results
+  const tokens = searchTokens(q)
+  const matchAll = <T extends { or: (filters: string) => T }>(query: T, columns: string[]): T =>
+    tokens.reduce((acc, token) => acc.or(tokenOrFilter(token, columns)), query)
 
   const [ordersRes, productsRes, categoriesRes, promosRes] = await Promise.all([
-    supabase
-      .from("orders")
-      .select("id, order_code, customer_name, total, status, payment_status")
-      .or(`order_code.ilike.${pattern},customer_name.ilike.${pattern},phone.ilike.${pattern},payment_reference.ilike.${pattern}`)
+    matchAll(
+      supabase.from("orders").select("id, order_code, customer_name, total, status, payment_status"),
+      ["order_code", "customer_name", "phone", "payment_reference"]
+    )
       .order("created_at", { ascending: false })
       .limit(5),
-    supabase
-      .from("products")
-      .select("id, name, slug, price, stock, is_active")
-      .or(`name.ilike.${pattern},slug.ilike.${pattern}`)
+    matchAll(supabase.from("products").select("id, name, slug, price, stock, is_active"), ["name", "slug"])
       .order("created_at", { ascending: false })
       .limit(5),
-    supabase
-      .from("categories")
-      .select("id, name, slug")
-      .or(`name.ilike.${pattern},slug.ilike.${pattern}`)
+    matchAll(supabase.from("categories").select("id, name, slug"), ["name", "slug"])
       .order("name", { ascending: true })
       .limit(4),
-    supabase
-      .from("promo_codes")
-      .select("id, code, discount_type, discount_value, is_active")
-      .or(`code.ilike.${pattern},description.ilike.${pattern}`)
+    matchAll(supabase.from("promo_codes").select("id, code, discount_type, discount_value, is_active"), ["code", "description"])
       .order("created_at", { ascending: false })
       .limit(4),
   ])

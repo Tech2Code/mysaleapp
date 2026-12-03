@@ -52,8 +52,8 @@ export function FieldShell({
       <Label htmlFor={id} className={cn(styles.fieldLabel, hideLabel && styles.srOnly)}>
         {label}
       </Label>
-      {/* The error is positioned against THIS box, so it always sits right under the input itself. */}
-      <div className={cn(styles.controlBox, !hideLabel && styles.controlBoxSpaced)}>
+      {/* The error is positioned against THIS box, so it always sits right under the input itself. It shakes (CSS) each time an error appears. */}
+      <div className={cn(styles.controlBox, !hideLabel && styles.controlBoxSpaced, error && styles.controlBoxError)}>
         {children}
         {error && (
           <p

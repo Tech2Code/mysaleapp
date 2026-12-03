@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { signInAdmin } from "@/features/auth/actions"
 import { safeNextPath } from "@/lib/safe-redirect"
 import { LIMITS, v } from "@/lib/validation"
-import { useBlockWhile, useBusySuccess } from "@/components/shared/busy-overlay"
+import { SIGN_IN_HOLD_MS, useBlockWhile, useBusySuccess } from "@/components/shared/busy-overlay"
 import styles from "./admin-core.module.css"
 
 const schema = z.object({
@@ -56,17 +56,20 @@ export function AdminLoginForm() {
     startTransition(async () => {
       const res = await signInAdmin(values)
       if (!res.ok) {
-        for (const [field, msgs] of Object.entries(res.fieldErrors ?? {})) {
+        const fieldErrors = Object.entries(res.fieldErrors ?? {})
+        for (const [field, msgs] of fieldErrors) {
           if (msgs?.[0] && (field === "email" || field === "password")) {
             form.setError(field, { message: msgs[0] })
           }
         }
+        // Wrong credentials come without field errors: show it on the password field (it shakes) as well as the toast.
+        if (fieldErrors.length === 0) form.setError("password", { message: res.error })
         toast.error(res.error)
         return
       }
       form.reset({ email: "", password: "" })
       applyClientSignIn(res.data.user)
-      showSuccess("Login successful")
+      showSuccess("Login successful", SIGN_IN_HOLD_MS)
       const next = safeNextPath(params.get("next"), "/admin")
       const adminTarget = (next === "/admin" || next.startsWith("/admin/")) && !next.startsWith("/admin/reset-password") ? next : "/admin"
       router.replace(adminTarget)

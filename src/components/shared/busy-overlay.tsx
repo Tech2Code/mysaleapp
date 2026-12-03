@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { cn } from "@/lib/utils"
 import styles from "./shared.module.css"
 
-type BusyApi = { begin: () => void; end: () => void; succeed: (message: string) => void }
+type BusyApi = { begin: () => void; end: () => void; succeed: (message: string, holdMs?: number) => void }
 
 const BusyContext = createContext<BusyApi>({ begin() {}, end() {}, succeed() {} })
 
@@ -36,6 +36,8 @@ export function useBlockWhile(active: boolean) {
 
 const BLOCKED_KEYS = new Set(["Escape", "Enter", " ", "Tab"])
 const SUCCESS_HOLD_MS = 620
+/** Sign-in keeps the pill a little longer so the tick finishes its whole sweep and draw before the page changes. */
+export const SIGN_IN_HOLD_MS = 950
 
 export function BusyOverlayProvider({ children }: { children: ReactNode }) {
   const [{ count, success, lingering }, setState] = useState<{
@@ -69,12 +71,12 @@ export function BusyOverlayProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const succeed = useCallback(
-    (message: string) => {
+    (message: string, holdMs: number = SUCCESS_HOLD_MS) => {
       clearHoldTimer()
       timerRef.current = setTimeout(() => {
         timerRef.current = null
         setState((s) => (s.count === 0 ? { count: 0, success: null, lingering: false } : s))
-      }, SUCCESS_HOLD_MS)
+      }, holdMs)
       setState((s) => (s.count === 0 && !s.lingering ? s : { ...s, success: message }))
     },
     [clearHoldTimer]

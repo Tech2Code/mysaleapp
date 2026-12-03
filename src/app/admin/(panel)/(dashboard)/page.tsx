@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { connection } from "next/server"
-import styles from "@/components/admin/admin-core.module.css"
 import { DashboardView } from "@/components/admin/dashboard/dashboard-view"
 import { isAdminPinLocked, requireAdmin } from "@/features/auth/guards"
 import { getDashboard } from "@/features/orders/admin-queries"
@@ -13,13 +12,8 @@ const one = firstParam
 
 export default async function AdminDashboard({ searchParams }: PageProps<"/admin">) {
   await requireAdmin({ allowWhenPinLocked: true })
-  if (await isAdminPinLocked()) {
-    return (
-      <div className={styles.pinLockedPlaceholder} aria-live="polite">
-        Admin screen is locked. Enter your 4-digit PIN in the prompt to view this page.
-      </div>
-    )
-  }
+  // Locked: render nothing. The PIN prompt (layout) covers the screen and returns here after the unlock.
+  if (await isAdminPinLocked()) return null
   const sp = await searchParams
   await connection() // the date range depends on "today", so this page is rendered per request
   const now = new Date()

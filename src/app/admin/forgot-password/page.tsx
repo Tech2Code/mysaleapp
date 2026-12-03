@@ -3,6 +3,7 @@ import { ArrowLeftIcon, KeyRoundIcon } from "lucide-react"
 import Link from "next/link"
 import { Suspense } from "react"
 import styles from "@/components/admin/admin-core.module.css"
+import { AuthFormFallback } from "@/components/admin/auth-form-fallback"
 import { ForgotPasswordForm } from "@/components/admin/password-reset-forms"
 import { LogoMark } from "@/components/shared/logo"
 import { cn } from "@/lib/utils"
@@ -21,7 +22,7 @@ export default function AdminForgotPasswordPage() {
         </div>
         <h1 className={styles.authTitle}>Reset your password</h1>
         <p className={styles.authDescription}>Enter your admin email and we&apos;ll send you a one-time reset link.</p>
-        <Suspense>
+        <Suspense fallback={<AuthFormFallback />}>
           <ForgotPasswordForm />
         </Suspense>
         <Link href="/admin/login" className={styles.backSignInLink}>

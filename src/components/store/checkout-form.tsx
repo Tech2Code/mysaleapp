@@ -1456,7 +1456,7 @@ export function CheckoutForm({
             </Button>
           </div>
           {promoError && (
-            <p role="alert" className={styles.promoErrorMsg}>
+            <p role="alert" data-slot="error-shake" className={styles.promoErrorMsg}>
               {promoError}
             </p>
           )}

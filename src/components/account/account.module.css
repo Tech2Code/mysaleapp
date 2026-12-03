@@ -27,20 +27,22 @@
 /* Section: My Orders List & Order Card */
 .ordersHeading { margin: 0 0 16px 0; font-family: var(--font-heading); font-size: 30px; font-weight: 600; color: var(--foreground); }
 .ordersSkeletonList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.myOrderCard { display: flex; align-items: center; gap: 16px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 16px; box-shadow: var(--store-elevation-sm); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.myOrderCard { display: flex; flex-direction: column; gap: 12px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 14px; box-shadow: var(--store-elevation-sm); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.myOrderCard:active { background-color: color-mix(in oklab, var(--muted) 55%, var(--card)); transform: scale(0.99); }
+.orderCardFoot .viewDetailsHint { display: inline-flex; align-items: center; gap: 2px; width: fit-content; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--primary); }
+.viewDetailsHint .viewDetailsIcon { width: 14px; height: 14px; transition: transform 150ms ease; }
 .myOrderCard:hover { transform: translateY(-2px); box-shadow: var(--store-elevation-md); }
-.myOrderCard .orderMainInfo { min-width: 0; flex: 1 1 0%; display: flex; flex-direction: column; gap: 4px; }
-.orderMainInfo .orderTopRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.orderTopRow .orderCodeMono { font-family: var(--font-mono); font-weight: 600; color: var(--foreground); }
-.orderTopRow .utrBadge { border-radius: 9999px; background-color: var(--primary); padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--primary-foreground); }
-.orderTopRow .verifyingBadge { border-radius: 9999px; background-color: var(--tone-info-pill-bg); padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--tone-info-pill-fg); }
-.orderMainInfo .orderItemsTrunc { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--muted-foreground); }
-.orderMainInfo .returnStageNote { margin: 0; font-size: 12px; font-weight: 500; color: var(--foreground); }
-.orderMainInfo .orderDateNote { margin: 0; font-size: 12px; color: var(--muted-foreground); }
-.orderMainInfo .deadlineWarning { margin: 0; font-size: 12px; font-weight: 500; color: var(--tone-warning-icon); }
-.myOrderCard .orderTotalAmount { font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
-.myOrderCard .chevronSvg { width: 20px; height: 20px; color: var(--muted-foreground); transition: transform 150ms ease; }
-.myOrderCard:hover .chevronSvg { transform: translateX(4px); }
+.myOrderCard:hover .viewDetailsIcon { transform: translateX(3px); }
+.myOrderCard .orderCardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.orderCardHead .orderCardId { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.orderCardId .orderCodeMono { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 15px; line-height: 20px; font-weight: 600; color: var(--foreground); }
+.orderCardId .orderDateNote { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.orderCardHead .orderTotalAmount { flex-shrink: 0; font-size: 17px; line-height: 22px; font-weight: 700; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.myOrderCard .orderCardBody { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+.orderCardBody .orderItemsTrunc { min-width: 0; flex: 1 1 0%; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14px; line-height: 20px; color: var(--foreground); }
+.myOrderCard .returnStageNote { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--foreground); }
+.myOrderCard .deadlineWarning { margin: 0; border-radius: 8px; background-color: color-mix(in oklab, var(--tone-warning-icon) 12%, transparent); padding: 8px 10px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--tone-warning-icon); }
+.myOrderCard .orderCardFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .emptyOrdersBox { display: flex; flex-direction: column; align-items: center; gap: 16px; border-radius: var(--radiusCard); border: 1px dashed var(--border); padding: 56px 16px; text-align: center; }
 .emptyOrdersBox .pkgIcon40 { width: 40px; height: 40px; color: var(--muted-foreground); }
 .emptyOrdersBox .emptyHeading { margin: 0; font-family: var(--font-heading); font-size: 24px; color: var(--foreground); }
@@ -52,16 +54,20 @@
 .backNavLink { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); transition: color 150ms ease; }
 .backNavLink:hover { color: var(--foreground); }
 .orderDetailStack { display: flex; flex-direction: column; gap: 24px; }
-.orderDetailStack .orderHeaderCard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 20px; box-shadow: var(--store-elevation-sm); }
-.orderHeaderCard .codeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.codeRow .codeHeading { margin: 0; font-family: var(--font-mono); font-size: 24px; font-weight: 600; color: var(--foreground); }
+.orderDetailStack .orderHeaderCard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 16px; box-shadow: var(--store-elevation-sm); }
+.orderHeaderCard .headerMain { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.orderHeaderCard .headerBadge { display: flex; align-items: center; justify-content: flex-end; }
+.orderHeaderCard .codeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.codeRow .codeHeading { margin: 0; font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--foreground); }
 .placedSubtext { margin: 0; font-size: 14px; color: var(--muted-foreground); }
-.orderHeaderCard .headerActionsGroup { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.orderHeaderCard .headerActionsGroup { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+.orderHeaderCard .headerActionsGroup > * { width: 100%; height: 44px; justify-content: center; }
+.orderHeaderCard .headerActionsGroup > *:only-child { grid-column: 1 / -1; }
 .headerActionsGroup .invoicePillLink { display: inline-flex; height: var(--controlHSm); align-items: center; gap: 8px; border-radius: var(--radiusControlSm); border: 1px solid var(--input); background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--foreground); transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .headerActionsGroup .invoicePillLink:hover { background-color: var(--card); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); color: var(--primary); transform: translateY(-1px); box-shadow: var(--store-elevation-md); }
 .headerActionsGroup .invoicePillLink:active { transform: scale(0.98); }
 .headerActionsGroup .badgeTextSm { font-size: 14px; }
-.orderHeaderCard .statusDescriptionLine { margin: 0; flex-basis: 100%; font-size: 14px; color: var(--muted-foreground); }
+.orderHeaderCard .statusDescriptionLine { margin: 0; grid-column: 1 / -1; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .orderDetailStack .orderTwoColGrid { display: grid; align-items: start; gap: 24px; }
 .orderTwoColGrid .leftMainCol { display: flex; flex-direction: column; gap: 24px; }
 .leftMainCol .progressCard { border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 24px; box-shadow: var(--store-elevation-sm); }
@@ -145,6 +151,12 @@
   .invoicePageStack .invoiceTopBar { display: none; }
 }
 @media (min-width: 640px) {
+  .orderDetailStack .orderHeaderCard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 20px; }
+  .orderHeaderCard .headerActionsGroup { order: 2; margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 0; padding-top: 0; }
+  .orderHeaderCard .headerBadge { order: 3; }
+  .orderHeaderCard .statusDescriptionLine { order: 4; flex-basis: 100%; }
+  .orderHeaderCard .headerActionsGroup > * { width: auto; height: var(--controlHSm); }
+  .codeRow .codeHeading { font-size: 24px; }
   .accountNav { display: flex; gap: 8px; }
   .accountNav .navLink { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px 16px; font-size: 14px; line-height: 20px; }
   .accountNav .navLinkSettings { display: none; }

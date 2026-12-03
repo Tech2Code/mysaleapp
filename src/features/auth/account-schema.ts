@@ -24,6 +24,13 @@ export const resetSchema = z
 export const ADMIN_SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 export const ADMIN_PIN_WINDOW_MS = 12 * 60 * 60 * 1000
 
+/** Only same-origin `/admin/...` paths may be an unlock return target (no open redirect). */
+export function safeAdminReturnPath(value: string | null | undefined): string | null {
+  if (!value || !value.startsWith("/admin/")) return null
+  if (value.startsWith("//") || value.includes("\\") || value.includes("://")) return null
+  return value
+}
+
 export type AdminPinMode = "unset" | "enabled" | "disabled"
 
 export type AdminPinStatus = {

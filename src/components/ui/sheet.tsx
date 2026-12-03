@@ -5,7 +5,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { useOverlayHistory } from "@/components/ui/dialog"
+import { isAdminScreenLocked, useOverlayHistory } from "@/components/ui/dialog"
 import { XIcon } from "lucide-react"
 import styles from "./ui.module.css"
 
@@ -16,6 +16,7 @@ function Sheet({ open: openProp, defaultOpen, onOpenChange, ...props }: SheetPri
 
   const handleOpenChange = React.useCallback<NonNullable<SheetPrimitive.Root.Props["onOpenChange"]>>(
     (nextOpen, eventDetails) => {
+      if (!nextOpen && isAdminScreenLocked()) return
       if (!isControlled) setUncontrolledOpen(nextOpen)
       onOpenChange?.(nextOpen, eventDetails)
     },
@@ -23,6 +24,7 @@ function Sheet({ open: openProp, defaultOpen, onOpenChange, ...props }: SheetPri
   )
 
   useOverlayHistory(open, () => {
+    if (isAdminScreenLocked()) return
     if (!isControlled) setUncontrolledOpen(false)
     ;(onOpenChange as ((next: boolean) => void) | undefined)?.(false)
   })

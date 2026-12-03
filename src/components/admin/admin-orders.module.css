@@ -9,6 +9,7 @@
 .iconMd { width: 16px; height: 16px; flex-shrink: 0; }
 .iconLg { width: 20px; height: 20px; flex-shrink: 0; }
 .pillBtn { border-radius: var(--radiusControl); }
+.pillBtn.footerBackBtn { display: inline-flex; gap: 6px; }
 .pillBtnGap { gap: 6px; border-radius: var(--radiusControl); }
 .pillBtnFull { width: 100%; border-radius: var(--radiusControl); }
 .monoText { font-family: var(--font-mono); }
@@ -63,13 +64,16 @@
 .orderRow .cellProducts { grid-area: products; }
 .orderRow .cellStatus { grid-area: status; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 8px; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); padding-top: 10px; }
 .orderRow .cellPayment { display: none; }
-.orderRow .cellTotal { grid-area: total; text-align: right; }
+.orderRow .cellTotal { grid-area: total; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
 .orderRow .cellPlaced { display: none; }
 .orderRow .payInStatus { display: block; }
 .orderRow .cellStatus .orderRowMeta { flex-basis: 100%; }
 .orderRow .cellStatus .actorMetaLine { flex-basis: 100%; }
 .cellOrder .orderRowCodeLine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .orderRowCodeLine .orderRowLink { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-weight: 700; color: var(--foreground); text-decoration: none; }
+.cellProducts .thumbLink { display: block; width: fit-content; }
+.cellTotal .viewHint { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--primary); }
+.viewHint .viewHintIcon { width: 16px; height: 16px; }
 .orderRowLink::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
 .orderRowLink:focus-visible::after { outline: 2px solid var(--ring); outline-offset: 2px; }
 .cellCustomer .orderRowCustomer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); }
@@ -419,6 +423,7 @@
 .returnControlRoot .stepHintText { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 /* Responsive Media Queries */
 @media (min-width: 640px) {
+  .pillBtn.footerBackBtn { display: none; }
   .dialogSmMax { max-width: 448px; }
   .dialogLgMax { max-width: 512px; }
   .adminReturnDialog { max-width: 576px; }
@@ -459,6 +464,7 @@
   .orderRow .cellPayment, .orderRow .cellPlaced { display: none; }
   .orderRow .placedInline { display: block; }
   .orderRow .cellStatus .orderRowMeta { flex-basis: auto; }
+  .cellTotal .viewHint { display: none; }
 }
 @container orders (min-width: 960px) {
   .orderList { --orderCols: 120px minmax(0, 1fr) 128px minmax(0, 1.2fr) minmax(0, 0.9fr) 88px 128px; }

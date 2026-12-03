@@ -1,9 +1,9 @@
 import "server-only"
 import { cache } from "react"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 import type { User } from "@supabase/supabase-js"
-import { isSupabaseConfigured } from "@/lib/supabase/config"
+import { REQUEST_PATH_HEADER, isSupabaseConfigured } from "@/lib/supabase/config"
 import {
   hasValidPasswordResetCookie,
   parseAdminPinCookie,
@@ -14,6 +14,7 @@ import { getServerSupabase } from "@/lib/supabase/server"
 import {
   ADMIN_PIN_WINDOW_MS,
   ADMIN_SESSION_MAX_AGE_MS,
+  safeAdminReturnPath,
   type AdminPinMode,
   type AdminPinStatus,
 } from "./account-schema"
@@ -176,7 +177,10 @@ export async function requireAdmin(options?: { allowWhenPinLocked?: boolean }): 
     redirect("/admin/login?reason=session-expired")
   }
   if (!options?.allowWhenPinLocked && (await isAdminPinLocked())) {
-    redirect("/admin")
+    // Back to the lock prompt, remembering the screen so the unlock returns right here.
+    const requested = (await headers()).get(REQUEST_PATH_HEADER)
+    const back = safeAdminReturnPath(requested)
+    redirect(back ? `/admin?return=${encodeURIComponent(back)}` : "/admin")
   }
   return user
 }

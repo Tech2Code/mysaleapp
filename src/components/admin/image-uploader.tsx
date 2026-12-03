@@ -5,6 +5,7 @@ import { ArrowLeftIcon, ArrowRightIcon, ImagePlusIcon, Loader2Icon, XIcon } from
 import Image from "next/image"
 import { useEffect, useId, useRef, useState } from "react"
 import { toast } from "sonner"
+import { registerUpload } from "@/lib/draft-uploads"
 import { getBrowserSupabase } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import styles from "./admin-views.module.css"
@@ -24,6 +25,7 @@ export function ImageUploader({
   onChange,
   onUploadingChange,
   savedRef,
+  keepUploadsRef,
 }: {
   value: string[]
   /** Accepts a new list, or an updater that receives the CURRENT list (uploads finish later than they start). */
@@ -32,6 +34,8 @@ export function ImageUploader({
   onUploadingChange?: (busy: boolean) => void
   /** Set to true by the parent form right before saving so newly uploaded files are kept when leaving the page. */
   savedRef?: React.RefObject<boolean>
+  /** True while an unsaved draft references this visit's uploads: leaving must not delete them (the draft restores them). */
+  keepUploadsRef?: React.RefObject<boolean>
 }) {
   const inputId = useId()
   const [uploading, setUploading] = useState(0)
@@ -47,10 +51,13 @@ export function ImageUploader({
     mountedRef.current = true
     const sessionMap = sessionPaths.current
     const saved = savedRef
+    const keep = keepUploadsRef
     return () => {
       mountedRef.current = false
       if (sessionMap.size === 0) return
-      if (!saved?.current) {
+      if (!saved?.current && keep?.current) {
+        sessionMap.clear() // a draft owns these files now; the form removes them on Discard / Save
+      } else if (!saved?.current) {
         // Leaving or hiding (<Activity>) without saving: remove all newly uploaded files from this visit
         const paths = Array.from(sessionMap.values())
         sessionMap.clear()
@@ -68,7 +75,7 @@ export function ImageUploader({
         }
       }
     }
-  }, [savedRef])
+  }, [savedRef, keepUploadsRef])
 
   useEffect(() => {
     onUploadingChange?.(uploading > 0)
@@ -111,6 +118,7 @@ export function ImageUploader({
         }
         const publicUrl = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
         sessionPaths.current.set(publicUrl, path)
+        registerUpload(publicUrl, path) // lets the draft housekeeping find it if the form is abandoned
         urls.push(publicUrl)
       } catch (err) {
         // Show the real reason (e.g. "Bucket not found", RLS denial) so setup problems are obvious.

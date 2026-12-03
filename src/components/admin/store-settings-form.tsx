@@ -18,12 +18,14 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useEffect, useLayoutEffect, useState, useTransition, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { FormSelectField, SwitchField, TextAreaField, TextField } from "@/components/form"
 import { usePincodeLookup } from "@/components/shared/use-pincode-lookup"
 import { Button } from "@/components/ui/button"
+import { useFormDraft } from "@/hooks/use-form-draft"
+import { DraftBanner } from "./draft-banner"
 import { siteConfig } from "@/config/site"
 import { DEFAULT_EMAIL_SETTINGS, type EmailSettingsPublic } from "@/features/email/schema"
 import { matchState, STATE_OPTIONS } from "@/features/location/states"
@@ -316,6 +318,10 @@ function StoreSettingsFormInner({
     defaultValues: baseline,
   })
   const { errors, isDirty, dirtyFields } = form.formState
+  // Autosaved draft (every field here is non-secret; email passwords live in EmailSettingsCard, not this form).
+  const paneRef = useRef<HTMLDivElement>(null)
+  const draftKeys = useMemo(() => Object.keys(baseline) as (keyof StoreSettingsInput & string)[], [baseline])
+  const draft = useFormDraft({ form, rootRef: paneRef, scope: "store-settings", baseline, keys: draftKeys })
   const df = dirtyFields as Record<string, unknown>
   const shopDirty = hasDirty(df, "shopName", "tagline", "description", "announcement", "highlightLine", "heroBadge")
   const socialDirty = hasDirty(df, "instagramUrl", "facebookUrl")
@@ -511,6 +517,7 @@ function StoreSettingsFormInner({
           onSaved(nextBaseline)
           primeArea(String(nextBaseline.pincode ?? ""), String(nextBaseline.city ?? ""), String(nextBaseline.region ?? ""))
           form.reset(nextBaseline)
+          draft.clear()
           router.refresh()
         })
       },
@@ -613,6 +620,7 @@ function StoreSettingsFormInner({
       return
     }
     form.reset(baseline)
+    draft.clear()
     primeArea(String(baseline.pincode ?? ""), String(baseline.city ?? ""), String(baseline.region ?? ""))
     closeDetail()
   }
@@ -1111,6 +1119,7 @@ function StoreSettingsFormInner({
         role="tabpanel"
         aria-labelledby={`settings-tab-${activeSection}`}
         className={styles.settingsPaneCol}
+        ref={paneRef}
       >
         <div className={styles.settingsPaneHeader}>
           <button type="button" onClick={closeDetail} className={styles.settingsBackBtn}>
@@ -1124,6 +1133,7 @@ function StoreSettingsFormInner({
             </span>
           )}
         </div>
+          {draft.pending && <DraftBanner savedAt={draft.pending.savedAt} onRestore={draft.restore} onDiscard={() => void draft.discard()} />}
           {!isStoreFormSection && isDirty && firstDirtySection && (
             <div className={styles.settingsUnsavedBanner} role="status">
               <p className={styles.settingsUnsavedText}>

@@ -8,6 +8,9 @@
 .fieldShell .controlBox { position: relative; width: 100%; min-width: 0; max-width: 100%; }
 .fieldShell .controlBoxSpaced { margin-top: 8px; }
 .controlBox .errorAlert { position: absolute; left: 0; right: 0; top: 100%; margin: 2px 0 0 0; font-size: 9px; line-height: 12px; font-weight: 500; color: var(--destructive); }
+.fieldShell .controlBoxError { animation: fieldErrorShake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes fieldErrorShake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .fieldShell .controlBoxError { animation: none; } }
 .fieldShell .hintText { margin: 3px 0 0 0; font-size: 9px; line-height: 13px; color: var(--muted-foreground); }
 .fieldShell .hintInvisible { visibility: hidden; }
 /* Section: TextField & Leading Affix */

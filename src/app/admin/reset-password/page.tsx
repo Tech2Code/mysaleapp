@@ -4,6 +4,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
 import styles from "@/components/admin/admin-core.module.css"
+import { AuthFormFallback } from "@/components/admin/auth-form-fallback"
 import { ResetPasswordForm } from "@/components/admin/password-reset-forms"
 import { LogoMark } from "@/components/shared/logo"
 import { getCurrentUser, hasValidPasswordResetCookie, isAdminUser } from "@/features/auth/guards"
@@ -62,7 +63,7 @@ export default function AdminResetPasswordPage({
         </div>
         <h1 className={styles.authTitle}>Choose a new password</h1>
         <p className={styles.authDescription}>You&apos;ll be signed in to your admin workspace right after.</p>
-        <Suspense>
+        <Suspense fallback={<AuthFormFallback fields={2} />}>
           <Gate searchParams={searchParams} />
         </Suspense>
       </div>

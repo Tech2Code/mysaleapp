@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useState, useTransition, type ReactNode } f
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import type { z } from "zod"
-import { notifyAdminPinChanged } from "@/components/admin/admin-account-menu"
+import { lockAdminNow, notifyAdminPinChanged } from "@/components/admin/admin-pin-sync"
 import { TextField } from "@/components/form"
 import { applyClientProfileUpdate } from "@/components/shared/auth-listener"
 import { Button } from "@/components/ui/button"
@@ -15,7 +15,6 @@ import {
   changeAdminPassword,
   changeAdminPin,
   disableAdminPin,
-  lockAdminScreen,
   requestAdminEmailChange,
   setAdminPin,
   updateAdminProfile,
@@ -568,18 +567,6 @@ function PinLockForm({ initialStatus }: { initialStatus?: AdminPinStatus }) {
     })
   }
 
-  const handleLockNow = () => {
-    startTransition(async () => {
-      const res = await lockAdminScreen()
-      if (!res.ok) {
-        toast.error(res.error)
-        return
-      }
-      notifyAdminPinChanged({ manualLock: true, unlockedAt: 0 })
-      toast.info("Admin screen locked")
-    })
-  }
-
   return (
     <div className={styles.formStack4}>
       <div className={styles.pinStatusBar}>
@@ -603,7 +590,7 @@ function PinLockForm({ initialStatus }: { initialStatus?: AdminPinStatus }) {
             variant="outline"
             size="sm"
             disabled={pending}
-            onClick={handleLockNow}
+            onClick={() => lockAdminNow(status.unlockedAt)}
             className={styles.roundedFullBtn}
           >
             <LockIcon /> Lock screen now

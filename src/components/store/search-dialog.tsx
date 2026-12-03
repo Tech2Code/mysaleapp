@@ -325,11 +325,15 @@ export function SearchDialog({ open, onOpenChange, categories }: { open: boolean
       setLoading(true)
       try {
         const res = await searchProducts(trimmed)
-        if (searchCache.size >= 50) {
-          const oldest = searchCache.keys().next().value
-          if (oldest !== undefined) searchCache.delete(oldest)
+        // Only remember real answers: an empty one (failed parse, empty catalogue, hiccup) cached for the whole
+        // session would keep showing "No products match" even after the user goes back to a word that works.
+        if (res.hits.length > 0) {
+          if (searchCache.size >= 50) {
+            const oldest = searchCache.keys().next().value
+            if (oldest !== undefined) searchCache.delete(oldest)
+          }
+          searchCache.set(cacheKey, res)
         }
-        searchCache.set(cacheKey, res)
         if (id === latest.current) setResult({ query: trimmed, data: res })
       } catch {
         if (id === latest.current) setResult({ query: trimmed, data: { hits: [], total: 0 } })

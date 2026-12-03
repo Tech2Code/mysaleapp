@@ -517,6 +517,15 @@ body:has([data-admin-pin-locked]) [data-slot="admin-main"] {
   user-select: none;
 }
 
+/* While locked, dialogs and sheets opened before the lock stay mounted (their edits are kept) but are hidden and untouchable; the lock screen's own dialog is marked data-pin-gate */
+body:has([data-admin-pin-locked]) [data-slot="dialog-overlay"],
+body:has([data-admin-pin-locked]) [data-slot="sheet-overlay"],
+body:has([data-admin-pin-locked]) [data-slot="sheet-content"],
+body:has([data-admin-pin-locked]) [data-slot="dialog-content"]:not([data-pin-gate]) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* Ensure forms inside dialogs stretch properly to keep header pinned at top and footer at bottom */
 [data-slot="dialog-content"] > form,
 [data-slot="dialog-content"] form:only-child {
@@ -591,3 +600,7 @@ html {
   html:has([data-admin-bottom-bar]:not([data-skeleton] *)):has([data-slot="sticky-save-bar"]) { scroll-padding-bottom: calc(152px + env(safe-area-inset-bottom, 0px)); }
   body:has([data-admin-bottom-bar]:not([data-skeleton] *)) [data-slot="admin-main"] { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
 }
+/* Section: Error shake for messages rendered outside a form field (promo / order-code errors). Plays when the element mounts. */
+[data-slot="error-shake"] { animation: errorShake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes errorShake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { [data-slot="error-shake"] { animation: none; } }

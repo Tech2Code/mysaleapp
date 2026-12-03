@@ -23,6 +23,7 @@ import { gstActive } from "@/features/settings/tax"
 import type { StoreSettings } from "@/features/settings/types"
 import { formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { matchesAllTokens, searchTokens } from "@/lib/search-tokens"
 import { LIMITS } from "@/lib/validation"
 import styles from "./faq-view.module.css"
 
@@ -135,14 +136,10 @@ export function FaqView({ shop }: { shop: StoreSettings }) {
     return initial
   })
 
-  const normalizedQuery = query.trim().toLowerCase()
+  const queryTokens = query.trim().length >= 2 ? searchTokens(query) : []
   const filteredFaqs = faqs.filter((item) => {
     if (activeCategory !== "all" && item.category !== activeCategory) return false
-    if (normalizedQuery.length >= 2) {
-      const haystack = `${item.question} ${item.answer} ${item.categoryLabel}`.toLowerCase()
-      return haystack.includes(normalizedQuery)
-    }
-    return true
+    return matchesAllTokens(`${item.question} ${item.answer} ${item.categoryLabel}`, queryTokens)
   })
 
   const toggleItem = (id: string) => {
@@ -225,7 +222,7 @@ export function FaqView({ shop }: { shop: StoreSettings }) {
         ) : (
           <div className={styles.faqListSection}>
             {filteredFaqs.map((item) => {
-              const isOpen = Boolean(openIds[item.id]) || normalizedQuery.length >= 2
+              const isOpen = Boolean(openIds[item.id]) || queryTokens.length > 0
               const panelId = `faq-panel-${item.id}`
               const triggerId = `faq-trigger-${item.id}`
               return (

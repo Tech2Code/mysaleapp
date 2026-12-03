@@ -2,15 +2,18 @@
 .topCard { height: 100%; }
 .emptyState { margin: 0; padding: 24px 0; text-align: center; font-size: 13px; color: var(--muted-foreground); }
 /* Section: Filters */
-.filterBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
-.segmented { display: inline-flex; padding: 2px; gap: 2px; border-radius: 9999px; background-color: var(--muted); }
+.filterBar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.filterBar .limitSelect { flex: 0 0 auto; width: 108px; }
+.segmented { display: inline-flex; min-width: 0; padding: 2px; gap: 2px; border-radius: 9999px; background-color: var(--muted); }
 .segmented .segment { min-height: 32px; padding: 0 12px; border: 0; border-radius: 9999px; background: transparent; font-size: 12px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
 .segmented .segment:hover { color: var(--foreground); }
 .segmented .segment:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .segmented .segmentActive { background-color: var(--card); color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color); }
 /* Section: Product rows */
 .productList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.productList .productRow { display: flex; align-items: center; gap: 12px; }
+.productList .productRow { display: flex; align-items: center; gap: 12px; border-radius: 8px; color: inherit; text-decoration: none; }
+.productList .productRow:hover .name { text-decoration: underline; }
+.productList .productRow:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .productRow .rankNum { width: 20px; text-align: center; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
 .productRow .thumb { position: relative; width: 40px; height: 40px; flex-shrink: 0; overflow: hidden; border-radius: 8px; background-color: var(--muted); container-type: inline-size; }
 .productRow .meta { min-width: 0; flex: 1 1 0%; }

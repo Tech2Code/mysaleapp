@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react"
+import { useLayoutEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react"
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { FormSelectField, SwitchField, TextAreaField, TextField } from "@/components/form"
@@ -38,11 +38,14 @@ import type { Category, Product } from "@/features/products/types"
 import { formatWeightGrams } from "@/features/orders/pricing"
 import { formatPrice, slugify } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { DraftBanner } from "./draft-banner"
 import { ImageUploader } from "./image-uploader"
 import { StickySaveBar } from "./sticky-save-bar"
 import { LIMITS } from "@/lib/validation"
 import { useBlockWhile } from "@/components/shared/busy-overlay"
+import { useFormDraft } from "@/hooks/use-form-draft"
 import { useToastAfter } from "@/hooks/use-toast-after"
+import { cleanImageUrls } from "@/lib/draft-storage"
 import styles from "./admin-views.module.css"
 
 function hasDirtyValue(val: unknown): boolean {
@@ -144,6 +147,8 @@ function toFormValues(product: Product | null): ProductInput {
   }
 }
 
+const DRAFT_KEYS = Object.keys(toFormValues(null)) as (keyof ProductInput & string)[]
+
 export function ProductForm({
   product,
   categories,
@@ -202,6 +207,38 @@ function ProductFormInner({
     defaultValues: toFormValues(product),
   })
   const { errors, isDirty, dirtyFields } = form.formState
+
+  // Autosaved draft: survives refresh / crash / leaving the page. Stock is server-owned on edit, so never drafted.
+  const rootRef = useRef<HTMLFormElement>(null)
+  const baselineValues = useMemo(() => toFormValues(product), [product])
+  const draftKeys = useMemo(() => (product ? DRAFT_KEYS.filter((k) => k !== "stock") : DRAFT_KEYS), [product])
+  const draftExtras = useMemo(() => ({ slugTouched, baseUpdatedAt: product?.updatedAt ?? null }), [slugTouched, product])
+  const draft = useFormDraft({
+    form,
+    rootRef,
+    scope: product ? `product:${product.id}` : "product:new",
+    baseline: baselineValues,
+    keys: draftKeys,
+    extras: draftExtras,
+    transform: (restored) => {
+      const next = { ...restored }
+      if (next.images) next.images = cleanImageUrls(next.images, 8)
+      if (next.categoryId && !categories.some((c) => c.id === next.categoryId)) next.categoryId = ""
+      if (product && Array.isArray(next.variants)) {
+        // variant stock is server-owned: keep the live number for existing variants, a draft number only for new ones
+        const live = new Map((product.variants ?? []).map((vr) => [vr.id, vr.stock]))
+        next.variants = next.variants.map((vr) => (live.has(vr.id) ? { ...vr, stock: live.get(vr.id) ?? vr.stock } : vr))
+      }
+      return next
+    },
+    onRestore: (d, applied) => {
+      setSlugTouched(Boolean(d.extras.slugTouched))
+      // price/stock follow the variants (only the variants are drafted), exactly as after editing them in the matrix
+      if (Array.isArray(applied.variants) && applied.variants.length > 0) syncBaseFromVariants(applied.variants)
+    },
+  })
+  const draftChanged = Boolean(product) && draft.pending?.extras.baseUpdatedAt !== product?.updatedAt
+
   const df = dirtyFields as Record<string, unknown>
   const basicDirty = hasDirty(df, "name", "slug", "description")
   const detailsDirty = hasDirty(df, "shortDescription", "highlights", "specs", "careInstructions", "reviewAspects")
@@ -274,6 +311,7 @@ function ProductFormInner({
           return
         }
         savedRef.current = true
+        draft.clear()
         if (product) {
           onSaved({
             ...product,
@@ -322,7 +360,15 @@ function ProductFormInner({
   const previewDesc = (seoDescription as string) || (description as string)?.slice(0, 155) || "Product description…"
 
   return (
-    <form onSubmit={onSubmit} noValidate className={styles.formStack}>
+    <form ref={rootRef} onSubmit={onSubmit} noValidate className={styles.formStack}>
+      {draft.pending && (
+        <DraftBanner
+          savedAt={draft.pending.savedAt}
+          warning={draftChanged ? "This product was changed after the draft was saved. Review everything before saving." : undefined}
+          onRestore={draft.restore}
+          onDiscard={() => void draft.discard()}
+        />
+      )}
       <div className={styles.productFormGrid}>
         {/* ------------------------------------------------ main column */}
         <div className={styles.formColumn}>
@@ -436,7 +482,7 @@ function ProductFormInner({
             <Controller
               control={form.control}
               name="images"
-              render={({ field }) => <ImageUploader savedRef={savedRef} onUploadingChange={setUploading} value={(field.value as string[]) ?? []} onChange={(update) => field.onChange(typeof update === "function" ? update((form.getValues("images") as string[]) ?? []) : update)} />}
+              render={({ field }) => <ImageUploader savedRef={savedRef} keepUploadsRef={draft.keepUploadsRef} onUploadingChange={setUploading} value={(field.value as string[]) ?? []} onChange={(update) => field.onChange(typeof update === "function" ? update((form.getValues("images") as string[]) ?? []) : update)} />}
             />
             {errors.images && <p className={styles.errorText}>{errors.images.message ?? "Invalid image"}</p>}
           </Section>
@@ -718,6 +764,7 @@ function ProductFormInner({
         requireChanges={Boolean(product)}
         saveLabel={product ? "Save changes" : "Create product"}
         onCancel={() => {
+          draft.clear()
           form.reset(toFormValues(product))
           setSlugTouched(Boolean(product))
           if (typeof window !== "undefined" && window.history.length > 1) {

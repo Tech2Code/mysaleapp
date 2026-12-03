@@ -29,6 +29,9 @@ export type AuthArea = "admin" | "customer"
 /** Request header set by proxy.ts so server code knows which session cookie to use. */
 export const AUTH_AREA_HEADER = "x-kk-area"
 
+/** Request header set by proxy.ts with the requested path + query (used to return to the same admin screen after a PIN unlock). */
+export const REQUEST_PATH_HEADER = "x-kk-path"
+
 export function authAreaForPath(pathname: string): AuthArea {
   return pathname === "/admin" || pathname.startsWith("/admin/") ? "admin" : "customer"
 }

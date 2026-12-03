@@ -26,7 +26,7 @@ import { z } from "zod"
 import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import { CheckboxField, TextField } from "@/components/form"
 import { applyClientSignIn } from "@/components/shared/auth-listener"
-import { useBlockWhile, useBusySuccess } from "@/components/shared/busy-overlay"
+import { SIGN_IN_HOLD_MS, useBlockWhile, useBusySuccess } from "@/components/shared/busy-overlay"
 import { LegalQuickModal, type LegalDocTab } from "@/components/shared/cookie-banner"
 import { LogoMark } from "@/components/shared/logo"
 import { Button } from "@/components/ui/button"
@@ -325,17 +325,20 @@ export function GoogleSignIn({
         const res = await signInCustomer({ ...values, wishlistIds: localWishlistIds })
         if (!res.ok) {
           submittingRef.current = false
-          for (const [field, msgs] of Object.entries(res.fieldErrors ?? {})) {
+          const fieldErrors = Object.entries(res.fieldErrors ?? {})
+          for (const [field, msgs] of fieldErrors) {
             if (msgs?.[0] && (field === "email" || field === "password")) {
               signInForm.setError(field, { message: msgs[0] })
             }
           }
+          // Wrong credentials come without field errors: show it on the password field (it shakes) as well as the toast.
+          if (fieldErrors.length === 0) signInForm.setError("password", { message: res.error })
           toast.error(res.error)
           return
         }
         signInForm.reset({ email: "", password: "" })
         applyClientSignIn(res.data.user, res.data.wishlistIds)
-        showSuccess("Signed in")
+        showSuccess("Signed in", SIGN_IN_HOLD_MS)
         // The tick overlay above already confirms a normal sign-in; only a restored account needs a message.
         if (res.data.reactivated) {
           later(() => toast.success("Welcome back! Your deactivated account has been restored."))

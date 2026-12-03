@@ -20,6 +20,7 @@ import { deleteStockAlert, markStockAlertNotified } from "@/features/products/ac
 import type { Product, StockAlert } from "@/features/products/types"
 import { formatDate, formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { matchesAllTokens, searchTokens } from "@/lib/search-tokens"
 import styles from "./admin-views.module.css"
 
 type StockFilter = "all" | "active" | "hidden" | "featured" | "low-stock" | "sold-out"
@@ -143,17 +144,14 @@ export function ProductsView({
   )
 
   const filteredProducts = useMemo(() => {
-    const q = search.trim().toLowerCase()
+    const tokens = searchTokens(search)
     return products.filter((p) => {
       if (filter === "active" && !p.isActive) return false
       if (filter === "hidden" && p.isActive) return false
       if (filter === "featured" && !p.isFeatured) return false
       if (filter === "low-stock" && !(p.stock > 0 && p.stock <= 5)) return false
       if (filter === "sold-out" && p.stock !== 0) return false
-      if (q) {
-        const hay = `${p.name} ${p.slug} ${p.category?.name ?? ""}`.toLowerCase()
-        if (!hay.includes(q)) return false
-      }
+      if (!matchesAllTokens(`${p.name} ${p.slug} ${p.category?.name ?? ""}`, tokens)) return false
       return true
     })
   }, [products, filter, search])

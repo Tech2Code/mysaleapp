@@ -595,7 +595,8 @@ export async function lockAdminScreen(): Promise<ActionResult> {
   if (state.mode !== "enabled" || !state.hasPin) {
     return fail("Set a 4-digit PIN first before locking the screen.")
   }
+  // No revalidatePath here: the client locks instantly (optimistic) and the page under the lock
+  // screen must stay as it is, so the unlock returns to the very same screen.
   await stampAdminPinUnlock(auth.user.id, "locked")
-  revalidatePath("/admin", "layout")
   return { ok: true }
 }

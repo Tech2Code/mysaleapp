@@ -163,6 +163,15 @@ export function useOverlayHistory(
   }, [open, id])
 }
 
+/**
+ * While the admin PIN lock screen is up, other dialogs and sheets stay open underneath exactly as they were (unsaved
+ * edits and all) instead of being dismissed by the click or Esc that happens on the lock screen. They are hidden and
+ * inert meanwhile (globals.css), and everything is there again after the unlock.
+ */
+export function isAdminScreenLocked(): boolean {
+  return typeof document !== "undefined" && document.querySelector("[data-admin-pin-locked]") !== null
+}
+
 function Dialog({
   open: openProp,
   defaultOpen,
@@ -179,6 +188,7 @@ function Dialog({
 
   const handleOpenChange = React.useCallback<NonNullable<DialogPrimitive.Root.Props["onOpenChange"]>>(
     (nextOpen, eventDetails) => {
+      if (!nextOpen && isAdminScreenLocked()) return
       if (!isControlled) setUncontrolledOpen(nextOpen)
       onOpenChange?.(nextOpen, eventDetails)
     },
@@ -186,6 +196,7 @@ function Dialog({
   )
 
   const closeDialog = React.useCallback(() => {
+    if (isAdminScreenLocked()) return
     if (!isControlled) setUncontrolledOpen(false)
     ;(onOpenChange as ((next: boolean) => void) | undefined)?.(false)
   }, [isControlled, onOpenChange])

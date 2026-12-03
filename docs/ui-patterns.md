@@ -71,7 +71,7 @@ Use theme CSS variables only (`var(--background)`, `var(--card)`, `var(--foregro
 
 ## Refresh
 
-`<RefreshButton>` (`components/shared/refresh-button.tsx`) refetches a page in place (default `router.refresh()`, or `onRefresh` for browser-fetched data like `/track`). It is on admin order detail and `/track`.
+There is no manual Refresh button on order pages (removed); data refreshes via navigation and `router.refresh()` after actions.
 
 
 ## Header, search and account menu

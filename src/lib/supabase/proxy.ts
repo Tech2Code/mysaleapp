@@ -2,7 +2,14 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto"
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { ADMIN_SESSION_MAX_AGE_MS } from "@/features/auth/account-schema"
-import { AUTH_AREA_HEADER, authAreaForPath, authCookieOptions, isSupabaseConfigured, supabaseConfig } from "./config"
+import {
+  AUTH_AREA_HEADER,
+  REQUEST_PATH_HEADER,
+  authAreaForPath,
+  authCookieOptions,
+  isSupabaseConfigured,
+  supabaseConfig,
+} from "./config"
 
 const PROD_FALLBACK_SECRET =
   process.env.NODE_ENV === "production" &&
@@ -113,6 +120,10 @@ export async function updateSession(request: NextRequest) {
       ? "admin"
       : "customer"
   request.headers.set(AUTH_AREA_HEADER, area)
+  const cleanSearch = new URLSearchParams(search)
+  cleanSearch.delete("_rsc")
+  const cleanQuery = cleanSearch.toString()
+  request.headers.set(REQUEST_PATH_HEADER, cleanQuery ? `${pathname}?${cleanQuery}` : pathname)
   const authCookies = authCookieOptions(area)
 
   // If Supabase falls back to the Site URL root (e.g. /?code=... or /?error=access_denied&error_code=otp_expired),

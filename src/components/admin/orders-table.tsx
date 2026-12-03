@@ -1,6 +1,6 @@
 "use client"
 
-import { AlertTriangleIcon, ClockIcon, ShieldCheckIcon, UserIcon, ZapIcon } from "lucide-react"
+import { AlertTriangleIcon, ChevronRightIcon, ClockIcon, ShieldCheckIcon, UserIcon, ZapIcon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { OrderItemThumbs } from "@/components/shared/order-item-thumbs"
@@ -180,7 +180,16 @@ export function OrdersTable({
                 </div>
 
                 <div role="cell" className={styles.cellProducts}>
-                  <OrderItemThumbs items={o.items} size="md" />
+                  {/* its own link: the photo box is positioned, so it paints above the row's stretched-link overlay and swallowed the click */}
+                  <Link
+                    href={`/admin/orders/${encodeURIComponent(o.orderCode)}`}
+                    onClick={() => markSeen(o.id)}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className={styles.thumbLink}
+                  >
+                    <OrderItemThumbs items={o.items} size="md" />
+                  </Link>
                 </div>
 
                 {/* one under the other: the status, then who did it ("Cancelled by customer"), then the to-do, then the update time */}
@@ -205,6 +214,10 @@ export function OrdersTable({
 
                 <div role="cell" className={styles.cellTotal}>
                   <span className={styles.orderRowAmount}>{formatPrice(o.total)}</span>
+                  {/* phones have no hover: say the card opens the order */}
+                  <span className={styles.viewHint} aria-hidden="true">
+                    <ChevronRightIcon className={styles.viewHintIcon} />
+                  </span>
                 </div>
 
                 <div role="cell" className={styles.cellPlaced}>

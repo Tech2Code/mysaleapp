@@ -1,5 +1,7 @@
+import { cookies } from "next/headers"
 import { Suspense, type ReactNode } from "react"
 import { AdminAccountMenu } from "@/components/admin/admin-account-menu"
+import { AdminLockShield, AdminPinGate } from "@/components/admin/admin-pin-gate"
 import styles from "@/components/admin/admin-core.module.css"
 import { AdminMobileBottomNav, AdminSidebar, AdminTopbar } from "@/components/admin/admin-sidebar"
 import { Skeletonize } from "@/components/shared/skeletonize"
@@ -50,6 +52,26 @@ async function AccountSlot() {
   )
 }
 
+/**
+ * The PIN lock screen. It sits at the top of the layout (not in the top bar) so its blur covers the whole viewport
+ * and it no longer waits for the account menu's profile query.
+ */
+async function PinGateSlot() {
+  const [user, admin] = await Promise.all([getCurrentUser(), isAdminUser()])
+  if (!user || !admin) return null
+  const pinStatus = await getAdminPinStatus()
+  return <AdminPinGate email={user.email ?? ""} lastSignInAt={user.last_sign_in_at ?? null} pinStatus={pinStatus} />
+}
+
+/**
+ * A manual lock is visible in the request cookie without any network call, so the page is blurred in the very first
+ * paint while the real gate (which needs the signed-in user and the PIN state) is still loading.
+ */
+async function LockShieldSlot() {
+  const raw = (await cookies()).get("kk_admin_pin_at")?.value
+  return raw?.startsWith("locked.") ? <AdminLockShield /> : null
+}
+
 /** "New orders" count on the Orders menu item (new = pending and not opened yet). It lives on the client: it needs this browser's seen list. */
 async function InitialOrdersBadge() {
   const [user, admin, pinLocked] = await Promise.all([getCurrentUser(), isAdminUser(), isAdminPinLocked()])
@@ -93,6 +115,12 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
         </main>
       </div>
       <AdminMobileBottomNav ordersBadge={badge} />
+      <Suspense fallback={null}>
+        <LockShieldSlot />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PinGateSlot />
+      </Suspense>
     </div>
   )
 }

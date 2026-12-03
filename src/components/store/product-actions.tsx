@@ -35,6 +35,7 @@ import { cartLineKey, MAX_QTY_PER_ITEM, triggerFlyToCart, useCart } from "@/stor
 import { ProductImage } from "./product-image"
 import { QuantityStepper } from "./quantity-stepper"
 import { WishlistButton } from "./wishlist-button"
+import { matchesAllTokens, searchTokens } from "@/lib/search-tokens"
 import styles from "./product-actions.module.css"
 
 const STOCK_ALERT_STORAGE_KEY = "kk-stock-alerts"
@@ -2064,7 +2065,8 @@ export function ProductReviewsPageView({
   const aspectStats = computeAspectStats(liveReviews, configuredAspects).filter((s) => s.totalVotes > 0)
   const off = discountPercent(product.price, product.compareAtPrice)
 
-  const normalizedQuery = searchQuery.trim().toLowerCase()
+  const normalizedQuery = searchQuery.trim()
+  const reviewTokens = normalizedQuery.length >= 2 ? searchTokens(normalizedQuery) : []
   const filteredReviews = liveReviews
     .filter((r) => {
       if (starFilter !== null && r.rating !== starFilter) return false
@@ -2072,10 +2074,7 @@ export function ProductReviewsPageView({
         const pills = extractAspectPills(r.title)
         if (!pills.liked.includes(aspectFilter) && !pills.disliked.includes(aspectFilter)) return false
       }
-      if (normalizedQuery.length >= 2) {
-        const haystack = `${r.reviewerName} ${r.title ?? ""} ${r.comment}`.toLowerCase()
-        if (!haystack.includes(normalizedQuery)) return false
-      }
+      if (!matchesAllTokens(`${r.reviewerName} ${r.title ?? ""} ${r.comment}`, reviewTokens)) return false
       return true
     })
     .slice()

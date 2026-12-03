@@ -1,6 +1,6 @@
 ﻿"use client"
 
-import { CalendarIcon, CheckIcon, RotateCcwIcon, SlidersHorizontalIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, CalendarIcon, CheckIcon, RotateCcwIcon, SlidersHorizontalIcon, XIcon } from "lucide-react"
 import Link from "next/link"
 import { LIMITS } from "@/lib/validation"
 import { useEffect, useOptimistic, useRef, useState, type ReactNode } from "react"
@@ -55,13 +55,21 @@ export function OrdersBrowser({
   const { loading, navigate, expect } = useFilterNavigation(signatureOf(current))
   const [applied, setApplied] = useOptimistic<Filters, Filters>(current, (state, next) => ({ ...state, ...next }))
   const [query, setQuery] = useState(current.q ?? "")
-  const [prevServerQ, setPrevServerQ] = useState(current.q ?? "")
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [draft, setDraft] = useState({ status: "all", payment: "all", returns: "none", year: "all", month: "all" })
-  if ((current.q ?? "") !== prevServerQ) {
-    setPrevServerQ(current.q ?? "")
-    setQuery(current.q ?? "")
-  }
+  // Searches this box sent that the server has not answered yet. An answer for one of them must never overwrite
+  // what the admin typed since (typing "red saree" then going back to "red" used to snap back to "red saree").
+  const sentQueries = useRef<string[]>([])
+  useEffect(() => {
+    const serverQ = current.q ?? ""
+    const sent = sentQueries.current.indexOf(serverQ)
+    if (sent !== -1) {
+      sentQueries.current.splice(0, sent + 1)
+      return
+    }
+    // the URL changed from outside (browser Back, a link): follow it
+    setQuery(serverQ)
+  }, [current.q])
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const today = current.today ?? PLACEHOLDER_TODAY
   // "All orders" means all time: a year or month only applies when the admin picks one
@@ -103,6 +111,7 @@ export function OrdersBrowser({
       timerRef.current = null
     }
     const target = targetFor(next)
+    if (next.q !== undefined) sentQueries.current.push(next.q.trim())
     navigate(target.url, () => setApplied(target.applied), { quiet: options?.quiet })
   }
   const goRef = useRef(go)
@@ -442,6 +451,9 @@ export function OrdersBrowser({
             </div>
           </DialogBody>
           <DialogFooter>
+            <Button type="button" variant="ghost" className={cn(styles.pillBtn, styles.footerBackBtn)} onClick={() => setFiltersOpen(false)}>
+              <ArrowLeftIcon className={styles.iconSm} aria-hidden /> Back
+            </Button>
             <Button
               type="button"
               variant="outline"

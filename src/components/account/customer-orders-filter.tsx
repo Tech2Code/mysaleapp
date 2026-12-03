@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckIcon, RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react"
+import { ArrowLeftIcon, CheckIcon, RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useOptimistic, useState, type ReactNode } from "react"
 import { SearchField } from "@/components/form"
@@ -167,7 +167,6 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
 
   const periodLabel = resolveCustomerPeriod({ period }, today).label
   const isDefaultPeriod = period === DEFAULT_CUSTOMER_PERIOD
-  const isAllTime = period === "all"
   const hasActiveFilters = status !== "all" || !isDefaultPeriod || Boolean(query.trim())
 
   const rawItems = current.items
@@ -258,7 +257,7 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
 
         <div className={styles.summaryRow}>
           <p className={styles.summaryText}>
-            <span className={styles.summaryChip}>{isAllTime || !activeCount ? periodLabel : `Active + ${periodLabel}`}</span>
+            <span className={styles.summaryChip}>{periodLabel}</span>
           </p>
           {hasActiveFilters && (
             <button
@@ -286,6 +285,9 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
             <PeriodPicker today={today} value={draftPeriod} onChange={setDraftPeriod} />
           </DialogBody>
           <DialogFooter>
+            <Button type="button" variant="ghost" className={cn(styles.pillBtn, styles.footerBackBtn)} onClick={() => setOpen(false)}>
+              <ArrowLeftIcon className={styles.btnIcon} aria-hidden="true" /> Back
+            </Button>
             <Button
               type="button"
               variant="outline"
