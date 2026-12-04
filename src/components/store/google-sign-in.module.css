@@ -107,7 +107,7 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  border-radius: 18px;
+  border-radius: var(--radiusCard);
   border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
   background-color: color-mix(in oklab, var(--card) 86%, transparent);
   padding: 14px;

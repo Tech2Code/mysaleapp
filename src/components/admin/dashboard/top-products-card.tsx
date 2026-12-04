@@ -4,10 +4,10 @@ import Link from "next/link"
 import { useMemo, useState } from "react"
 import { SelectField } from "@/components/form"
 import { DashboardCard } from "@/components/admin/dashboard/dashboard-card"
+import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import { ProductImage } from "@/components/store/product-image"
 import type { TopProduct } from "@/features/orders/admin-queries"
 import { formatPrice } from "@/lib/format"
-import { cn } from "@/lib/utils"
 import styles from "./top-products-card.module.css"
 
 type SortKey = "revenue" | "quantity"
@@ -18,35 +18,6 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "quantity", label: "Units sold" },
 ]
 const LIMIT_OPTIONS: Limit[] = [5, 10, 20]
-
-function Segmented<T extends string | number>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string
-  value: T
-  options: { value: T; label: string }[]
-  onChange: (next: T) => void
-}) {
-  return (
-    <div className={styles.segmented} role="radiogroup" aria-label={label}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={o.value === value}
-          className={cn(styles.segment, o.value === value && styles.segmentActive)}
-          onClick={() => onChange(o.value)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 /** Best sellers for the dashboard range. The server sends a pool of up to 20 (net of returns); ranking and the Top N cut happen here so filter changes are instant. */
 export function TopProductsCard({ products }: { products: TopProduct[] }) {
@@ -69,10 +40,11 @@ export function TopProductsCard({ products }: { products: TopProduct[] }) {
       ) : (
         <>
           <div className={styles.filterBar}>
-            <Segmented label="Rank products by" value={sort} options={SORT_OPTIONS} onChange={setSort} />
+            <SegmentedTabs layout="inline" size="sm" ariaLabel="Rank products by" value={sort} onChange={setSort} items={SORT_OPTIONS} />
             <SelectField
               label="Number of products"
               hideLabel
+              noErrorSpace
               value={String(limit)}
               options={LIMIT_OPTIONS.map((n) => ({ value: String(n), label: `Top ${n}` }))}
               onValueChange={(next) => setLimit(Number(next) as Limit)}

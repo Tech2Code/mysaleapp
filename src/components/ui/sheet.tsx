@@ -5,9 +5,12 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { isAdminScreenLocked, useOverlayHistory } from "@/components/ui/dialog"
+import { adminNotLocked, isAdminScreenLocked, useOverlayHistory } from "@/components/ui/dialog"
+import { useSwipeDismiss } from "@/hooks/use-swipe-dismiss"
 import { XIcon } from "lucide-react"
 import styles from "./ui.module.css"
+
+const SheetCloseContext = React.createContext<() => void>(() => {})
 
 function Sheet({ open: openProp, defaultOpen, onOpenChange, ...props }: SheetPrimitive.Root.Props) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false)
@@ -23,13 +26,19 @@ function Sheet({ open: openProp, defaultOpen, onOpenChange, ...props }: SheetPri
     [isControlled, onOpenChange]
   )
 
-  useOverlayHistory(open, () => {
+  const closeSheet = React.useCallback(() => {
     if (isAdminScreenLocked()) return
     if (!isControlled) setUncontrolledOpen(false)
     ;(onOpenChange as ((next: boolean) => void) | undefined)?.(false)
-  })
+  }, [isControlled, onOpenChange])
 
-  return <SheetPrimitive.Root data-slot="sheet" open={open} onOpenChange={handleOpenChange} {...props} />
+  useOverlayHistory(open, closeSheet)
+
+  return (
+    <SheetCloseContext.Provider value={closeSheet}>
+      <SheetPrimitive.Root data-slot="sheet" open={open} onOpenChange={handleOpenChange} {...props} />
+    </SheetCloseContext.Provider>
+  )
 }
 
 function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
@@ -65,10 +74,14 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const closeSheet = React.useContext(SheetCloseContext)
+  const [popupEl, setPopupEl] = React.useState<HTMLElement | null>(null)
+  useSwipeDismiss(popupEl, side, closeSheet, adminNotLocked)
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Popup
+        ref={setPopupEl}
         data-slot="sheet-content"
         data-side={side}
         className={cn(styles.sheetPopup, className)}

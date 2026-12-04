@@ -6,7 +6,8 @@
 .checkoutFlowWrap { display: flex; min-height: 100dvh; flex-direction: column; gap: 8px; background-color: color-mix(in oklab, var(--muted) 48%, var(--background)); padding-bottom: calc(96px + var(--kbInset, 0px)); scroll-margin-top: 0; }
 .checkoutFlowWrap .mobileAppHeader { position: sticky; top: 0; z-index: 45; display: flex; flex-direction: column; background-color: color-mix(in oklab, var(--card) 94%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding-top: env(safe-area-inset-top); box-shadow: 0 2px 12px -4px var(--shadow-color-soft); }
 .mobileAppHeader .mobileAppBarRow { display: flex; align-items: center; gap: 10px; padding: 10px 14px 8px 14px; }
-.mobileAppBarRow .mobileAppBackBtn { display: inline-grid; width: 44px; height: 44px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, transform 140ms ease; }
+.mobileAppBarRow .mobileAppBackBtn { position: relative; display: inline-grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, transform 140ms ease; }
+.mobileAppBarRow .mobileAppBackBtn::after { content: ""; position: absolute; inset: -4px; }
 .mobileAppBarRow .mobileAppBackBtn:hover { background-color: var(--muted); }
 .mobileAppBarRow .mobileAppBackBtn:active { transform: scale(0.95); }
 .mobileAppBarRow .mobileAppTitleCol { min-width: 0; flex: 1 1 0%; display: flex; align-items: center; }
@@ -44,7 +45,7 @@
 .desktopStepperNav .desktopStepperList { margin: 0; padding: 0; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .desktopStepperList .desktopStepItem { display: flex; flex: 1 1 0%; align-items: center; gap: 14px; min-width: 0; }
 .desktopStepperList .desktopStepItem:last-child { flex: 0 1 auto; }
-.desktopStepItem .desktopStepBtn { display: inline-flex; align-items: center; gap: 12px; border-radius: 14px; border: 1px solid transparent; background: transparent; padding: 6px 12px 6px 6px; text-align: left; color: var(--muted-foreground); white-space: nowrap; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
+.desktopStepItem .desktopStepBtn { display: inline-flex; align-items: center; gap: 12px; border-radius: var(--radiusPanel); border: 1px solid transparent; background: transparent; padding: 6px 12px 6px 6px; text-align: left; color: var(--muted-foreground); white-space: nowrap; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
 .desktopStepItem .desktopStepBtn:disabled { cursor: default; }
 .desktopStepItem .desktopStepBtnCurrent { border-color: color-mix(in oklab, var(--primary) 24%, var(--border)); background-color: color-mix(in oklab, var(--primary) 6%, var(--card)); color: var(--foreground); }
 .desktopStepItem .desktopStepBtnDone { cursor: pointer; color: var(--foreground); }
@@ -85,11 +86,12 @@
 .recapStripTitleRow .recapHeading { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recapStripTitleRow .recapTag { border-radius: 9999px; background-color: var(--secondary); padding: 1px 8px; font-size: 10.5px; font-weight: 600; color: var(--foreground); }
 .recapStripBody .recapSubLine { margin: 0; font-size: 12px; line-height: 17px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.recapStripCard .recapChangeBtn { flex-shrink: 0; min-height: 40px; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); background-color: color-mix(in oklab, var(--primary) 8%, var(--card)); padding: 0 14px; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.recapStripCard .recapChangeBtn { position: relative; flex-shrink: 0; min-height: 40px; border-radius: var(--radiusControl); border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); background-color: color-mix(in oklab, var(--primary) 8%, var(--card)); padding: 0 14px; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.recapStripCard .recapChangeBtn::after { content: ""; position: absolute; inset: -2px; }
 .recapStripCard .recapChangeBtn:hover { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 15%, var(--card)); }
 /* Section: Compact Delivery Address Card & Address Picker Modal */
 .selectedAddrWrap { display: flex; flex-direction: column; gap: 12px; }
-.selectedAddrWrap .selectedAddrCard { display: flex; flex-direction: column; gap: 4px; border-radius: 14px; border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border)); background-color: color-mix(in oklab, var(--primary) 5%, var(--card)); padding: 14px; font-size: 14px; }
+.selectedAddrWrap .selectedAddrCard { display: flex; flex-direction: column; gap: 4px; border-radius: var(--radiusPanel); border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border)); background-color: color-mix(in oklab, var(--primary) 5%, var(--card)); padding: 14px; font-size: 14px; }
 .addrTitleRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; color: var(--foreground); }
 .addrTitleRow .pinSvg { width: 16px; height: 16px; flex-shrink: 0; color: var(--primary); }
 .addrTitleRow .defaultBadge { border-radius: 9999px; background-color: var(--secondary); padding: 2px 8px; font-size: 10.5px; font-weight: 600; color: var(--foreground); }
@@ -119,9 +121,9 @@
 .addressFieldsGrid { display: grid; column-gap: 20px; row-gap: 4px; }
 /* Section: Order Items List, Step 2 Promo & Note Switch */
 .orderItemsUl { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
-.orderItemsUl .orderLineLink { display: flex; align-items: center; gap: 12px; border-radius: 14px; border: 0; background-color: var(--store-section-tint, var(--muted)); padding: 10px 12px; transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.orderItemsUl .orderLineLink { display: flex; align-items: center; gap: 12px; border-radius: var(--radiusPanel); border: 0; background-color: var(--store-section-tint, var(--muted)); padding: 10px 12px; transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .orderItemsUl .orderLineLink:hover { background-color: var(--secondary); transform: translateY(-1px); }
-.orderLineLink .lineThumbWrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; overflow: hidden; border-radius: 10px; background-color: var(--muted); container-type: inline-size; }
+.orderLineLink .lineThumbWrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; overflow: hidden; border-radius: var(--radiusControlSm); background-color: var(--muted); container-type: inline-size; }
 .lineThumbWrap .lineThumbImg { transition: transform 300ms ease-out; }
 .orderLineLink:hover .lineThumbImg { transform: scale(1.05); }
 .lineThumbWrap .qtyBubble { position: absolute; top: 2px; right: 2px; z-index: 2; display: inline-grid; min-width: 20px; height: 20px; padding: 0 5px; place-items: center; border-radius: 9999px; background-color: var(--foreground); font-size: 10.5px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--background); box-shadow: 0 0 0 1.5px var(--card); }
@@ -136,7 +138,7 @@
 .noteFooterSection { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px; }
 /* Section: Payment Step (Price-Locked & Distraction-Free) */
 .paymentHeroHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.paymentHeroHeader .lockedAmountBox { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; border-radius: 14px; border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 12px 14px; }
+.paymentHeroHeader .lockedAmountBox { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; border-radius: var(--radiusPanel); border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 12px 14px; }
 .lockedAmountBox .lockedAmountCaption { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--tone-success-fg-strong); }
 .lockedAmountBox .lockedAmountFigure { font-size: 20px; line-height: 24px; font-weight: 800; color: var(--tone-success-fg-strong); font-variant-numeric: tabular-nums; }
 .gatewayCard { display: flex; flex-direction: column; gap: 14px; border-radius: 16px; border: 1px solid color-mix(in oklab, var(--primary) 26%, var(--border)); background-color: color-mix(in oklab, var(--primary) 4%, var(--card)); padding: 16px; }
@@ -173,7 +175,7 @@
 .upiCopyRow .upiRowLabel { font-weight: 500; color: var(--muted-foreground); }
 .upiCopyRow .upiRowValueWrap { display: flex; min-width: 0; align-items: center; gap: 6px; font-family: var(--font-mono); font-weight: 600; color: var(--foreground); }
 .upiRowValueWrap .upiValueTrunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.upiRowValueWrap .copyMiniBtn { display: grid; position: relative; width: 32px; height: 32px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.upiRowValueWrap .copyMiniBtn { display: grid; position: relative; width: 32px; height: 32px; flex-shrink: 0; place-items: center; border-radius: var(--radiusControl); border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .upiRowValueWrap .copyMiniBtn:hover { background-color: var(--background); color: var(--foreground); }
 .upiRowValueWrap .copyMiniBtn::after { content: ""; position: absolute; inset: -6px; }
 .copyMiniBtn .copyTinySvg { width: 14px; height: 14px; }
@@ -189,15 +191,16 @@
 .promoToggleLeft .promoTagSvg { width: 15px; height: 15px; color: var(--primary); }
 .promoToggleBtn .promoToggleAction { font-size: 12px; font-weight: 700; color: var(--primary); }
 .promoToggleLeft .offersCountBadge { border-radius: 9999px; background-color: var(--primary); padding: 1px 8px; font-size: 11px; line-height: 16px; font-weight: 700; color: var(--primary-foreground); }
-.promoInputStack .viewOffersLink { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--primary); }
+.promoInputStack .viewOffersLink { position: relative; display: inline-flex; min-height: 32px; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--primary); }
+.promoInputStack .viewOffersLink::after { content: ""; position: absolute; inset: -6px 0; }
 .viewOffersLink:hover { text-decoration: underline; }
-.promoSection .appliedPromoCard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 8px; border-radius: 14px; border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 12px; font-size: 12px; }
+.promoSection .appliedPromoCard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 8px; border-radius: var(--radiusPanel); border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 12px; font-size: 12px; }
 .appliedPromoCard .promoInfoCol { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .promoInfoCol .promoCodeRow { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--tone-success-fg-strong); }
 .ticketSvg { width: 15px; height: 15px; flex-shrink: 0; }
 .monoCode { font-family: var(--font-mono); letter-spacing: 0.6px; }
 .promoInfoCol .promoSavingsNote { margin: 0; color: var(--muted-foreground); }
-.appliedPromoCard .removePromoBtn { display: inline-flex; min-height: 36px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: 9999px; border: 0; background: transparent; padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.appliedPromoCard .removePromoBtn { display: inline-flex; min-height: 36px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: var(--radiusControl); border: 0; background: transparent; padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .appliedPromoCard .removePromoBtn:hover { background-color: var(--background); color: var(--foreground); }
 .appliedPromoCard .browseOffersBtn { grid-column: 1 / -1; display: inline-flex; min-height: 36px; align-items: center; justify-self: start; gap: 2px; border-top: 1px solid var(--tone-success-border); width: 100%; padding-top: 4px; font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer; }
 .appliedPromoCard .browseOffersBtn:hover { text-decoration: underline; }
@@ -293,10 +296,6 @@
   .summaryAside .summaryHeading { font-size: 18px; }
   .mobilePaymentTrustWrap { display: none; }
   .mobileBottomBar { display: none; }
-}
-@media (pointer: coarse) {
-  .recapStripCard .recapChangeBtn { min-height: 44px; }
-  .upiRowValueWrap .copyMiniBtn { width: 44px; height: 44px; }
 }
 @media (min-width: 1024px) {
   .checkoutFormGrid { grid-template-columns: 1fr 376px; gap: 28px; }

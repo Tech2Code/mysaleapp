@@ -15,7 +15,7 @@
 @media (min-width: 640px) {
   .homeContentStack { gap: 80px; padding-top: 80px; }
   .homeContentStack .pageSection { padding: 0 24px; }
-  .pageSection .bespokeBanner { border-radius: 24px; padding: 64px 48px; }
+  .pageSection .bespokeBanner { border-radius: var(--radiusCard); padding: 64px 48px; }
   .bespokeBanner .bannerTitle { font-size: 36px; line-height: 42px; }
   .bespokeBanner .bannerSubtitle { margin-top: 16px; font-size: 16px; line-height: 26px; }
 }

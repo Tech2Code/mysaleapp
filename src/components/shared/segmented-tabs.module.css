@@ -7,19 +7,19 @@
 .segmentedScrollShell .scrollArrowBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .scrollArrowBtn .scrollArrowIcon { width: 16px; height: 16px; }
 /* Section: Segmented Tray Layouts */
-.segmentedTray { display: grid; gap: 0; overflow: hidden; border-radius: 10px; border: 1px solid var(--border); background-color: var(--card); padding: 0; min-width: 0; }
+.segmentedTray { display: grid; gap: 0; overflow: hidden; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 0; min-width: 0; }
 .segmentedTrayEqual { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
 .segmentedTrayScroll { display: flex; flex-wrap: nowrap; flex: 1 1 auto; width: 100%; align-items: center; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .segmentedTrayScroll::-webkit-scrollbar { display: none; }
-.segmentedTrayInline { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: auto; align-items: stretch; gap: 0; border-radius: 10px; padding: 0; }
-.segmentedTrayPill { overflow: visible; gap: 2px; border-radius: 9999px; padding: 3px; }
-.segmentedTraySm { border-radius: 8px; }
+.segmentedTrayInline { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: auto; align-items: stretch; gap: 0; border-radius: var(--radiusControl); padding: 0; }
+.segmentedTrayPill { overflow: visible; gap: 2px; border-radius: var(--radiusControl); padding: 3px; }
+.segmentedTraySm { border-radius: var(--radiusControl); }
 /* Section: Segment Buttons */
 .segmentedTray .segmentBtn { display: inline-flex; height: 38px; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; border-radius: 0; border: 0; background: transparent; padding: 0 16px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms ease, color 160ms ease; }
 .segmentedTray .segmentBtn + .segmentBtn { border-left: 1px solid var(--border); }
 .segmentedTrayPill .segmentBtn + .segmentBtn { border-left: 0; }
 .segmentedTray .segmentBtnScroll { flex: none; height: 36px; padding: 0 12px; font-size: 12px; line-height: 16px; gap: 6px; }
-.segmentedTray .segmentBtnPill { border-radius: 9999px; }
+.segmentedTray .segmentBtnPill { border-radius: var(--radiusControl); }
 .segmentedTray .segmentBtnSm { height: 30px; padding: 0 11px; font-size: 12px; line-height: 16px; gap: 5px; }
 .segmentedTray .segmentBtnIconOnly { width: 34px; padding: 0; }
 .segmentedTray .segmentBtn:hover { background-color: var(--muted); color: var(--foreground); }
@@ -44,7 +44,7 @@
 /* Section: Pills (separate rounded chips) */
 .pillsTray { display: flex; gap: 8px; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding: 2px 28px 2px 2px; -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .pillsTray::-webkit-scrollbar { display: none; }
-.pillsTray .pillBtn { display: inline-flex; flex-shrink: 0; min-height: 40px; align-items: center; gap: 8px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--background); padding: 0 14px; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--foreground); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.pillsTray .pillBtn { display: inline-flex; flex-shrink: 0; min-height: 40px; align-items: center; gap: 8px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--background); padding: 0 14px; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--foreground); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
 .pillsTray .pillBtn:hover { background-color: var(--muted); }
 .pillsTray .pillBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .pillsTray .pillBtnActive { border-color: color-mix(in oklab, var(--primary) 60%, transparent); background-color: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--primary); }

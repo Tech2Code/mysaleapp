@@ -74,7 +74,7 @@
 .selectTriggerRevert { border-color: var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); color: var(--tone-warning-fg-strong); }
 .selectTriggerNext { border-color: var(--tone-success-border); background-color: var(--tone-success-bg); color: var(--tone-success-fg); }
 .selectTriggerActiveFilter { border-color: color-mix(in oklab, var(--primary) 60%, transparent); background-color: color-mix(in oklab, var(--primary) 6%, transparent); font-weight: 500; color: var(--foreground); }
-.selectTriggerPill { border: 0; border-radius: 9999px; background-color: var(--card); padding-left: 20px; padding-right: 20px; font-weight: 500; box-shadow: var(--store-elevation-sm, 0 1px 3px var(--shadow-color-soft)); }
+.selectTriggerPill { border: 0; border-radius: var(--radiusControl); background-color: var(--card); padding-left: 20px; padding-right: 20px; font-weight: 500; box-shadow: var(--store-elevation-sm, 0 1px 3px var(--shadow-color-soft)); }
 .selectTriggerPill:hover:not(:disabled) { border-color: transparent; box-shadow: var(--store-elevation-md, 0 4px 12px var(--shadow-color)); }
 .selectTriggerPill:focus-visible, .selectTriggerPill[data-popup-open] { border-color: transparent; box-shadow: 0 0 0 2px var(--ring), var(--store-elevation-md, 0 4px 12px var(--shadow-color)); }
 .selectTrigger .triggerContent { display: flex; min-width: 0; flex: 1 1 0%; align-items: center; gap: 6px; text-align: left; }
@@ -93,7 +93,7 @@
 .selectTrigger .chevronTriggerIcon { flex-shrink: 0; color: var(--muted-foreground); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 .selectTrigger[data-popup-open] .chevronTriggerIcon { transform: rotate(180deg); }
 .selectPositioner { z-index: 70; max-width: calc(100dvw - 32px); outline: none; }
-.selectPositioner .selectPopup { max-height: var(--available-height, 320px); min-width: var(--anchor-width, 160px); max-width: calc(100dvw - 32px); transform-origin: var(--transform-origin, top); overflow-x: hidden; overflow-y: auto; border-radius: 14px; border: 0; background-color: var(--popover); padding: 6px; color: var(--popover-foreground); box-shadow: var(--store-elevation-md, 0 20px 25px -5px var(--shadow-color)); outline: none; animation: formPopoverPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.selectPositioner .selectPopup { max-height: var(--available-height, 320px); min-width: var(--anchor-width, 160px); max-width: calc(100dvw - 32px); transform-origin: var(--transform-origin, top); overflow-x: hidden; overflow-y: auto; border-radius: var(--radiusPanel); border: 0; background-color: var(--popover); padding: 6px; color: var(--popover-foreground); box-shadow: var(--store-elevation-md, 0 20px 25px -5px var(--shadow-color)); outline: none; animation: formPopoverPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
 .selectPositioner .selectPopup[data-starting-style], .selectPositioner .selectPopup[data-ending-style] { opacity: 0; transform: scale(0.95) translateY(-4px); }
 .selectPopup .selectList { display: flex; flex-direction: column; gap: 4px; outline: none; }
 .selectList .selectItem { position: relative; display: flex; min-width: 0; max-width: 100%; cursor: pointer; align-items: center; gap: 8px; border-radius: 8px; padding: 8px 36px 8px 12px; font-size: 14px; outline: none; user-select: none; transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -134,7 +134,7 @@
 /* Section: Field Heights, Pill Modifiers & Icon-Clearance Paddings (Ordered so Icon Paddings Always Win) */
 :where(.fieldHeightMd) { height: var(--controlHMd, 40px); }
 :where(.fieldHeightLg) { height: var(--controlHLg, 44px); }
-:where(.fieldPill) { height: var(--controlHXl, 48px); border-radius: var(--radiusPill, 9999px); padding-left: 20px; padding-right: 20px; }
+:where(.fieldPill) { height: var(--controlHXl, 48px); border-radius: var(--radiusControl); padding-left: 20px; padding-right: 20px; }
 .inputPlNarrow { padding-left: 36px; }
 .inputPlWide { padding-left: 48px; }
 .inputPasswordPr { padding-right: 40px; }
@@ -142,7 +142,7 @@
 .searchInputDefault { padding-left: 38px; padding-right: 12px; }
 .searchInputClearable { padding-left: 38px; padding-right: 38px; }
 .searchInputDualAction { padding-left: 38px; padding-right: 66px; }
-.searchInputPill { border: 0; border-radius: 9999px; background-color: var(--card); padding-left: 46px; padding-right: 20px; box-shadow: var(--store-elevation-sm, 0 1px 3px var(--shadow-color-soft)); transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.searchInputPill { border: 0; border-radius: var(--radiusControl); background-color: var(--card); padding-left: 46px; padding-right: 20px; box-shadow: var(--store-elevation-sm, 0 1px 3px var(--shadow-color-soft)); transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 .searchInputPill:hover:not(:disabled):not(:focus-visible) { border-color: transparent; box-shadow: var(--store-elevation-md, 0 4px 12px var(--shadow-color)); }
 .searchInputPill:focus-visible { border-color: transparent; background-color: var(--card); box-shadow: 0 0 0 2px var(--ring), var(--store-elevation-md, 0 4px 12px var(--shadow-color)); }
 .searchInputPillSingleAction { padding-right: 44px; }
@@ -154,7 +154,7 @@
 .weekdaysGrid .weekdayCell { padding: 2px 0; }
 .datePopup .daysGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding-top: 8px; }
 .daysGrid .emptyDaySlot { width: 32px; height: 32px; }
-.daysGrid .dayCellBtn { display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 9999px; border: 0; background: transparent; font-size: 12px; font-weight: 500; color: var(--foreground); transition: background-color 150ms ease, color 150ms ease; }
+.daysGrid .dayCellBtn { display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: var(--radiusControl); border: 0; background: transparent; font-size: 12px; font-weight: 500; color: var(--foreground); transition: background-color 150ms ease, color 150ms ease; }
 .daysGrid .dayCellBtn:hover { background-color: var(--muted); }
 .daysGrid .dayCellToday { border: 1px solid var(--primary); font-weight: 600; color: var(--primary); }
 .daysGrid .dayCellToday:hover { background-color: color-mix(in oklab, var(--primary) 10%, transparent); }

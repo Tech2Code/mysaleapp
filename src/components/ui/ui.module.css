@@ -112,7 +112,8 @@
 :where(.dialogHeader) { display: flex; flex-shrink: 0; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--border); background-color: var(--card); padding: 14px 16px; box-shadow: 0 1px 2px var(--shadow-color-soft); }
 :where(.dialogHeaderMobileFull) { background-color: var(--card); padding: max(14px, env(safe-area-inset-top)) 16px 14px 16px; }
 .dialogHeader .dialogHeaderTopRow { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; }
-.dialogHeaderTopRow .mobileBackBtn { display: inline-grid; width: 44px; height: 44px; flex-shrink: 0; place-items: center; border-radius: var(--radiusPill, 9999px); border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); }
+.dialogHeaderTopRow .mobileBackBtn { position: relative; display: inline-grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border-radius: var(--radiusPill, 9999px); border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); }
+.dialogHeaderTopRow .mobileBackBtn::after { content: ""; position: absolute; inset: -4px; }
 .dialogHeaderTopRow .mobileBackBtn:hover { background-color: var(--muted); border-color: color-mix(in oklab, var(--foreground) 18%, var(--border)); }
 .dialogHeaderTopRow .headerTitleCol { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
 .dialogHeaderTopRow .headerCloseBtn { display: inline-grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: var(--radiusPill, 9999px); border: 1px solid var(--border); background-color: var(--background); color: var(--muted-foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); }
@@ -146,7 +147,7 @@
 :where(.sheetDescription) { margin: 0; font-size: 14px; color: var(--muted-foreground); }
 /* Section: DropdownMenu & Select Primitive */
 .menuPositioner { isolation: isolate; z-index: 50; outline: none; }
-:where(.menuPopup) { z-index: 50; max-height: var(--available-height, 360px); width: var(--anchor-width, auto); min-width: 128px; transform-origin: var(--transform-origin, top); overflow-x: hidden; overflow-y: auto; border-radius: 14px; border: 0; background-color: color-mix(in oklab, var(--popover) 96%, transparent); padding: 6px; color: var(--popover-foreground); box-shadow: var(--store-elevation-md, 0 20px 25px -5px var(--shadow-color)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); outline: none; animation: uiPopoverPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+:where(.menuPopup) { z-index: 50; max-height: var(--available-height, 360px); width: var(--anchor-width, auto); min-width: 128px; transform-origin: var(--transform-origin, top); overflow-x: hidden; overflow-y: auto; border-radius: var(--radiusPanel); border: 0; background-color: color-mix(in oklab, var(--popover) 96%, transparent); padding: 6px; color: var(--popover-foreground); box-shadow: var(--store-elevation-md, 0 20px 25px -5px var(--shadow-color)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); outline: none; animation: uiPopoverPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
 .menuPopup[data-starting-style], .menuPopup[data-ending-style] { opacity: 0; transform: scale(0.95) translateY(-4px); }
 :where(.menuSubPopup) { width: auto; min-width: 96px; border-radius: 12px; background-color: var(--popover); padding: 4px; color: var(--popover-foreground); box-shadow: var(--store-elevation-md, 0 10px 15px -3px var(--shadow-color)); animation: uiPopoverPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .menuLabel { padding: 4px 6px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
@@ -211,6 +212,11 @@
   :where(.dialogTitle) { font-size: 18px; line-height: 24px; }
   :where(.dialogDescription) { font-size: 13.5px; line-height: 19px; }
   :where(.sheetPopup[data-side="right"]), :where(.sheetPopup[data-side="left"]) { max-width: 384px; }
+}
+@media (min-width: 640px) {
+  /* Section: Right-docked drawer (filter panels), placed after the centered-dialog rules so it wins */
+  .dialogPopupDrawer { inset: 0 0 0 auto; translate: none; width: 440px; max-width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; border-left: 1px solid var(--border); box-shadow: -24px 0 48px -12px var(--shadow-color-strong); animation: uiSheetInRight 280ms cubic-bezier(0.22, 1, 0.36, 1); transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .dialogPopupDrawer[data-starting-style], .dialogPopupDrawer[data-ending-style] { opacity: 1; transform: translateX(100%); }
 }
 @media (min-width: 768px) {
   :where(.inputField) { font-size: 14px; }

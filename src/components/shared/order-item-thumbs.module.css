@@ -1,5 +1,5 @@
 /* Section: ONE photo box per order (admin list + customer orders); the layout inside follows the product count */
-.thumb { position: relative; display: grid; width: 44px; height: 44px; flex-shrink: 0; gap: 2px; overflow: hidden; border-radius: 10px; border: 1px solid var(--border); background-color: var(--muted); }
+.thumb { position: relative; display: grid; width: 44px; height: 44px; flex-shrink: 0; gap: 2px; overflow: hidden; border-radius: var(--radiusControlSm); border: 1px solid var(--border); background-color: var(--muted); }
 .thumbMd { width: 56px; height: 56px; border-radius: 12px; }
 .thumb[data-count="1"] { grid-template: 1fr / 1fr; }
 .thumb[data-count="2"] { grid-template: 1fr / 1fr 1fr; padding: 2px; }

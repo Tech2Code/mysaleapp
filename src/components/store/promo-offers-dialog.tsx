@@ -57,7 +57,7 @@ export function PromoOffersDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={styles.offersDialog}>
+      <DialogContent swipeToClose className={styles.offersDialog}>
         <DialogHeader className={styles.offersHeader}>
           <DialogTitle>Save more with coupons</DialogTitle>
           <DialogDescription>{appliedCode ? `${appliedCode} is applied. One code per order: applying another replaces it.` : "One promo code can be used per order."}</DialogDescription>
@@ -102,7 +102,7 @@ export function PromoOffersDialog({
               <span>Available Coupons ({ranked.length})</span>
               <ChevronUpIcon className={cn(styles.trayChevron, !listOpen && styles.trayChevronClosed)} aria-hidden />
             </button>
-            {listOpen && (
+            <div className={cn(styles.trayBody, listOpen && styles.trayBodyOpen)} inert={!listOpen}>
               <ul className={styles.offerList} aria-label="Available coupons">
                 {ranked.map(({ offer, eligible, saving, shortfall, best }) => {
                   const { title, cap } = offerHeadline(offer)
@@ -174,7 +174,7 @@ export function PromoOffersDialog({
                   )
                 })}
               </ul>
-            )}
+            </div>
           </section>
         </div>
       </DialogContent>

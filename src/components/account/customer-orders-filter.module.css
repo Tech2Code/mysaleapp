@@ -2,7 +2,7 @@
 .filterCard { margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
 .filterCard .topRow { display: flex; align-items: center; gap: 10px; }
 .topRow .searchWrap { min-width: 0; flex: 1 1 0%; }
-.topRow .filterBtn { position: relative; display: inline-flex; height: 44px; min-width: 44px; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 0; color: var(--foreground); font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.topRow .filterBtn { position: relative; display: inline-flex; height: 44px; min-width: 44px; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 0; color: var(--foreground); font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
 .topRow .filterBtn:hover { background-color: var(--muted); }
 .topRow .filterBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .topRow .filterBtnActive { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); color: var(--primary); }
@@ -11,8 +11,10 @@
 .filterBtn .filterBadge { position: absolute; top: -4px; right: -4px; display: inline-flex; height: 18px; min-width: 18px; align-items: center; justify-content: center; border-radius: 9999px; background-color: var(--primary); padding: 0 5px; font-size: 11px; line-height: 1; font-weight: 700; color: var(--primary-foreground); font-variant-numeric: tabular-nums; }
 .filterCard .summaryRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
 .summaryRow .summaryText { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
-.summaryText .summaryChip { display: inline-flex; align-items: center; height: 26px; border-radius: 9999px; background-color: var(--muted); padding: 0 10px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--foreground); }
-.summaryRow .resetLink { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; height: 44px; border: 0; background: none; padding: 0 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--primary); cursor: pointer; }
+@keyframes summaryChipIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+.summaryText .summaryChip { animation: summaryChipIn 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-flex; align-items: center; height: 26px; border-radius: var(--radiusControl); background-color: var(--muted); padding: 0 10px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--foreground); }
+.summaryRow .resetLink { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; height: 28px; border: 0; background: none; padding: 0 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--primary); cursor: pointer; }
+.summaryRow .resetLink::after { content: ""; position: absolute; inset: -8px; }
 .resetLink:hover { text-decoration: underline; }
 .resetLink:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
 .resetLink .resetIcon { width: 12px; height: 12px; }
@@ -20,19 +22,22 @@
 .dialogSections { display: flex; flex-direction: column; gap: 24px; }
 .dialogSections .sectionTitle { margin: 0 0 10px; font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.3px; color: var(--muted-foreground); text-transform: uppercase; }
 .chipGrid { display: flex; flex-wrap: wrap; gap: 8px; }
-.chipGrid .chip { display: inline-flex; height: 44px; align-items: center; justify-content: center; gap: 6px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 0 16px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.chipGrid .chip { position: relative; display: inline-flex; height: 36px; align-items: center; justify-content: center; gap: 6px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 0 16px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.chipGrid .chip::after { content: ""; position: absolute; inset: -4px 0; }
 .chipGrid .chip:hover { border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); background-color: var(--muted); }
 .chipGrid .chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .chipGrid .chipSelected { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); color: var(--primary); font-weight: 600; }
 .chip .chipCheck { width: 14px; height: 14px; flex-shrink: 0; }
 .dialogSections .yearRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; margin-bottom: 12px; }
-.yearRow .yearBtn { height: 44px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.yearRow .yearBtn { position: relative; height: 36px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.yearRow .yearBtn::after { content: ""; position: absolute; inset: -4px 0; }
 .yearRow .yearBtn:hover { background-color: var(--muted); color: var(--foreground); }
 .yearRow .yearBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .yearRow .yearBtnSelected { border-color: var(--foreground); background-color: var(--foreground); color: var(--background); }
 .yearRow .yearBtnSelected:hover { background-color: var(--foreground); color: var(--background); }
 .dialogSections .monthGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.monthGrid .monthBtn { height: 44px; border-radius: 12px; border: 1px solid var(--border); background-color: var(--card); padding: 0 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.monthGrid .monthBtn { position: relative; height: 36px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 0 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+.monthGrid .monthBtn::after { content: ""; position: absolute; inset: -4px 0; }
 .monthGrid .monthBtn:hover:not(:disabled) { border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); background-color: var(--muted); }
 .monthGrid .monthBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .monthGrid .monthBtn:disabled { cursor: not-allowed; opacity: 0.4; }
@@ -46,6 +51,8 @@
 .footerActions .pillBtn { flex: 1 1 auto; width: auto; white-space: nowrap; }
 /* Section: results */
 .ordersList { display: flex; flex-direction: column; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.outsideGroup { margin-top: 20px; }
+.outsideGroup .outsideTitle { margin: 0 0 10px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted-foreground); }
 .noMatchBox { display: flex; flex-direction: column; align-items: center; gap: 12px; border-radius: var(--radiusCard); border: 1px dashed var(--border); padding: 48px 16px; text-align: center; }
 .noMatchBox .noMatchTitle { margin: 0; font-family: var(--font-heading); font-size: 20px; line-height: 28px; }
 .noMatchBox .noMatchSub { margin: 0; max-width: 384px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
@@ -53,15 +60,8 @@
 @media (min-width: 640px) {
   .footerActions { width: auto; }
   .footerActions .pillBtn { flex: none; }
-  .filterDialog { max-width: 440px; }
   .filterCard { margin-bottom: 24px; }
   .topRow .filterBtn { padding: 0 18px; }
   .filterBtn .filterBtnText { display: inline; }
   .filterBtn .filterBadge { position: static; }
-}
-@media (min-width: 1024px) {
-  .chipGrid .chip { height: 36px; }
-  .yearRow .yearBtn { height: 36px; }
-  .monthGrid .monthBtn { height: 36px; }
-  .summaryRow .resetLink { height: 28px; }
 }

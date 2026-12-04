@@ -24,8 +24,9 @@
 .newPickupForm .saveAddrBox { display: flex; flex-direction: column; gap: 8px; border-radius: 12px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 35%, transparent); padding: 12px; }
 /* Section: Separated 3-Step Segmented Progress Bar */
 .wizardStepperStrip { flex-shrink: 0; border-bottom: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 25%, var(--card)); padding: 10px 16px; }
-.wizardStepperStrip .wizardStepsBar { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-radius: 14px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 55%, transparent); padding: 4px; }
-.wizardStepsBar .wizardStepPill { display: inline-flex; min-height: 44px; min-width: 0; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; border: 1px solid transparent; background: transparent; padding: 0 8px; font-size: 11.5px; font-weight: 500; color: var(--muted-foreground); white-space: nowrap; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+.wizardStepperStrip .wizardStepsBar { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-radius: var(--radiusPanel); border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 55%, transparent); padding: 4px; }
+.wizardStepsBar .wizardStepPill { position: relative; display: inline-flex; min-height: 34px; min-width: 0; align-items: center; justify-content: center; gap: 6px; border-radius: var(--radiusControlSm); border: 1px solid transparent; background: transparent; padding: 0 8px; font-size: 11.5px; font-weight: 500; color: var(--muted-foreground); white-space: nowrap; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+.wizardStepsBar .wizardStepPill::after { content: ""; position: absolute; inset: -5px 0; }
 .wizardStepsBar .wizardStepPill:disabled { cursor: default; }
 .wizardStepsBar .wizardStepPillCurrent { border-color: color-mix(in oklab, var(--primary) 24%, var(--border)); background-color: var(--card); font-weight: 600; color: var(--foreground); box-shadow: 0 2px 6px -1px var(--shadow-color-soft); }
 .wizardStepsBar .wizardStepPillDone { cursor: pointer; background-color: color-mix(in oklab, var(--success) 8%, var(--card)); font-weight: 600; color: var(--foreground); }
@@ -51,7 +52,7 @@
 .returnItemsList .returnItemIneligible { background-color: color-mix(in oklab, var(--muted) 40%, transparent); opacity: 0.72; }
 .returnItemCard .itemClickRow { display: flex; align-items: center; gap: 12px; }
 .returnItemCard .itemClickRowInteractive { cursor: pointer; }
-.itemClickRow .itemThumbWrap { position: relative; width: 48px; height: 48px; flex-shrink: 0; overflow: hidden; border-radius: 10px; border: 1px solid var(--border); background-color: var(--muted); container-type: inline-size; }
+.itemClickRow .itemThumbWrap { position: relative; width: 48px; height: 48px; flex-shrink: 0; overflow: hidden; border-radius: var(--radiusControlSm); border: 1px solid var(--border); background-color: var(--muted); container-type: inline-size; }
 .itemClickRow .itemInfoCol { min-width: 0; flex: 1 1 0%; display: flex; flex-direction: column; gap: 2px; }
 .itemInfoCol .itemName { margin: 0; font-size: 14px; font-weight: 600; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .itemInfoCol .itemPriceMeta { margin: 0; font-size: 12px; font-weight: 500; color: color-mix(in oklab, var(--foreground) 80%, transparent); }
@@ -60,14 +61,15 @@
 .itemControlsBottom .itemQtyLabel { font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
 .returnItemCardSelected .itemQtyLabel { font-weight: 600; color: var(--primary); }
 .itemControlsBottom .compactStepper { display: inline-flex; align-items: center; gap: 8px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 2px 4px; }
-.compactStepper .stepperCircleBtn { display: inline-grid; width: 44px; height: 44px; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--foreground); transition: background-color 150ms ease, opacity 150ms ease; }
+.compactStepper .stepperCircleBtn { position: relative; display: inline-grid; width: 28px; height: 28px; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--foreground); transition: background-color 150ms ease, opacity 150ms ease; }
+.compactStepper .stepperCircleBtn::after { content: ""; position: absolute; inset: -8px; }
 .compactStepper .stepperCircleBtn:hover:not(:disabled) { background-color: var(--muted); }
 .compactStepper .stepperCircleBtn:disabled { cursor: not-allowed; opacity: 0.35; }
 .stepperCircleBtn .stepperSvg { width: 14px; height: 14px; }
 .compactStepper .stepperValueText { min-width: 20px; text-align: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--foreground); }
 .returnItemCard .ineligibleBadge { display: inline-flex; align-items: center; align-self: flex-start; border-radius: 9999px; background-color: var(--muted); padding: 4px 10px; font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
 .reasonCardsGrid { display: grid; gap: 8px; }
-.reasonCardsGrid .reasonRadioCard { display: flex; width: 100%; align-items: flex-start; gap: 10px; border-radius: 14px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--secondary) 45%, transparent); padding: 11px 12px; text-align: left; transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
+.reasonCardsGrid .reasonRadioCard { display: flex; width: 100%; align-items: flex-start; gap: 10px; border-radius: var(--radiusPanel); border: 1px solid var(--border); background-color: color-mix(in oklab, var(--secondary) 45%, transparent); padding: 11px 12px; text-align: left; transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
 .reasonCardsGridError .reasonRadioCard { border-color: color-mix(in oklab, var(--destructive) 42%, var(--border)); background-color: color-mix(in oklab, var(--destructive) 4%, var(--card)); }
 .reasonCardsGrid .reasonRadioCard:hover { background-color: color-mix(in oklab, var(--secondary) 80%, transparent); }
 .reasonCardsGrid .reasonRadioCardSelected { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 7%, var(--card)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent); }
@@ -89,15 +91,16 @@
 .resHeaderLine .resAmountPill { border-radius: 9999px; background-color: var(--tone-success-bg-soft); padding: 2px 10px; font-size: 12px; font-weight: 700; color: var(--tone-success-fg-strong); font-variant-numeric: tabular-nums; }
 .resHeaderLine .resTagBadge { border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 12%, transparent); padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--primary); }
 .resTextCol .resHint { display: block; font-size: 12px; line-height: 18px; color: var(--muted-foreground); }
-.exchangeBox { display: flex; flex-direction: column; gap: 12px; border-radius: 14px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 35%, transparent); padding: 14px; }
+.exchangeBox { display: flex; flex-direction: column; gap: 12px; border-radius: var(--radiusPanel); border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 35%, transparent); padding: 14px; }
 .exchangeBox .exchangePromiseBanner { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); background-color: color-mix(in oklab, var(--primary) 6%, var(--card)); padding: 12px; font-size: 12.5px; line-height: 18px; color: var(--foreground); }
 .exchangePromiseBanner .promiseHeading { margin: 0; font-size: 13px; font-weight: 600; color: var(--primary); }
 .exchangePromiseBanner .promiseList { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; color: var(--muted-foreground); }
 .exchangeBox .variantChipsRow { display: flex; flex-wrap: wrap; gap: 6px; }
-.variantChipsRow .variantChipBtn { display: inline-flex; min-height: 44px; align-items: center; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 5px 14px; font-size: 12px; font-weight: 500; color: var(--foreground); transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
+.variantChipsRow .variantChipBtn { position: relative; display: inline-flex; min-height: 30px; align-items: center; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 5px 14px; font-size: 12px; font-weight: 500; color: var(--foreground); transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
+.variantChipsRow .variantChipBtn::after { content: ""; position: absolute; inset: -7px 0; }
 .variantChipsRow .variantChipBtn:hover { border-color: var(--primary); color: var(--primary); }
 .variantChipsRow .variantChipBtnActive { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); color: var(--primary); font-weight: 600; }
-.estimateBox { display: flex; flex-direction: column; gap: 4px; border-radius: 14px; border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 12px 14px; font-size: 14px; }
+.estimateBox { display: flex; flex-direction: column; gap: 4px; border-radius: var(--radiusPanel); border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 12px 14px; font-size: 14px; }
 .estimateBox .estimateRow { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 600; color: var(--tone-success-fg); }
 .estimateRow .estimateAmount { font-size: 16px; font-weight: 700; color: var(--tone-success-fg-strong); font-variant-numeric: tabular-nums; }
 .estimateBox .estimateNote { margin: 0; font-size: 12px; color: var(--tone-success-fg-strong); opacity: 0.9; }
@@ -165,9 +168,7 @@
 @media (min-width: 640px) {
   .returnDialog { max-width: 576px; }
   .wizardStepperStrip { padding: 12px 20px; }
-  .wizardStepsBar .wizardStepPill { height: 34px; min-height: 34px; }
-  .compactStepper .stepperCircleBtn { width: 26px; height: 26px; }
-  .variantChipsRow .variantChipBtn { min-height: 30px; padding: 5px 12px; }
+  .variantChipsRow .variantChipBtn { padding: 5px 12px; }
   .newPickupForm .twoColFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .reasonCardsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .requestsPanel { padding: 20px; }

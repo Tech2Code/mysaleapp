@@ -368,7 +368,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-radius: 14px;
+  border-radius: var(--radiusPanel);
   border: 1px solid var(--border);
   background-color: var(--card);
   padding: 10px 12px;
@@ -388,7 +388,7 @@
   height: 44px;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: var(--radiusControlSm);
   background-color: var(--muted);
   container-type: inline-size;
 }

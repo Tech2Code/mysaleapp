@@ -193,7 +193,7 @@
 .profileHub .profileHubRow:first-child { border-top: 0; }
 .profileHub .profileHubRow:hover { background-color: color-mix(in oklab, var(--muted) 45%, transparent); }
 .profileHub .profileHubRow:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
-.profileHubRow .profileHubIcon { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: 10px; background-color: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--primary); }
+.profileHubRow .profileHubIcon { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: var(--radiusControlSm); background-color: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--primary); }
 .profileHubRow .profileHubIconDanger { background-color: color-mix(in oklab, var(--destructive) 12%, transparent); color: var(--destructive); }
 .profileHubRow .profileHubText { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
 .profileHubText .profileHubTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--foreground); }
@@ -205,7 +205,8 @@
 .profileHub .profileHubRow { color: inherit; text-decoration: none; }
 .profileSectionPage { position: fixed; inset: 0; z-index: 45; overflow-y: auto; overscroll-behavior: contain; background-color: var(--background); }
 .profileSectionPage .profileAppBar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 12px 16px; border-bottom: 1px solid var(--border); background-color: var(--card); box-shadow: 0 1px 2px var(--shadow-color-soft); }
-.profileAppBar .profileBackBtn { display: inline-grid; width: 44px; height: 44px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); text-decoration: none; }
+.profileAppBar .profileBackBtn { position: relative; display: inline-grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); text-decoration: none; }
+.profileAppBar .profileBackBtn::after { content: ""; position: absolute; inset: -4px; }
 .profileAppBar .profileBackBtn:hover { background-color: var(--muted); }
 .profileAppBar .profileSectionTitle { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-heading); font-size: 18px; line-height: 26px; font-weight: 600; color: var(--foreground); }
 .profileSectionPage .profileSectionBody { display: flex; flex-direction: column; gap: 16px; padding: 16px 16px max(24px, env(safe-area-inset-bottom)) 16px; }

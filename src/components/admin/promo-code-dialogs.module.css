@@ -8,7 +8,7 @@
 .errorNote { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--destructive); }
 /* Section: manager cards */
 .visibilityNote { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
-.expiredBanner { border-radius: 10px; border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 8%, transparent); padding: 8px 12px; font-size: 13px; line-height: 18px; color: var(--foreground); }
+.expiredBanner { border-radius: var(--radiusPanel); border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 8%, transparent); padding: 8px 12px; font-size: 13px; line-height: 18px; color: var(--foreground); }
 .cardActions { flex-wrap: wrap; }
 .actionIcon { width: 13px; height: 13px; flex-shrink: 0; }
 /* Section: extend dialog */

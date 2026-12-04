@@ -4,7 +4,7 @@
 .checkBadge .checkSvg { width: 48px; height: 48px; }
 .orderPlacedWrap .placedHeadline { margin: 32px 0 0 0; font-size: 36px; line-height: 42px; font-weight: 600; color: var(--foreground); }
 .orderPlacedWrap .placedSubtext { margin: 12px 0 0 0; color: var(--muted-foreground); }
-.orderPlacedWrap .codeCopyBtn { margin: 24px auto 0 auto; display: flex; align-items: center; gap: 8px; border-radius: 9999px; border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 10px 20px; font-family: var(--font-mono); font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: 0.8px; color: var(--foreground); transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.orderPlacedWrap .codeCopyBtn { margin: 24px auto 0 auto; display: flex; align-items: center; gap: 8px; border-radius: var(--radiusControl); border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 10px 20px; font-family: var(--font-mono); font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: 0.8px; color: var(--foreground); transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 .orderPlacedWrap .codeCopyBtn:hover { background-color: var(--card); transform: translateY(-2px); box-shadow: var(--store-elevation-md); }
 .codeCopyBtn .copySvg { width: 16px; height: 16px; color: var(--primary); }
 .orderPlacedWrap .panelMount { margin-top: 32px; text-align: left; }
@@ -133,7 +133,7 @@
 .cancelLockedNotice .waInlineLink { font-weight: 600; color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
 .cancelDialogMax { width: 100%; }
 .cancelFormFields { display: flex; flex-direction: column; gap: 8px; }
-.cancelFormFields .refundModeBox { display: flex; flex-direction: column; gap: 10px; border-radius: 14px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 35%, transparent); padding: 12px; }
+.cancelFormFields .refundModeBox { display: flex; flex-direction: column; gap: 10px; border-radius: var(--radiusPanel); border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 35%, transparent); padding: 12px; }
 .refundModeBox .refundModeTitle { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--foreground); }
 .refundModeTitle .refundWalletSvg { width: 15px; height: 15px; color: var(--primary); }
 .refundModeBox .refundModeOptions { display: flex; flex-direction: column; gap: 8px; }

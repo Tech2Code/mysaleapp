@@ -6,16 +6,17 @@
 .matrixSectionHeader .matrixSectionTitle { margin: 0; font-size: 14px; font-weight: 600; color: var(--foreground); }
 .matrixSectionHeader .matrixSectionSub { margin: 0; font-size: 12px; color: var(--muted-foreground); }
 .templateChipsRow { display: flex; flex-wrap: wrap; gap: 6px; }
-.templateChipsRow .templateChipBtn { display: inline-flex; min-height: 44px; cursor: pointer; align-items: center; gap: 5px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--foreground); transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
+.templateChipsRow .templateChipBtn { position: relative; display: inline-flex; min-height: 34px; cursor: pointer; align-items: center; gap: 5px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--foreground); transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
+.templateChipsRow .templateChipBtn::after { content: ""; position: absolute; inset: -5px 0; }
 .templateChipsRow .templateChipBtn:hover { border-color: var(--primary); color: var(--primary); background-color: color-mix(in oklab, var(--primary) 6%, var(--card)); }
 .templateChipsRow .templateChipBtn:focus-visible { outline: none; box-shadow: var(--focusRing); }
 .groupsList { display: flex; flex-direction: column; gap: 10px; }
 .groupsList .groupCard { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 25%, var(--card)); padding: 12px; }
 .groupCard .groupTopRow { display: flex; align-items: center; gap: 8px; }
 .groupTopRow .groupNameField { min-width: 0; flex: 1 1 0%; }
-.groupCard .valuesWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-radius: 10px; border: 1px solid var(--input); background-color: var(--background); padding: 6px 8px; min-height: 44px; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.groupCard .valuesWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-radius: var(--radiusPanel); border: 1px solid var(--input); background-color: var(--background); padding: 6px 8px; min-height: 44px; transition: border-color 150ms ease, box-shadow 150ms ease; }
 .groupCard .valuesWrap:focus-within { border-color: var(--ring); box-shadow: var(--focusRing); }
-.valuesWrap .valueChip { display: inline-flex; height: 32px; align-items: center; gap: 5px; border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); padding: 0 8px 0 10px; font-size: 12px; font-weight: 600; color: var(--primary); }
+.valuesWrap .valueChip { display: inline-flex; height: 32px; align-items: center; gap: 5px; border-radius: var(--radiusControl); background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); padding: 0 8px 0 10px; font-size: 12px; font-weight: 600; color: var(--primary); }
 .valueChip .valueChipRemoveBtn { position: relative; display: grid; width: 24px; height: 24px; cursor: pointer; place-items: center; border-radius: 9999px; border: 0; background: transparent; padding: 0; color: inherit; }
 .valueChip .valueChipRemoveBtn::after { content: ""; position: absolute; inset: -10px; }
 .valueChip .valueChipRemoveBtn:hover { background-color: color-mix(in oklab, var(--primary) 18%, transparent); }
@@ -28,7 +29,7 @@
 .ruleTabsBlock .ruleGridCard { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--primary) 26%, var(--border)); background-color: color-mix(in oklab, var(--primary) 4%, var(--card)); padding: 12px; }
 .ruleGridCard .ruleGridHint { margin: 0; font-size: 12px; line-height: 17px; color: var(--muted-foreground); }
 .ruleGridCard .ruleGridList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.ruleGridList .ruleGridRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-radius: 10px; border: 1px solid var(--border); background-color: var(--card); padding: 8px 10px; }
+.ruleGridList .ruleGridRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-radius: var(--radiusPanel); border: 1px solid var(--border); background-color: var(--card); padding: 8px 10px; }
 .ruleGridRow .ruleValCol { display: flex; align-items: center; gap: 6px; min-width: 110px; }
 .ruleValCol .ruleValBadge { border-radius: 6px; background-color: var(--secondary); padding: 2px 8px; font-size: 12px; font-weight: 700; color: var(--foreground); }
 .ruleValCol .ruleValCount { font-size: 11px; color: var(--muted-foreground); }
@@ -44,7 +45,7 @@
 .comboHeaderRow .comboLabelBadges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .comboLabelBadges .comboOptionBadge { display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; background-color: var(--secondary); padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--foreground); }
 .comboRowCard .comboInputsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.matrixErrorBanner { margin: 0; border-radius: 10px; background-color: color-mix(in oklab, var(--destructive) 10%, transparent); padding: 10px 12px; font-size: 12.5px; font-weight: 500; color: var(--destructive); }
+.matrixErrorBanner { margin: 0; border-radius: var(--radiusPanel); background-color: color-mix(in oklab, var(--destructive) 10%, transparent); padding: 10px 12px; font-size: 12.5px; font-weight: 500; color: var(--destructive); }
 .icon14 { width: 14px; height: 14px; flex-shrink: 0; }
 .icon12 { width: 12px; height: 12px; flex-shrink: 0; }
 .removeIconBtn { color: var(--muted-foreground); }
@@ -59,7 +60,6 @@
   .comboRowCard .comboInputsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-  .templateChipsRow .templateChipBtn { min-height: 34px; }
   .groupNameField .miniField { height: 38px; font-size: 13.5px; }
   .monoField { height: 36px; font-size: 13px; }
   .valuesWrap .valueAddInput { height: 28px; }

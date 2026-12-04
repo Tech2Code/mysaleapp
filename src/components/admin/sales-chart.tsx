@@ -346,11 +346,9 @@ export function SalesChart({ points, unit, rangeLabel }: { points: Point[]; unit
                   className={styles.chartTooltip}
                   style={{
                     bottom: `calc(${Math.min(82, (activePoint[metric] / top) * 100)}% + 12px)`,
-                    left: shown < points.length * 0.15 ? "0" : undefined,
-                    right: shown > points.length * 0.85 ? "0" : undefined,
-                    ...(shown >= points.length * 0.15 && shown <= points.length * 0.85
-                      ? { left: `${points.length > 1 ? (shown / (points.length - 1)) * 100 : 50}%`, transform: "translateX(-50%)" }
-                      : {}),
+                    // The tooltip's own x% sits on the point's x%: it slides from flush-left to flush-right, never past either edge.
+                    left: `${activeCoord?.xPct ?? 50}%`,
+                    transform: `translateX(-${activeCoord?.xPct ?? 50}%)`,
                   }}
                 >
                   <p className={styles.tooltipLabel}>{activePoint.label}</p>

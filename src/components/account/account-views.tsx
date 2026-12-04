@@ -23,7 +23,8 @@ import { buttonVariants } from "@/components/ui/button"
 import type { Profile } from "@/features/account/schema"
 import type { Address } from "@/features/addresses/types"
 import { describeHours, formatDeadline, paymentDeadline } from "@/features/orders/deadline"
-import { placeholderOrders } from "@/features/orders/placeholders"
+import { resolveCustomerPeriod } from "@/features/orders/customer-period"
+import { PLACEHOLDER_TODAY, placeholderOrders } from "@/features/orders/placeholders"
 import { canRequestAgain, customerStatusLine, stageInputOf } from "@/features/orders/returns"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
 import { isAwaitingPayment, STATUS_META, stripOrderPrefix, type Order, type OrderWithHistory } from "@/features/orders/types"
@@ -130,6 +131,7 @@ export function MyOrdersView({
   filters?: CustomerOrderFilters
 }) {
   const isPeriodFiltered = filters?.period !== "all"
+  const period = resolveCustomerPeriod({ period: filters?.period }, filters?.today ?? PLACEHOLDER_TODAY)
   const items: CustomerOrderRenderItem[] = orders.map((o) => {
     const cancelRefundDue = o.status === "cancelled" && (o.paymentStatus === "paid" || o.paymentStatus === "submitted")
     const hasRefund =
@@ -164,9 +166,16 @@ export function MyOrdersView({
       .join(" ")
       .toLowerCase()
 
+    const created = Date.parse(o.createdAt)
+    const outsidePeriod =
+      o.status !== "delivered" && o.status !== "cancelled" &&
+      ((period.startIso !== null && created < Date.parse(period.startIso)) ||
+        (period.endIso !== null && created >= Date.parse(period.endIso)))
+
     return {
       id: o.id,
       category: o.status === "delivered" ? "delivered" : o.status === "cancelled" ? "cancelled" : "active",
+      outsidePeriod,
       hasRefund,
       refundPending,
       searchText,

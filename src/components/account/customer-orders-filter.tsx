@@ -24,6 +24,8 @@ import styles from "./customer-orders-filter.module.css"
 export type CustomerOrderRenderItem = {
   id: string
   category: "active" | "delivered" | "cancelled"
+  /** In-progress order placed outside the selected period (always listed, shown in its own group). */
+  outsidePeriod?: boolean
   hasRefund?: boolean
   refundPending?: boolean
   searchText?: string
@@ -217,7 +219,9 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
       })
     : []
 
-  const draftIsDefault = draftPeriod === DEFAULT_CUSTOMER_PERIOD
+  const inPeriodItems = visibleItems.filter((i) => !i.outsidePeriod)
+  const outsideItems = visibleItems.filter((i) => i.outsidePeriod)
+  const draftIsDefault =draftPeriod === DEFAULT_CUSTOMER_PERIOD
 
   return (
     <div>
@@ -257,7 +261,7 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
 
         <div className={styles.summaryRow}>
           <p className={styles.summaryText}>
-            <span className={styles.summaryChip}>{periodLabel}</span>
+            <span key={periodLabel} className={styles.summaryChip}>{periodLabel}</span>
           </p>
           {hasActiveFilters && (
             <button
@@ -276,7 +280,7 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
       </div>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent mobileFullScreen className={styles.filterDialog}>
+        <DialogContent mobileFullScreen drawer>
           <DialogHeader>
             <DialogTitle>Filter orders</DialogTitle>
             <DialogDescription>Choose which period&rsquo;s orders to show.</DialogDescription>
@@ -344,11 +348,27 @@ export function CustomerOrdersFilterBar(current: CustomerOrderFilters) {
               current.emptyTabNode
             )
           ) : (
-            <ul className={styles.ordersList}>
-              {visibleItems.map((item) => (
-                <li key={item.id}>{item.node}</li>
-              ))}
-            </ul>
+            <>
+              {inPeriodItems.length > 0 && (
+                <ul className={styles.ordersList}>
+                  {inPeriodItems.map((item) => (
+                    <li key={item.id}>{item.node}</li>
+                  ))}
+                </ul>
+              )}
+              {outsideItems.length > 0 && (
+                <section className={styles.outsideGroup} aria-labelledby="orders-outside-period">
+                  <h3 id="orders-outside-period" className={styles.outsideTitle}>
+                    {inPeriodItems.length === 0 ? `No orders in ${periodLabel}. ` : ""}Still in progress, placed on other dates
+                  </h3>
+                  <ul className={styles.ordersList}>
+                    {outsideItems.map((item) => (
+                      <li key={item.id}>{item.node}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </>
           )}
         </div>
       )}

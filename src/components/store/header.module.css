@@ -20,7 +20,7 @@
 /* Section: Brand & Desktop Navigation (Pill-Free Typographic + Sliding Coral Underline Beam + Collections Dropdown) */
 .headerContainer .brandLogo { min-width: 0; }
 .headerContainer .desktopNav { margin-left: 28px; display: none; min-width: 0; align-items: center; gap: 4px; }
-.desktopNav .desktopNavLink { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 176px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 9999px; border: 0; background: transparent; padding: 8px 12px; font-size: 14px; font-weight: 500; color: color-mix(in oklab, var(--foreground) 68%, transparent); cursor: pointer; transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.desktopNav .desktopNavLink { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 176px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--radiusControl); border: 0; background: transparent; padding: 8px 12px; font-size: 14px; font-weight: 500; color: color-mix(in oklab, var(--foreground) 68%, transparent); cursor: pointer; transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .desktopNav .desktopNavLink:hover { color: var(--foreground); background-color: color-mix(in oklab, var(--foreground) 4%, transparent); }
 .desktopNav .desktopNavLinkActive { font-weight: 600; color: var(--foreground); }
 .desktopNav .desktopNavLinkActive:hover { color: var(--foreground); background-color: transparent; }
@@ -43,14 +43,14 @@
 .collectionsFooterLink .collectionsArrowIcon { width: 14px; height: 14px; }
 /* Section: Right Actions & Badges */
 .headerContainer .headerActions { margin-left: auto; display: flex; flex-shrink: 0; align-items: center; gap: 4px; }
-.headerActions .searchTriggerBtn { border-radius: 9999px; transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.headerActions .searchTriggerBtn { border-radius: var(--radiusControl); transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 .searchTriggerBtn .searchIcon { width: 18px; height: 18px; }
 .searchTriggerBtn .searchLabel { display: none; }
 .headerActions .desktopThemeToggle { display: none; }
 .headerActions .mobileShortcuts { display: flex; align-items: center; gap: 2px; }
 .mobileShortcuts .shortcutBtn { position: relative; border-radius: 9999px; }
 .shortcutBtn .actionIcon { width: 18px; height: 18px; }
-.headerActions .desktopActionBtn { position: relative; display: none; border-radius: 9999px; }
+.headerActions .desktopActionBtn { position: relative; display: none; border-radius: var(--radiusControl); }
 .desktopActionBtn .actionIcon { width: 18px; height: 18px; }
 @media (prefers-reduced-motion: no-preference) {
   .cartBumpActive .actionIcon { animation: cartBumpPop 420ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); color: var(--primary); }

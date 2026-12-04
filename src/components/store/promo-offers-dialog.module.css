@@ -8,19 +8,22 @@
 .codeForm { display: flex; flex-direction: column; gap: 6px; }
 .codeForm .codeRow { position: relative; }
 .codeRow .codeInput { padding-right: 84px; text-transform: uppercase; letter-spacing: 0.5px; }
-.codeRow .codeApplyBtn { position: absolute; top: 50%; right: 6px; translate: 0 -50%; min-width: 64px; min-height: 40px; border-radius: 9999px; padding: 0 14px; font-size: 14px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.codeRow .codeApplyBtn { position: absolute; top: 50%; right: 6px; translate: 0 -50%; min-width: 64px; min-height: 40px; border-radius: var(--radiusControl); padding: 0 14px; font-size: 14px; font-weight: 700; color: var(--primary); cursor: pointer; }
 .codeApplyBtn:disabled { color: var(--muted-foreground); cursor: not-allowed; }
 .codeApplyBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .codeForm .codeError { margin: 0; padding-left: 14px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--destructive); }
 /* Section: coupons tray */
-.tray { --trayBg: color-mix(in oklab, var(--muted) 75%, var(--background)); display: flex; flex-direction: column; gap: 12px; border-radius: 16px; background-color: var(--trayBg);}
+.tray { --trayBg: color-mix(in oklab, var(--muted) 75%, var(--background)); display: flex; flex-direction: column; gap: 0; border-radius: 16px; background-color: var(--trayBg);}
 .tray .trayToggle { display: flex; min-height: 44px; width: 100%; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--foreground); text-align: left; cursor: pointer; }
 .trayToggle .trayChevron { width: 20px; height: 20px; flex-shrink: 0; transition: transform 0.2s ease; }
 .trayToggle .trayChevronClosed { transform: rotate(180deg); }
 .trayToggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
-.tray .offerList { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tray .trayBody { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), visibility 280ms; }
+.tray .trayBodyOpen { grid-template-rows: 1fr; visibility: visible; }
+.trayBody > .offerList { min-height: 0; overflow: hidden; }
+.tray .offerList { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 12px 0 0; list-style: none; }
 /* Section: coupon ticket */
-.offerCard { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background-color: var(--card); }
+.offerCard { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radiusPanel); background-color: var(--card); }
 .offerCardApplied { box-shadow: inset 0 0 0 1.5px var(--tone-success-border); }
 .offerCard .offerTop { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 .offerTop .offerIcon { display: grid; width: 44px; height: 44px; flex-shrink: 0; place-items: center; border-radius: 12px; background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); color: var(--primary); }
@@ -41,7 +44,8 @@
 /* Section: bottom strip (unlock / save / applied) */
 .offerCard .offerStrip { display: flex; min-height: 48px; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; }
 .offerStrip .stripText { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; font-size: 13px; line-height: 18px; color: var(--foreground); }
-.offerStrip .stripAction { display: inline-flex; min-height: 44px; flex-shrink: 0; align-items: center; gap: 2px; padding: 0 4px; font-size: 14px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.offerStrip .stripAction { position: relative; display: inline-flex; min-height: 32px; flex-shrink: 0; align-items: center; gap: 2px; padding: 0 4px; font-size: 14px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.offerStrip .stripAction::after { content: ""; position: absolute; inset: -6px 0; }
 .stripAction:disabled { opacity: 0.5; cursor: not-allowed; }
 .stripAction:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
 .offerCard .stripLocked { background-color: var(--tone-warning-bg-soft); }
@@ -57,5 +61,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none; }
-  .trayToggle .trayChevron { transition: none; }
+  .trayToggle .trayChevron, .tray .trayBody { transition: none; }
 }

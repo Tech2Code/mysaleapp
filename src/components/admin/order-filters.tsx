@@ -363,6 +363,11 @@ export function OrdersBrowser({
                 </button>
               </div>
             )}
+        {periodChanged && ((view && view !== "needs-action") || Boolean(applied.q?.trim())) && (
+              <p className={styles.outsideNote} role="status">
+                The period filter ({periodLabel}) does not apply here:{view && view !== "needs-action" ? "this queue lists" : "search covers"} orders from all dates.
+              </p>
+            )}
         {(filterCounts?.needsActionOutsidePeriod ?? 0) > 0 && !view && (
               <p className={styles.outsideNote} role="status">
                 {filterCounts?.needsActionOutsidePeriod} order{filterCounts?.needsActionOutsidePeriod === 1 ? "" : "s"} outside this period still need your action.
@@ -374,7 +379,7 @@ export function OrdersBrowser({
       </div>
 
       <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <DialogContent mobileFullScreen>
+        <DialogContent mobileFullScreen drawer>
           <DialogHeader>
             <DialogTitle>Filter orders</DialogTitle>
             <DialogDescription>Narrow the list by period, status, payment or return stage.</DialogDescription>

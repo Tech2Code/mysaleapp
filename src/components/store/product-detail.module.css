@@ -35,7 +35,7 @@
 .surchargeList .surchargeReason { display: block; color: var(--muted-foreground); }
 .surchargesBox .surchargeFooterNote { margin: 8px 0 0 0; font-size: 12px; color: var(--muted-foreground); }
 .infoColumn .actionsMount { margin-top: 20px; }
-.infoColumn .perksCard { margin: 16px 0 0 0; padding: 0 16px; list-style: none; border-radius: 18px; border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); font-size: 14px; }
+.infoColumn .perksCard { margin: 16px 0 0 0; padding: 0 16px; list-style: none; border-radius: var(--radiusCard); border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); font-size: 14px; }
 .perksCard .perkRow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .perksCard .perkRow:last-child { border-bottom: 0; }
 .perkRow .perkIconCircle { display: grid; width: 32px; height: 32px; flex-shrink: 0; place-items: center; border-radius: 9999px; background-color: var(--secondary); color: var(--primary); }
@@ -46,7 +46,7 @@
 .readMoreWrap .descriptionProse { line-height: 26px; white-space: pre-line; color: var(--muted-foreground); }
 .infoColumn .specsSection { margin-top: 24px; }
 .specsSection .subHeading { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--foreground); }
-.specsSection .specsCard { margin: 12px 0 0 0; border-radius: 18px; border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 0 16px; }
+.specsSection .specsCard { margin: 12px 0 0 0; border-radius: var(--radiusCard); border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 0 16px; }
 .specsCard .specRow { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 12px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
 .specsCard .specRow:last-child { border-bottom: 0; }
 .specRow .specTerm { color: var(--muted-foreground); }
@@ -56,7 +56,7 @@
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
   .thumbRail .thumbBtn { width: 80px; }
-  .galleryLayout .mainStage { border-radius: 24px; }
+  .galleryLayout .mainStage { border-radius: var(--radiusCard); }
   .mainStage .navArrowPrev { width: 40px; height: 40px; }
   .mainStage .navArrowNext { width: 40px; height: 40px; }
   .crumbsBar { padding: 24px 24px 16px 24px; }
@@ -81,9 +81,7 @@
   .galleryLayout { flex-direction: row; }
   .galleryLayout .thumbRail { width: 92px; flex-direction: column; gap: 12px; }
 }
-@media (pointer: coarse) {
-  .mainStage .navArrowPrev, .mainStage .navArrowNext { width: 44px; height: 44px; }
-}
+.mainStage .navArrowPrev::after, .mainStage .navArrowNext::after { content: ""; position: absolute; inset: -2px; }
 @media (min-width: 1024px) {
   .crumbsBar { padding: 24px 32px 16px 32px; }
   .detailGrid { padding: 0 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: flex-start; gap: 64px; }

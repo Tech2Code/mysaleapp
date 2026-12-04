@@ -20,7 +20,8 @@
 .passwordFieldCol .savedMetaRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: -6px; margin-bottom: 6px; }
 .savedMetaRow .savedPill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--tone-success-fg-strong); }
 .savedPill .iconSm { width: 14px; height: 14px; flex-shrink: 0; }
-.savedMetaRow .clearPwdBtn { border: 0; background: transparent; padding: 6px 8px; min-height: 44px; border-radius: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--destructive); cursor: pointer; transition: background-color 150ms ease; }
+.savedMetaRow .clearPwdBtn { position: relative; border: 0; background: transparent; padding: 4px 6px; min-height: 32px; border-radius: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--destructive); cursor: pointer; transition: background-color 150ms ease; }
+.savedMetaRow .clearPwdBtn::after { content: ""; position: absolute; inset: -6px 0; }
 .savedMetaRow .clearPwdBtn:hover:not(:disabled) { background-color: color-mix(in oklab, var(--destructive) 10%, transparent); }
 .savedMetaRow .clearPwdBtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Guide Details */
@@ -53,5 +54,4 @@
   .emailForm .fieldsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .testPanel .testRow { flex-direction: row; align-items: flex-end; }
   .actionRow .primaryBtn, .actionRow .secondaryBtn, .testRow .testBtn { min-height: 40px; }
-  .savedMetaRow .clearPwdBtn { min-height: 32px; padding: 4px 6px; }
 }

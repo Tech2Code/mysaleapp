@@ -1,7 +1,7 @@
 /* Section: Product Buy & Add-to-Cart Actions */
 @keyframes addToCartSquash { 0% { transform: scale(1, 1); } 22% { transform: scale(1.06, 0.87); } 52% { transform: scale(0.96, 1.05); } 78% { transform: scale(1.02, 0.99); } 100% { transform: scale(1, 1); } }
 .actionsStack { display: flex; flex-direction: column; gap: 12px; }
-.actionsStack .variantPickerBlock { display: flex; flex-direction: column; gap: 12px; border-radius: 14px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 35%, var(--card)); padding: 14px; }
+.actionsStack .variantPickerBlock { display: flex; flex-direction: column; gap: 12px; border-radius: var(--radiusPanel); border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 35%, var(--card)); padding: 14px; }
 .variantPickerBlock .variantPriceTopRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent); padding-bottom: 10px; }
 .variantPriceTopRow .variantSummaryPills { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .variantSummaryPills .variantSelectedSummaryPill { border-radius: 9999px; background-color: var(--card); border: 1px solid var(--border); padding: 2px 10px; font-size: 11.5px; font-weight: 600; color: var(--foreground); }
@@ -14,7 +14,7 @@
 .variantSelectedPriceWrap .variantSelectedPrice { font-size: 16px; font-weight: 700; color: var(--foreground); }
 .variantSelectedPriceWrap .variantSelectedCompare { font-size: 12px; color: var(--muted-foreground); text-decoration: line-through; }
 .variantPillsRow { display: flex; flex-wrap: wrap; gap: 8px; }
-.variantPillsRow .variantPillBtn { position: relative; overflow: hidden; display: inline-flex; min-height: 42px; cursor: pointer; align-items: center; gap: 7px; border-radius: 10px; border: 1.5px solid var(--border); background-color: var(--card); padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--foreground); transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 120ms ease; }
+.variantPillsRow .variantPillBtn { position: relative; overflow: hidden; display: inline-flex; min-height: 42px; cursor: pointer; align-items: center; gap: 7px; border-radius: var(--radiusControlSm); border: 1.5px solid var(--border); background-color: var(--card); padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--foreground); transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 120ms ease; }
 .variantPillsRow .variantPillBtn:hover { border-color: color-mix(in oklab, var(--primary) 55%, var(--border)); }
 .variantPillsRow .variantPillBtn:active { transform: scale(0.97); }
 .variantPillsRow .variantPillSelected { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); color: var(--primary); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 24%, transparent); }
@@ -119,7 +119,7 @@
 .submitReviewBtn { width: 100%; border-radius: var(--radiusControl); font-size: 15px; font-weight: 600; }
 @keyframes spinKeyframes { to { transform: rotate(360deg); } }
 .spinSvg { width: 16px; height: 16px; animation: spinKeyframes 1s linear infinite; }
-.orderReviewWidget { margin-top: 10px; border-radius: 14px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 38%, transparent); padding: 10px 12px; }
+.orderReviewWidget { margin-top: 10px; border-radius: var(--radiusPanel); border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 38%, transparent); padding: 10px 12px; }
 .orderReviewWidget .orderReviewedRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .orderReviewedRow .orderReviewedMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .orderReviewedMeta .orderReviewedLabel { font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
@@ -151,7 +151,7 @@
 .pdpAspectsHeader .verifiedGuaranteePill { display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; background-color: var(--tone-success-bg-soft); padding: 3px 10px; font-size: 11px; font-weight: 600; color: var(--tone-success-fg-strong); }
 .pdpAspectsBlock .pdpAspectsPillsGrid { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 2px 6px 2px; margin: -2px -2px -6px -2px; scrollbar-width: none; }
 .pdpAspectsBlock .pdpAspectsPillsGrid::-webkit-scrollbar { display: none; }
-.pdpAspectsPillsGrid .pdpAspectChip { display: inline-flex; height: 36px; flex: 0 0 auto; align-items: center; gap: 7px; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--border) 75%, transparent); background-color: var(--store-section-tint, var(--muted)); padding: 0 6px 0 12px; white-space: nowrap; }
+.pdpAspectsPillsGrid .pdpAspectChip { display: inline-flex; height: 36px; flex: 0 0 auto; align-items: center; gap: 7px; border-radius: var(--radiusControl); border: 1px solid color-mix(in oklab, var(--border) 75%, transparent); background-color: var(--store-section-tint, var(--muted)); padding: 0 6px 0 12px; white-space: nowrap; }
 .pdpAspectChip .pdpAspectThumbSvg { width: 13px; height: 13px; flex-shrink: 0; color: var(--tone-success-fg-strong); }
 .pdpAspectChip .pdpAspectName { font-size: 13px; font-weight: 600; color: var(--foreground); }
 .pdpAspectChip .pdpAspectStatBadge { border-radius: 9999px; background-color: var(--tone-success-bg-soft); padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--tone-success-fg-strong); font-variant-numeric: tabular-nums; }
@@ -163,7 +163,7 @@
 .topReviewsBlock .topReviewsCarousel { width: 100%; }
 .topReviewsCarousel .topReviewSlide { display: flex; width: 88%; flex-shrink: 0; scroll-snap-align: start; list-style: none; }
 .topReviewsCarousel .topReviewSlideSingle { width: 100%; }
-.topReviewSlide .topReviewCard { display: flex; width: 100%; flex-direction: column; justify-content: space-between; gap: 12px; border-radius: 18px; background-color: var(--store-section-tint, var(--muted)); padding: 16px; }
+.topReviewSlide .topReviewCard { display: flex; width: 100%; flex-direction: column; justify-content: space-between; gap: 12px; border-radius: var(--radiusCard); background-color: var(--store-section-tint, var(--muted)); padding: 16px; }
 .topReviewCard .topReviewTopRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .topReviewTopRow .topReviewStarsGroup { display: flex; align-items: center; gap: 8px; }
 .topReviewTopRow .topReviewDate { font-size: 11.5px; color: var(--muted-foreground); white-space: nowrap; }
@@ -200,7 +200,7 @@
 /* Section: Dedicated Product Reviews Page (`/products/[slug]/reviews`) */
 .reviewsPageWrap { display: flex; flex-direction: column; gap: 20px; padding-top: 16px; padding-bottom: 48px; }
 .reviewsPageWrap .reviewsTopNavRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.reviewsTopNavRow .backToProductPill { display: inline-flex; height: 34px; flex-shrink: 0; align-items: center; gap: 6px; border-radius: 9999px; border: 0; background-color: var(--card); padding: 0 14px; font-size: 12.5px; font-weight: 600; color: var(--foreground); box-shadow: var(--store-elevation-sm); transition: color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.reviewsTopNavRow .backToProductPill { display: inline-flex; height: 34px; flex-shrink: 0; align-items: center; gap: 6px; border-radius: var(--radiusControl); border: 0; background-color: var(--card); padding: 0 14px; font-size: 12.5px; font-weight: 600; color: var(--foreground); box-shadow: var(--store-elevation-sm); transition: color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .reviewsTopNavRow .backToProductPill:hover { color: var(--primary); transform: translateY(-1px); box-shadow: var(--store-elevation-md); }
 .reviewsPageWrap .productBannerCard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 16px; box-shadow: var(--store-elevation-sm); }
 .productBannerCard .bannerLeftGroup { display: flex; min-width: 0; flex: 1 1 260px; align-items: center; gap: 16px; }
@@ -239,7 +239,7 @@
 .noStarFilterBox .noFilterMsg { margin: 0; font-size: 14px; font-weight: 500; color: var(--muted-foreground); }
 .pillBtn { border-radius: var(--radiusControl); }
 .fullReviewsList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
-.fullReviewsList .reviewCardItem { display: flex; width: 100%; flex-direction: column; border-radius: 18px; border: 0; background-color: var(--store-section-tint, var(--muted)); padding: 18px; }
+.fullReviewsList .reviewCardItem { display: flex; width: 100%; flex-direction: column; border-radius: var(--radiusCard); border: 0; background-color: var(--store-section-tint, var(--muted)); padding: 18px; }
 .reviewCardTopRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .reviewCardTopRow .reviewMetaCol { min-width: 0; flex: 1 1 0%; display: flex; flex-direction: column; gap: 6px; }
 .reviewRatingTitleRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

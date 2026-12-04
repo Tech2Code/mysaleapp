@@ -1,11 +1,12 @@
 /* Section: Customer Account Menu Dropdown */
 @keyframes widgetSlideUp { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-.skeletonAvatar { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 9999px; border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); }
+.skeletonAvatar { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 9999px; border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); }
 .userIconSvg { width: 18px; height: 18px; }
 .menuTrigger { position: relative; display: grid; place-items: center; border-radius: 9999px; transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
-.menuTriggerSignedIn { width: 44px; height: 44px; background-color: var(--card); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--primary) 28%, transparent), var(--store-elevation-sm); }
+.menuTriggerSignedIn { width: 40px; height: 40px; background-color: var(--card); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--primary) 28%, transparent), var(--store-elevation-sm); }
 .menuTriggerSignedIn:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--primary) 58%, transparent), var(--store-elevation-md); }
-.menuTriggerGuest { width: 44px; height: 44px; }
+.menuTriggerGuest { width: 40px; height: 40px; }
+.menuTrigger::after { content: ""; position: absolute; inset: -2px; }
 .menuTrigger .avatarImg { width: 100%; height: 100%; overflow: hidden; border-radius: 9999px; object-fit: cover; padding: 2px; }
 .menuTrigger .avatarInitial { font-weight: 600; color: var(--primary); }
 .menuDropdown { width: 224px; border: 0; background-color: var(--popover); box-shadow: var(--store-elevation-md); }
@@ -18,7 +19,8 @@
 .mobileThemeSection .themeSectionHeading { margin: 0 0 6px 0; padding: 0 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: var(--muted-foreground); text-transform: uppercase; }
 /* Section: PWA Install Prompt Banner & Footer Button (Crisp White Pill Surface) */
 .installBanner { position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 40; margin: 0 auto; max-width: 448px; border-radius: 20px; border: 0; background-color: var(--card); padding: 16px; box-shadow: var(--store-elevation-md); animation: widgetSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1); }
-.installBanner .dismissBtn { position: absolute; top: 4px; right: 4px; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--muted-foreground); transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.installBanner .dismissBtn { position: absolute; top: 4px; right: 4px; display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--muted-foreground); transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.installBanner .dismissBtn::after { content: ""; position: absolute; inset: -6px; }
 .installBanner .dismissBtn:hover { background-color: var(--muted); color: var(--foreground); }
 .dismissBtn .closeSvg { width: 16px; height: 16px; }
 .installBanner .bannerHeaderRow { display: flex; align-items: flex-start; gap: 12px; padding-right: 24px; }
@@ -55,13 +57,10 @@
 .stepperGroup .qtyReadoutLg { min-width: 40px; font-size: 18px; line-height: 24px; }
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
-  .skeletonAvatar { width: 40px; height: 40px; }
-  .menuTriggerSignedIn { width: 40px; height: 40px; }
-  .menuTriggerGuest { width: 40px; height: 40px; }
   .menuDropdown .mobileOnlyItem { display: none; }
   .menuDropdown .mobileOnlySep { display: none; }
   .menuDropdown .mobileThemeSection { display: none; }
   .installBanner { right: auto; left: 24px; bottom: 24px; margin: 0; }
-  .installBanner .dismissBtn { top: 8px; right: 8px; width: 32px; height: 32px; }
+  .installBanner .dismissBtn { top: 8px; right: 8px; }
   .stepperGroup .stepBtnSm { width: 32px; height: 32px; }
 }

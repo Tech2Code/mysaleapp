@@ -6,6 +6,7 @@ import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { ArrowLeftIcon, XIcon } from "lucide-react"
+import { useSwipeDismiss } from "@/hooks/use-swipe-dismiss"
 import styles from "./ui.module.css"
 
 type DialogContextValue = {
@@ -172,6 +173,8 @@ export function isAdminScreenLocked(): boolean {
   return typeof document !== "undefined" && document.querySelector("[data-admin-pin-locked]") !== null
 }
 
+export const adminNotLocked = () => !isAdminScreenLocked()
+
 function Dialog({
   open: openProp,
   defaultOpen,
@@ -248,21 +251,32 @@ function DialogContent({
   children,
   showCloseButton = false,
   mobileFullScreen = false,
+  drawer = false,
+  swipeToClose = false,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
   mobileFullScreen?: boolean
+  /** From 640px the popup docks to the right edge and slides in (filter panels). Phones keep the full-screen sheet; pair with `mobileFullScreen`. */
+  drawer?: boolean
+  /** Phones: drag the popup down to close it. Only for popups docked to the bottom edge (bottom sheets). */
+  swipeToClose?: boolean
 }) {
+  const { closeDialog } = React.useContext(DialogContext)
+  const [popupEl, setPopupEl] = React.useState<HTMLElement | null>(null)
+  useSwipeDismiss(popupEl, "bottom", closeDialog, adminNotLocked, swipeToClose)
   return (
     <DialogMobileFullScreenContext.Provider value={mobileFullScreen}>
       <DialogPortal>
         <DialogOverlay className={mobileFullScreen ? styles.dialogOverlayFullScreenMobile : undefined} />
         <DialogPrimitive.Popup
+          ref={setPopupEl}
           data-slot="dialog-content"
           data-mobile-fullscreen={mobileFullScreen ? "true" : undefined}
           className={cn(
             styles.dialogPopup,
             mobileFullScreen ? styles.dialogPopupMobileFull : styles.dialogPopupStandard,
+            drawer && styles.dialogPopupDrawer,
             className
           )}
           {...props}
