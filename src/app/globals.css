@@ -32,7 +32,7 @@
   --radiusModal: 16px;
   --radiusPill: 9999px;
   --controlHXs: 28px;
-  --skeleton: var(--muted);
+  --skeleton: color-mix(in oklab, var(--foreground) 9%, var(--card));
   --skeleton-pulse: 0.94;
   --controlHSm: 36px;
   --controlHMd: 40px;
@@ -419,7 +419,7 @@
  * into a muted block of the same size, so it can never drift from the real page.
  */
 .dark {
-  --skeleton: var(--muted);
+  --skeleton: color-mix(in oklab, var(--foreground) 14%, var(--card));
   --skeleton-pulse: 1.35;
 }
 @keyframes skeleton-pulse {

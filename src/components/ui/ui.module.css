@@ -123,8 +123,8 @@
 .icon18 { width: 18px; height: 18px; }
 :where(.dialogBody) { min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; padding: 16px 20px; }
 :where(.dialogBodyMobileFull) { padding: 16px; }
-:where(.dialogFooter) { margin-top: auto; display: flex; flex-shrink: 0; flex-direction: column-reverse; gap: 10px; border-top: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 32%, transparent); padding: 14px 20px; }
-:where(.dialogFooter) > button, :where(.dialogFooter) > a { width: 100%; }
+:where(.dialogFooter) { margin-top: auto; display: flex; flex-shrink: 0; flex-flow: row wrap-reverse; align-items: stretch; gap: 10px; border-top: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 32%, transparent); padding: 14px 20px; }
+:where(.dialogFooter) > button, :where(.dialogFooter) > a { flex: 1 1 auto; min-width: 0; justify-content: center; text-align: center; }
 :where(.dialogFooterMobileFull) { background-color: var(--card); padding: 14px 16px max(14px, env(safe-area-inset-bottom)) 16px; }
 :where(.dialogTitle) { margin: 0; font-family: var(--font-heading); font-size: 16px; line-height: 22px; font-weight: 600; color: var(--foreground); }
 :where(.dialogDescription) { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
@@ -206,8 +206,8 @@
   .dialogHeaderTopRow .mobileBackBtn { display: none; }
   .dialogHeaderTopRow .headerCloseHiddenMobile { display: inline-grid; }
   :where(.dialogBodyMobileFull) { padding: 16px 20px; }
-  :where(.dialogFooter) { flex-direction: row; align-items: center; justify-content: flex-end; }
-  :where(.dialogFooter) > button, :where(.dialogFooter) > a { width: auto; }
+  :where(.dialogFooter) { flex-wrap: nowrap; align-items: center; justify-content: flex-end; }
+  :where(.dialogFooter) > button, :where(.dialogFooter) > a { flex: 0 0 auto; }
   :where(.dialogFooterMobileFull) { background-color: color-mix(in oklab, var(--muted) 32%, transparent); padding: 14px 20px; }
   :where(.dialogTitle) { font-size: 18px; line-height: 24px; }
   :where(.dialogDescription) { font-size: 13.5px; line-height: 19px; }

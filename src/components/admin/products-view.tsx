@@ -10,7 +10,6 @@ import { ProductFlagSwitch, ProductRowActions } from "@/components/admin/product
 import { SearchField } from "@/components/form"
 import { WhatsAppIcon } from "@/components/store/brand-icons"
 import { ProductImage } from "@/components/store/product-image"
-import { PillTabs } from "@/components/shared/pill-tabs"
 import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -268,7 +267,8 @@ export function ProductsView({
 
       {products.length > 0 && (
         <div className={cn("adminCard", styles.filterBar)}>
-          <PillTabs
+          <SegmentedTabs
+            variant="pills"
             role="group"
             size="sm"
             ariaLabel="Filter products"

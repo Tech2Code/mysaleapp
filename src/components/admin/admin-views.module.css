@@ -13,7 +13,7 @@
 .monoUpperInput { font-family: var(--font-mono); text-transform: uppercase; }
 .monoStrong { font-family: var(--font-mono); font-weight: 600; color: var(--foreground); }
 /* Products View Header & Switcher */
-.headerActions { display: flex; align-items: center; gap: 8px; }
+.headerActions { display: flex; flex: 1 1 100%; align-items: center; justify-content: space-between; gap: 8px; }
 .headerActions .addProductBtn { height: var(--controlHSm); border-radius: var(--radiusControl); padding-left: 14px; padding-right: 14px; font-size: 13px; line-height: 18px; font-weight: 600; }
 /* Products Filter Bar */
 .filterBar { margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 12px; border: 1px solid var(--border); padding: 12px; }
@@ -348,6 +348,7 @@
   .launchCard { padding: 24px; }
 }
 @media (min-width: 768px) {
+  .headerActions { flex: 0 0 auto; justify-content: flex-start; }
   .tilesGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cellHiddenMd { display: table-cell; }
   .cellCategory { display: table-cell; }

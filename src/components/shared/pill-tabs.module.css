@@ -18,8 +18,8 @@
 .pillTabsTrack .pillBtnActive:hover, .pillTabsTrack .pillBtn[aria-selected="true"]:not(.pillBtnTint):hover, .pillTabsTrack .pillBtn[aria-current="page"]:not(.pillBtnTint):hover { border-color: var(--store-accent-hover, var(--primary)); background-color: var(--store-accent-hover, var(--primary)); color: var(--primary-foreground); }
 .pillTabsTrack .pillBtnTint { border-color: var(--border); background-color: var(--card); color: var(--muted-foreground); }
 .pillTabsTrack .pillBtnTint:hover { color: var(--foreground); border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); background-color: var(--card); }
-.pillTabsTrack .pillBtnTintActive { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); color: var(--primary); box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--primary) 26%, transparent); }
-.pillTabsTrack .pillBtnTintActive:hover { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 16%, var(--card)); color: var(--primary); }
+.pillTabsTrack .pillBtnTintActive { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 20%, var(--card)); color: var(--primary); box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--primary) 26%, transparent); }
+.pillTabsTrack .pillBtnTintActive:hover { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 24%, var(--card)); color: var(--primary); }
 .pillBtn .pillIcon { width: 14px; height: 14px; flex-shrink: 0; }
 .pillBtn .pillIconWrap { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .pillIconWrap svg { width: 14px; height: 14px; }

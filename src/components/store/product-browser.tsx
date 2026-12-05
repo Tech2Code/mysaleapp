@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation"
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { SearchField, SelectField } from "@/components/form"
 import { Pagination } from "@/components/shared/pagination"
-import { PillTabs } from "@/components/shared/pill-tabs"
+import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import { Skeletonize } from "@/components/shared/skeletonize"
 import { parseSearchQuery, priceDistanceToQuery, scoreProductSearch, type Category, type ProductListItem } from "@/features/products/types"
 import { LIMITS } from "@/lib/validation"
@@ -295,7 +295,8 @@ function ProductBrowserBody({
           />
         </div>
 
-        <PillTabs
+        <SegmentedTabs
+          variant="pills"
           role="group"
           ariaLabel="Filter by category"
           value={category}

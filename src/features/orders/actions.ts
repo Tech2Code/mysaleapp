@@ -96,7 +96,7 @@ export async function validatePromoCode(input: unknown): Promise<ActionResult<Va
   if (!isSupabaseConfigured) {
     return fail("Promo codes are unavailable in demo mode.")
   }
-  if (await limited("track-order", "promo")) return fail(RATE_LIMIT_MESSAGE)
+  if (await limited("promo-check")) return fail(RATE_LIMIT_MESSAGE)
 
   const supabase = await getServerSupabase()
   const { data, error } = await supabase.rpc("validate_promo_code", {

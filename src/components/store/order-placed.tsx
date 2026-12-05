@@ -79,21 +79,8 @@ function OrderPlacedBody({ preview, urlCode }: { preview: boolean; urlCode: stri
 
   const [state, setState] = useState<TrackedOrder | null>(preview ? placeholderTrackedOrder({ paymentStatus: "submitted" }) : null)
   const [lookupFailed, setLookupFailed] = useState(false)
-  const optimisticState = useMemo<TrackedOrder | null>(() => {
-    if (!order) return null
-    const confirmed = order.paymentConfirmed === true
-    return {
-      ...placeholderTrackedOrder({ paymentStatus: confirmed ? "paid" : "submitted" }),
-      orderCode: order.orderCode,
-      total: order.total,
-      status: confirmed ? "confirmed" : "pending",
-      paymentStatus: confirmed ? "paid" : "submitted",
-      paymentReference: order.paymentReference ?? null,
-      createdAt: order.createdAt ?? placeholderTrackedOrder().createdAt,
-      isOwner: signedIn,
-    }
-  }, [order, signedIn])
-  const activeState = state ?? optimisticState
+  // Never guess the payment state from sessionStorage: after a refresh it is stale (admin may have confirmed already).
+  const activeState = state
   const isOwner = Boolean(signedIn && (state ? state.isOwner : true))
   const orderDetailHref = order && code ? myOrderHref : "/account/orders"
 
@@ -171,8 +158,8 @@ function OrderPlacedBody({ preview, urlCode }: { preview: boolean; urlCode: stri
       </m.div>
 
       <m.div initial={{ y: 12 }} animate={{ y: 0 }} transition={{ duration: 0.25 }}>
-        <h1 className={styles.placedHeadline}>{activeState ? headline.title : "Order placed & payment submitted!"}</h1>
-        <p className={styles.placedSubtext}>{activeState ? headline.text : HEADLINE.submitted.text}</p>
+        <h1 className={styles.placedHeadline}>{headline.title}</h1>
+        <p className={styles.placedSubtext}>{headline.text}</p>
 
         {code && (
           <button

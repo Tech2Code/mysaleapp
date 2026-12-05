@@ -145,7 +145,7 @@ export function OrdersTable({
           <span role="columnheader">Products</span>
           <span role="columnheader">Status &amp; Updated</span>
           <span role="columnheader" className={styles.colPayment}>Payment</span>
-          <span role="columnheader" className={styles.colRight}>Total</span>
+          <span role="columnheader" className={styles.colCenter}>Total</span>
           <span role="columnheader" className={cn(styles.colRight, styles.colPlaced)}>Placed</span>
         </div>
         <div role="rowgroup" className={styles.orderRows}>
@@ -213,8 +213,8 @@ export function OrdersTable({
                 </div>
 
                 <div role="cell" className={styles.cellTotal}>
-                  <span className={styles.orderRowAmount}>{formatPrice(o.total)}</span>
-                  {/* phones have no hover: say the card opens the order */}
+                  <span className={cn(styles.orderRowAmount, styles.colCenter)}>{formatPrice(o.total)}</span>
+                  {/* phones have no over: say the card opens the order */}
                   <span className={styles.viewHint} aria-hidden="true">
                     <ChevronRightIcon className={styles.viewHintIcon} />
                   </span>

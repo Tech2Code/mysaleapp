@@ -219,3 +219,8 @@ export function usePinWindowTimer(
     }
   }, [hasPin, lastSignInAt, manualLock, mode, setGateMode, unlockedAt])
 }
+
+/** Where an unlock goes: the screen remembered for this tab, else the `?return=` the server put on the lock address. */
+export function unlockDestination(search: string, remembered: string | null): string | null {
+  return remembered ?? safeAdminReturnPath(new URLSearchParams(search).get("return"))
+}

@@ -11,7 +11,7 @@ import { SearchField, SelectField, TextAreaField, TextField } from "@/components
 import { useBlockWhile } from "@/components/shared/busy-overlay"
 import { Carousel } from "@/components/shared/carousel"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
-import { PillTabs } from "@/components/shared/pill-tabs"
+import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import { Breadcrumbs } from "@/components/store/page-header"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { useToastAfter } from "@/hooks/use-toast-after"
@@ -2324,7 +2324,8 @@ export function ProductReviewsPageView({
 
                 {/* Aspect Filter Chips + Active Star Filter Chip */}
                 {(aspectStats.length > 0 || starFilter !== null) && (
-                  <PillTabs
+                  <SegmentedTabs
+                    variant="pills"
                     role="group"
                     size="sm"
                     ariaLabel="Filter by product aspect"

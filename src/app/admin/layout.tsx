@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import styles from "@/components/admin/admin-core.module.css"
 import { getStoreSettings } from "@/features/settings/queries"
 import "./admin.css"
-import "./admin-skeuo.css"
 
 export async function generateMetadata(): Promise<Metadata> {
   const shop = await getStoreSettings()

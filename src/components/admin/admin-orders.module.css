@@ -62,7 +62,7 @@
 .orderRow .cellProducts { grid-area: products; }
 .orderRow .cellStatus { grid-area: status; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 8px; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); padding-top: 10px; }
 .orderRow .cellPayment { display: none; }
-.orderRow .cellTotal { grid-area: total; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+.orderRow .cellTotal { grid-area: total; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .orderRow .cellPlaced { display: none; }
 .orderRow .payInStatus { display: block; }
 .orderRow .cellStatus .orderRowMeta { flex-basis: 100%; }
@@ -76,7 +76,7 @@
 .orderRowLink:focus-visible::after { outline: 2px solid var(--ring); outline-offset: 2px; }
 .cellCustomer .orderRowCustomer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); }
 .orderRow .orderRowMeta { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
-.cellTotal .orderRowAmount { font-size: 15px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--foreground); }
+.cellTotal .orderRowAmount { font-size: 15px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--foreground);}
 /* Section: Orders toolbar (scope tabs + search, period / filters, queue tabs) */
 .browserCard .toolbarTop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .toolbarTop .scopeTabs { order: 2; flex: 1 1 100%; }
@@ -408,7 +408,8 @@
   .orderList { --orderCols: 112px minmax(0, 1fr) 128px minmax(0, 1.2fr) 88px; }
   .orderList .orderListHead { position: sticky; top: var(--admin-topbar-h, 56px); z-index: 5; display: grid; grid-template-columns: var(--orderCols); gap: 16px; align-items: center; border-radius: var(--radiusPanel); border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 85%, var(--card)); padding: 8px 16px; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted-foreground); }
   .orderListHead .colPayment, .orderListHead .colPlaced { display: none; }
-  .orderListHead .colRight { text-align: right; }
+  .colRight { text-align: right; }
+  .colCenter { text-align: center; }
   .orderRows .orderRow { grid-template-columns: var(--orderCols); grid-template-areas: "order customer products status total"; gap: 16px; align-items: center; padding: 12px 16px; }
   .orderRow .cellStatus { flex-direction: column; flex-wrap: nowrap; gap: 4px; border-top: 0; padding-top: 0; }
   .orderRow .cellPayment, .orderRow .cellPlaced { display: none; }

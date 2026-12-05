@@ -27,6 +27,7 @@
 .relativeWrap .passwordToggleBtn:hover, .relativeWrap .passwordToggleBtn:focus-visible { color: var(--foreground); }
 .relativeWrap .passwordToggleBtn:disabled { pointer-events: none; opacity: 0.5; }
 :global([data-skeleton]) .relativeWrap .passwordToggleBtn { display: none; }
+:global([data-skeleton]) .searchActions .voiceSearchBtn { display: none; }
 /* Section: ColorField */
 .colorRow { display: flex; align-items: center; gap: 8px; }
 .colorRow .colorSwatch { width: 44px; flex-shrink: 0; cursor: pointer; border-radius: var(--radiusControl, 10px); border: 1px solid var(--input); background-color: var(--card); padding: 3px; }

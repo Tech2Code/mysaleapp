@@ -1,9 +1,9 @@
 "use client"
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
-import { type ComponentType, type KeyboardEvent, type SVGProps } from "react"
+import { type ComponentType, type KeyboardEvent, type ReactNode, type SVGProps } from "react"
 import { cn } from "@/lib/utils"
-import { useScrollableTabs } from "./pill-tabs"
+import { PillTabs, useScrollableTabs } from "./pill-tabs"
 import styles from "./segmented-tabs.module.css"
 
 export type SegmentedTabItem<T extends string = string> = {
@@ -14,10 +14,14 @@ export type SegmentedTabItem<T extends string = string> = {
   attention?: boolean
   ariaLabel?: string
   title?: string
+  /** "pills" only: render the tab as a link (role="navigation" rows such as the profile sections). */
+  href?: string
+  /** "pills" only: pre-rendered icon (use it when the items are built in a Server Component). */
+  iconNode?: ReactNode
 }
 
 /**
- * The app's ONE tab component, in three looks. Pick the look by what the tabs do, never build a new tab style:
+ * The app's ONE tab component, in three looks (the "pills" look is drawn by `PillTabs`, which only this file may use). Pick the look by what the tabs do, never build a new tab style:
  *  - "segmented": a small toggle tray for 2-4 options that switch a VIEW (List/Tiles, Needs action/All orders, light/dark).
  *  - "underline": a text row with an underline under the active one, for sections or queues with counts
  *    (status tabs, kinds of work). Scrolls sideways on phones, active tab scrolls into view.
@@ -31,13 +35,18 @@ type SegmentedTabsProps<T extends string> = {
   variant?: TabsVariant
   items: readonly SegmentedTabItem<T>[]
   value: T
-  onChange: (value: T) => void
+  onChange?: (value: T) => void
   ariaLabel: string
-  role?: "tablist" | "group"
+  /** Default "group" (segmented, underline) and "tablist" (pills). "navigation" is for pills made of links. */
+  role?: "tablist" | "group" | "navigation"
   layout?: "equal" | "scroll" | "inline"
   surface?: "card" | "primary"
   shape?: "rounded" | "pill"
   size?: "sm" | "md"
+  /** "pills" only: "tint" is the quiet outlined chip, "solid" (default) fills the active chip with the brand colour. */
+  tone?: "solid" | "tint"
+  /** "pills" only: extra node after the last chip (e.g. a "Clear" button). */
+  trailing?: ReactNode
   className?: string
 }
 
@@ -47,15 +56,19 @@ export function SegmentedTabs<T extends string>({
   value,
   onChange,
   ariaLabel,
-  role = "group",
+  role: roleProp,
   layout = "equal",
   surface = "card",
   shape = "rounded",
   size = "md",
+  tone = "solid",
+  trailing,
   className,
 }: SegmentedTabsProps<T>) {
+  const isPills = variant === "pills"
   const isSegmented = variant === "segmented"
-  const isScroll = layout === "scroll" || !isSegmented
+  const role = roleProp ?? (isPills ? "tablist" : "group")
+  const isScroll = !isPills && (layout === "scroll" || !isSegmented)
   const keys = items.map((item) => item.value)
   const { listRef, itemRefs, scrollEdges, hasOverflow, centerItem, scrollByStep } =
     useScrollableTabs(keys, value, isScroll)
@@ -64,11 +77,11 @@ export function SegmentedTabs<T extends string>({
     if (nextValue === value && isScroll) {
       centerItem(nextValue)
     }
-    onChange(nextValue)
+    onChange?.(nextValue)
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (role !== "tablist") return
+    if (role !== "tablist" || !onChange) return
     const currentIndex = items.findIndex((item) => item.value === value)
     if (currentIndex < 0) return
     let nextIndex: number | null = null
@@ -84,6 +97,22 @@ export function SegmentedTabs<T extends string>({
     itemRefs.current[nextKey]?.focus({ preventScroll: true })
   }
 
+  if (isPills) {
+    return (
+      <PillTabs
+        items={items.map((item) => ({ ...item, label: item.label ?? "" }))}
+        value={value}
+        onChange={onChange}
+        ariaLabel={ariaLabel}
+        role={role}
+        tone={tone}
+        size={size}
+        className={className}
+        trailing={trailing}
+      />
+    )
+  }
+
   const tray = (
     <div
       ref={listRef}
@@ -92,7 +121,6 @@ export function SegmentedTabs<T extends string>({
       onKeyDown={handleKeyDown}
       className={cn(
         variant === "underline" && styles.underlineTray,
-        variant === "pills" && styles.pillsTray,
         isSegmented && styles.segmentedTray,
         isSegmented && layout === "equal" && styles.segmentedTrayEqual,
         isSegmented && layout === "scroll" && styles.segmentedTrayScroll,
@@ -121,7 +149,6 @@ export function SegmentedTabs<T extends string>({
             onClick={() => handleSelect(item.value)}
             className={cn(
               variant === "underline" && cn(styles.underlineBtn, active && styles.underlineBtnActive),
-              variant === "pills" && cn(styles.pillBtn, active && styles.pillBtnActive),
               isSegmented && styles.segmentBtn,
               isSegmented && layout === "scroll" && styles.segmentBtnScroll,
               isSegmented && shape === "pill" && styles.segmentBtnPill,

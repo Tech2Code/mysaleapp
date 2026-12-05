@@ -13,7 +13,7 @@ import Link from "next/link"
 import { useState, type ComponentType, type SVGProps } from "react"
 import { SearchField } from "@/components/form"
 import { JsonLd } from "@/components/shared/json-ld"
-import { PillTabs } from "@/components/shared/pill-tabs"
+import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import { WhatsAppIcon } from "@/components/store/brand-icons"
 import { PageHeader } from "@/components/store/page-header"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -185,7 +185,8 @@ export function FaqView({ shop }: { shop: StoreSettings }) {
             placeholder="Search questions (e.g. UPI payment, free delivery, return window, custom gift)…"
           />
 
-          <PillTabs
+          <SegmentedTabs
+            variant="pills"
             role="tablist"
             ariaLabel="FAQ topics"
             value={activeCategory}

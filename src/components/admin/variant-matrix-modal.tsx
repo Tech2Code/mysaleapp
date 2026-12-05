@@ -4,7 +4,7 @@ import { PlusIcon, SparklesIcon, Trash2Icon, XIcon } from "lucide-react"
 import { useState } from "react"
 import { SelectField, TextField } from "@/components/form"
 import { Button } from "@/components/ui/button"
-import { PillTabs } from "@/components/shared/pill-tabs"
+import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import {
   Dialog,
   DialogBody,
@@ -511,7 +511,8 @@ function serializeVariantsForDiff(list: VariantFormRow[]): string {
 
             {activeGroups.length >= 2 && (
               <div className={styles.ruleTabsBlock}>
-                <PillTabs
+                <SegmentedTabs
+                  variant="pills"
                   role="tablist"
                   tone="tint"
                   size="sm"

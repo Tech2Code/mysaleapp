@@ -1,7 +1,7 @@
 import { ChevronLeftIcon, ChevronRightIcon, KeyRoundIcon, ShieldCheckIcon, UserIcon, UserXIcon, type LucideIcon } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { PillTabs } from "@/components/shared/pill-tabs"
+import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import type { Profile } from "@/features/account/schema"
 import { cn } from "@/lib/utils"
 import styles from "./account.module.css"
@@ -79,7 +79,8 @@ export function ProfileHub({ profile }: { profile: Profile }) {
 export function ProfileSectionTabs({ active, profile }: { active: ProfileSectionSlug; profile: Profile }) {
   return (
     <div className={styles.profileTabsDesktopOnly}>
-      <PillTabs
+      <SegmentedTabs
+        variant="pills"
         role="navigation"
         ariaLabel="Profile sections"
         value={active}

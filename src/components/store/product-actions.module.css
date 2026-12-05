@@ -271,7 +271,8 @@
 @media (min-width: 640px) {
   .actionsStack { gap: 16px; }
   .actionsStack .stepperAndCartGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .stepperAndCartGrid .stepperControl { height: 52px; }
+  .stepperAndCartGrid .stepperControl { height: 52px; border-radius: var(--radiusControl); border: 1px solid var(--input); }
+  .stepperAndCartGrid .stepperControl button { border-radius: calc(var(--radiusControl) - 2px); }
   .stepperAndCartGrid .mobileWishlistBtn { display: none; }
   .stepperAndCartGrid .desktopAddToCartBtn { display: inline-flex; font-size: 16px; }
   .actionsStack .desktopBuyNowRow { display: flex; gap: 12px; }

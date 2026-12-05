@@ -2,7 +2,7 @@ import { FileTextIcon, LockIcon, RotateCcwIcon, ScaleIcon, ShieldCheckIcon, Spar
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { PageHeader } from "@/components/store/page-header"
-import { PillTabs } from "@/components/shared/pill-tabs"
+import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
 import { gstActive, priceNote } from "@/features/settings/tax"
 import type { StoreSettings } from "@/features/settings/types"
@@ -19,7 +19,8 @@ const POLICY_TABS: { id: LegalTab; label: string; href: string; icon: typeof Shi
 
 function LegalTabsNav({ active }: { active: LegalTab }) {
   return (
-    <PillTabs
+    <SegmentedTabs
+      variant="pills"
       role="navigation"
       ariaLabel="Legal and store policies"
       value={active}

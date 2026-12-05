@@ -26,6 +26,7 @@ import {
   peekReturnTarget,
   rememberReturnTarget,
   takeReturnTarget,
+  unlockDestination,
   useAdminPinState,
   usePinWindowTimer,
   type PinGateMode,
@@ -80,18 +81,20 @@ export function AdminPinGate({
     window.dispatchEvent(new CustomEvent(PIN_READY_EVENT, { detail: { locked: gateMode !== "none" } }))
   }, [gateMode])
 
-  // A page that was loaded while locked (a reload or a new tab) is the empty lock page, so its unlock has to bring the
-  // real screen back: to the address that was locked (a full navigation, because the router only knows /admin), or a
-  // refresh on the dashboard. A page that was locked while open is untouched and needs nothing at all.
+  // The unlock brings back the screen that was locked. A page that was loaded while locked (a reload or a new tab) is the
+  // empty lock page, so it goes there with a full navigation (the router only knows /admin). A page that was locked while
+  // open is left alone, unless the server redirected it to the lock address meanwhile (/admin?return=...): then the
+  // unlock follows that return target instead of staying on the dashboard.
   const openedLocked = useRef(gateMode === "unlock")
   const previousMode = useRef<PinGateMode>(gateMode)
   useEffect(() => {
     const wasOpen = previousMode.current !== "none"
     previousMode.current = gateMode
-    if (!wasOpen || gateMode !== "none" || !openedLocked.current) return
-    const back = takeReturnTarget()
-    if (back) window.location.replace(back)
-    else router.refresh()
+    if (!wasOpen || gateMode !== "none") return
+    const back = unlockDestination(window.location.search, openedLocked.current ? takeReturnTarget() : null)
+    if (back && openedLocked.current) window.location.replace(back)
+    else if (back) router.replace(back)
+    else if (openedLocked.current) router.refresh()
   }, [gateMode, router])
 
   // The address bar keeps showing the locked screen even though the page is the empty /admin lock page.

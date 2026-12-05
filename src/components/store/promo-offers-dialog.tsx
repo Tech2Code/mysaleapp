@@ -67,6 +67,8 @@ export function PromoOffersDialog({
             className={styles.codeForm}
             onSubmit={(e) => {
               e.preventDefault()
+              // React bubbles portal events: without this the checkout <form> around this dialog also submits and jumps a step.
+              e.stopPropagation()
               if (codeValue.trim() && !busy && !disabled) onApply(codeValue)
             }}
           >
