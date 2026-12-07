@@ -296,6 +296,12 @@ export async function updateOrderPayment(input: unknown): Promise<ActionResult<{
   // Finished + paid, or any refunded order: only the method and the note may still be edited (never amount / reference).
   const moneyLocked = alreadyRefunded || isPaymentMoneyLocked({ status: order.status, paymentStatus: order.payment_status ?? "pending" })
 
+  // First time marked paid: refunds and revenue read payment_amount, so it must be what was due (same rule as the gateway RPC). Later corrections stay allowed.
+  if (markPaid && order.payment_status !== "paid" && !moneyLocked && p.amount != null && Math.abs(p.amount - Number(order.total)) > 0.01) {
+    return fail("The amount received must match the order total.", { amount: ["Must equal the order total"] })
+  }
+
+  // Compare-and-set on what the admin's screen showed: a customer re-submitting a UTR (or another admin acting) in between must not be overwritten with the stale one.
   const { data: updated, error } = await supabase
     .from("orders")
     .update({
@@ -314,6 +320,8 @@ export async function updateOrderPayment(input: unknown): Promise<ActionResult<{
     })
     .eq("id", p.orderId)
     .eq("status", order.status) // compare-and-set: a customer cancel in between must not be overwritten
+    .eq("payment_status", order.payment_status ?? "pending")
+    .filter("payment_reference", order.payment_reference === null ? "is" : "eq", order.payment_reference === null ? null : order.payment_reference)
     .select("id")
 
   if (error) {

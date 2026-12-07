@@ -35,6 +35,7 @@ export function adminActionNeeded(o: Input, nowMs: number | null): ActionNeeded 
 /** Plain-language meaning of each action, shown as the chip's hover tooltip. */
 const ACTION_HINTS: Record<string, string> = {
   "Send refund": "Order cancelled/returned after payment: send the money back to the customer, then mark the refund done.",
+  "Check payment": "Cancelled while the customer's UTR was unverified: if the money reached your bank mark it paid and refund it, otherwise reject the payment.",
   "Verify payment": "Customer says they paid: check the UTR / screenshot in your bank app, then verify or reject the payment.",
   "Decide on return": "Customer asked for a return/exchange: approve or reject the request.",
   "Receive returned goods": "Return approved: the parcel is on its way back. Mark it received once it reaches you.",
@@ -45,7 +46,8 @@ const ACTION_HINTS: Record<string, string> = {
 
 function actionLabel(o: Input): string | null {
   if (o.status === "cancelled") {
-    return o.paymentStatus === "paid" || o.paymentStatus === "submitted" ? "Send refund" : null
+    if (o.paymentStatus === "submitted") return "Check payment" // cancelled while the UTR was unverified: money may never have arrived
+    return o.paymentStatus === "paid" ? "Send refund" : null
   }
   if (o.paymentStatus === "submitted") return "Verify payment"
   const stage = o.returnStage?.key

@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { connection } from "next/server"
 import { DashboardView } from "@/components/admin/dashboard/dashboard-view"
+import { UnreconciledPaymentsCard } from "@/components/admin/unreconciled-payments-card"
+import { getOpenUnreconciledPayments } from "@/features/orders/unreconciled-queries"
 import { isAdminPinLocked, requireAdmin } from "@/features/auth/guards"
 import { getDashboard } from "@/features/orders/admin-queries"
 import { istDayKey, resolveRange } from "@/features/orders/dashboard-range"
@@ -18,7 +20,12 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
   await connection() // the date range depends on "today", so this page is rendered per request
   const now = new Date()
   const range = resolveRange({ range: one(sp.range), month: one(sp.month), fy: one(sp.fy), from: one(sp.from), to: one(sp.to) }, now)
-  const d = await getDashboard(range)
+  const [d, unreconciled] = await Promise.all([getDashboard(range), getOpenUnreconciledPayments()])
 
-  return <DashboardView d={d} range={range} today={istDayKey(now)} />
+  return (
+    <>
+      <UnreconciledPaymentsCard payments={unreconciled} />
+      <DashboardView d={d} range={range} today={istDayKey(now)} />
+    </>
+  )
 }

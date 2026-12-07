@@ -194,6 +194,21 @@ describe("updateOrderPayment non-refund paths", () => {
     expect(updatePayload(u)).toMatchObject({ payment_status: "paid", payment_amount: 500, status: "confirmed", payment_method: "upi" })
   })
 
+  it("marking paid with an amount different from the order total is refused (refunds and revenue read payment_amount)", async () => {
+    const { calls } = setup(pending)
+    expect(await updateOrderPayment({ orderId: ID, ...BLANK, status: "paid", amount: "300" })).toMatchObject({ ok: false, error: "The amount received must match the order total." })
+    expect(updateCall(calls)).toBeUndefined()
+    expect(await updateOrderPayment({ orderId: ID, ...BLANK, status: "paid", amount: "500" })).toMatchObject({ ok: true })
+  })
+
+  it("the update is also guarded by the payment status and UTR the admin saw (a customer re-submit in between wins)", async () => {
+    const { calls } = setup({ ...pending, payment_reference: "OLDUTR123456" })
+    await updateOrderPayment({ orderId: ID, ...BLANK, status: "paid" })
+    const u = updateCall(calls)!
+    expect(has(u, "eq", "payment_status", "submitted")).toBe(true)
+    expect(has(u, "filter", "payment_reference", "eq", "OLDUTR123456")).toBe(true)
+  })
+
   it("0 rows updated -> friendly error", async () => {
     setup(pending, { updated: { data: [] } })
     expect(await updateOrderPayment({ orderId: ID, ...BLANK, status: "paid" })).toMatchObject({ ok: false, error: STALE })

@@ -1,5 +1,20 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { describeHours, formatDeadline, paymentDeadline } from "./deadline"
+import { SUBMITTED_EXPIRY_HOURS, describeHours, formatDeadline, paymentDeadline, submittedDeadline } from "./deadline"
+
+describe("submittedDeadline", () => {
+  it("is the submit time + 72h, and null when unknown or auto-cancel is off", () => {
+    expect(submittedDeadline("2026-01-01T00:00:00Z", 24)?.toISOString()).toBe("2026-01-04T00:00:00.000Z")
+    expect(submittedDeadline(null, 24)).toBeNull()
+    expect(submittedDeadline("2026-01-01T00:00:00Z", 0)).toBeNull()
+    expect(submittedDeadline("not a date", 24)).toBeNull()
+  })
+  it("stays in step with the SQL constant in expire_unpaid_orders (the source of truth)", () => {
+    const sql = readFileSync(join(process.cwd(), "supabase/migrations/0093_payment_flow_audit_fixes.sql"), "utf8")
+    expect(sql).toContain(`v_submitted_hours  constant int := ${SUBMITTED_EXPIRY_HOURS};`)
+  })
+})
 
 describe("paymentDeadline", () => {
   it("is null when off", () => {

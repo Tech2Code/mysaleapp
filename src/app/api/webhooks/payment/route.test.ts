@@ -61,6 +61,43 @@ describe("payment webhook route", () => {
     }
   )
 
+  it("a permanent error is stored for the admin (unreconciled payment), once per call, and still answers 200", async () => {
+    mocks.rpc.mockResolvedValue({ error: { message: "AMOUNT_MISMATCH" } })
+    expect((await call()).status).toBe(200)
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      "log_unreconciled_payment",
+      expect.objectContaining({ p_reason: "AMOUNT_MISMATCH", p_order_code: "KK-ABC123", p_payment_reference: "pay_12345678", p_amount: 499 })
+    )
+  })
+
+  it("ORDER_NOT_FOUND on a gateway-order-only lookup is 500 (the session may not be written yet) and is not stored", async () => {
+    mocks.parse.mockResolvedValue({ ...paid, orderCode: undefined })
+    mocks.rpc.mockResolvedValue({ error: { message: "ORDER_NOT_FOUND" } })
+    expect((await call()).status).toBe(500)
+    expect(mocks.rpc).not.toHaveBeenCalledWith("log_unreconciled_payment", expect.anything())
+  })
+
+  it("a chunked body with no content-length is cut off at the cap with 413", async () => {
+    const big = new Uint8Array(262_145)
+    const body = new ReadableStream<Uint8Array>({ start: (c) => { c.enqueue(big); c.close() } })
+    const res = await POST(new Request("http://x/api/webhooks/payment", { method: "POST", body, headers: { "x-razorpay-signature": "sig" }, duplex: "half" } as RequestInit))
+    expect(res.status).toBe(413)
+    expect(mocks.parse).not.toHaveBeenCalled()
+  })
+
+  it("never tells the caller whether the secret or the signature was the problem", async () => {
+    mocks.parse.mockResolvedValue({ ok: false, error: "Missing webhook signature or secret." })
+    const res = await call()
+    expect(res.status).toBe(401)
+    expect(JSON.stringify(await res.json())).not.toContain("secret")
+  })
+
+  it("an unsigned call (provider chosen by ?provider=) is 401 before any body is read", async () => {
+    const res = await call("{}", {}, "http://x/api/webhooks/payment?provider=razorpay")
+    expect(res.status).toBe(401)
+    expect(mocks.parse).not.toHaveBeenCalled()
+  })
+
   it("an unknown database error is 500 so the gateway retries", async () => {
     mocks.rpc.mockResolvedValue({ error: { message: "connection reset" } })
     expect((await call()).status).toBe(500)

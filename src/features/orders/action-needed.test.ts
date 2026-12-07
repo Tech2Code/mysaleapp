@@ -15,6 +15,10 @@ describe("adminActionNeeded", () => {
     expect(act({ status: "cancelled", paymentStatus: "paid" })?.label).toBe("Send refund")
   })
 
+  it("a cancelled order whose UTR was never verified says 'Check payment', not 'Send refund'", () => {
+    expect(act({ status: "cancelled", paymentStatus: "submitted" })?.label).toBe("Check payment")
+  })
+
   it("is null when nothing is for the admin to do", () => {
     expect(act({ status: "pending", paymentStatus: "pending" })).toBeNull()
     expect(act({ status: "shipped" })).toBeNull()

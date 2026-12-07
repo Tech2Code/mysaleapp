@@ -88,7 +88,7 @@ export function AdminOrderView({
         <div className={styles.headerRightGroup}>
           {autoCancelAt && (
             <span className={styles.autoCancelBadge}>
-              Auto-cancels {formatDeadline(autoCancelAt)} if UTR not updated
+              Auto-cancels {formatDeadline(autoCancelAt)} {order.paymentStatus === "submitted" ? "if the payment is not verified" : "if UTR not updated"}
             </span>
           )}
           {order.status !== "cancelled" && (

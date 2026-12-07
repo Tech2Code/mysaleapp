@@ -1,0 +1,16 @@
+/* Section: card */
+.unreconciledCard { margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--radiusCard, 12px); border: 1px solid var(--tone-danger-border); background-color: var(--tone-danger-bg); padding: 16px; }
+.unreconciledCard .cardTitleRow { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; color: var(--tone-danger-fg); }
+.unreconciledCard .cardIcon { width: 18px; height: 18px; flex-shrink: 0; color: var(--tone-danger-icon); }
+.unreconciledCard .cardHint { margin: 0; font-size: 13px; line-height: 20px; color: var(--tone-danger-fg); }
+/* Section: rows */
+.unreconciledCard .paymentList { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.unreconciledCard .paymentRow { display: flex; flex-direction: column; gap: 8px; border-radius: 10px; background-color: var(--card); padding: 12px; }
+.unreconciledCard .paymentInfo { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 20px; color: var(--foreground); }
+.unreconciledCard .paymentMeta { color: var(--muted-foreground); font-size: 12px; }
+.unreconciledCard .paymentActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.unreconciledCard .actionBtn { border-radius: 9999px; min-height: 44px; }
+.unreconciledCard .actionIcon { width: 16px; height: 16px; }
+@media (min-width: 640px) {
+  .unreconciledCard .paymentRow { flex-direction: row; align-items: center; justify-content: space-between; }
+}

@@ -22,3 +22,13 @@ export function describeHours(hours: number): string {
   if (hours % 24 === 0 && hours >= 48) return `${hours / 24} days`
   return `${hours} hour${hours === 1 ? "" : "s"}`
 }
+
+/** An order whose UTR the customer submitted but nobody verified is cancelled this long after the UTR was sent. SQL (`expire_unpaid_orders`, migration 0093) is the source of truth. */
+export const SUBMITTED_EXPIRY_HOURS = 72
+
+/** When an unverified submitted payment auto-cancels the order. null when the date is unknown or auto-cancel is off (hours = 0). */
+export function submittedDeadline(submittedAt: string | null | undefined, unpaidExpiryHours: number): Date | null {
+  if (!submittedAt || !unpaidExpiryHours || unpaidExpiryHours <= 0) return null
+  const ms = new Date(submittedAt).getTime()
+  return Number.isFinite(ms) ? new Date(ms + SUBMITTED_EXPIRY_HOURS * 3_600_000) : null
+}
