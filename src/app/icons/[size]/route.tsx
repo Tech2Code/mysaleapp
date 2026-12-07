@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og"
 import { getStoreSettings } from "@/features/settings/queries"
+import { getBrandLogo, resolveOgLogo } from "@/features/settings/logo-default"
 import { resolveThemeBrandPalette } from "@/features/settings/theme"
 import { BrandMark, type BrandMarkVariant } from "@/lib/brand-image"
 
@@ -22,7 +23,8 @@ export async function GET(_req: Request, { params }: RouteContext<"/icons/[size]
   const v = VARIANTS[size]
   const s = await getStoreSettings()
   const palette = resolveThemeBrandPalette(s.themePreset, s.themeCustom)
-  return new ImageResponse(<BrandMark size={v.size} padding={v.padding} variant={v.variant} palette={palette} />, {
+  const og = await resolveOgLogo(getBrandLogo(s.logoUrl))
+  return new ImageResponse(<BrandMark size={v.size} padding={v.padding} variant={v.variant} palette={palette} logoUrl={og.src} logoReady={og.ready} />, {
     width: v.size,
     height: v.size,
     headers: { "Cache-Control": "public, max-age=3600, must-revalidate" },

@@ -4,6 +4,7 @@ import { ArrowLeftIcon, ArrowRightIcon, ImagePlusIcon, Loader2Icon, XIcon } from
 import Image from "next/image"
 import { useEffect, useId, useRef, useState } from "react"
 import { toast } from "sonner"
+import { BRAND_LOGO_FOLDER } from "@/features/settings/logo"
 import { registerUpload } from "@/lib/draft-uploads"
 import { getBrowserSupabase } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
@@ -25,7 +26,10 @@ export function ImageUploader({
   onUploadingChange,
   savedRef,
   keepUploadsRef,
+  logo = false,
 }: {
+  /** Single brand-logo mode: one image, 512px, stored under `brand/` (not tracked by the product-photo draft housekeeping). */
+  logo?: boolean
   value: string[]
   /** Accepts a new list, or an updater that receives the CURRENT list (uploads finish later than they start). */
   onChange: (urls: string[] | ((current: string[]) => string[])) => void
@@ -36,6 +40,7 @@ export function ImageUploader({
   /** True while an unsaved draft references this visit's uploads: leaving must not delete them (the draft restores them). */
   keepUploadsRef?: React.RefObject<boolean>
 }) {
+  const maxImages = logo ? 1 : MAX_IMAGES
   const inputId = useId()
   const [uploading, setUploading] = useState(0)
   const mountedRef = useRef(true)
@@ -84,14 +89,14 @@ export function ImageUploader({
     const supabase = getBrowserSupabase()
     if (!files?.length || !supabase) return
 
-    const room = MAX_IMAGES - latestValueRef.current.length
+    const room = maxImages - latestValueRef.current.length
     const all = Array.from(files)
     const withinSize = all.filter((f) => f.size <= MAX_INPUT_BYTES)
     if (withinSize.length < all.length) toast.warning("Photos over 25 MB were skipped.")
     const validType = withinSize.filter((f) => ACCEPTED.includes(f.type))
     const picked = validType.slice(0, Math.max(0, room))
     if (picked.length < withinSize.length) {
-      toast.warning(`Only JPG, PNG, WebP or AVIF photos, up to ${MAX_IMAGES} per product.`)
+      toast.warning(logo ? "Only one JPG, PNG, WebP or AVIF logo." : `Only JPG, PNG, WebP or AVIF photos, up to ${MAX_IMAGES} per product.`)
     }
     if (picked.length === 0) return
 
@@ -101,12 +106,12 @@ export function ImageUploader({
       try {
         const { default: imageCompression } = await import("browser-image-compression")
         const compressed = await imageCompression(file, {
-          maxWidthOrHeight: 1600,
-          maxSizeMB: 0.4,
+          maxWidthOrHeight: logo ? 512 : 1600,
+          maxSizeMB: logo ? 0.2 : 0.4,
           fileType: "image/webp",
           useWebWorker: false, // the worker would load its library from a CDN; a 1600px photo compresses fast enough on the main thread
         })
-        const path = `products/${crypto.randomUUID()}.webp`
+        const path = `${logo ? BRAND_LOGO_FOLDER : "products"}/${crypto.randomUUID()}.webp`
         const { error } = await supabase.storage.from(BUCKET).upload(path, compressed, {
           contentType: "image/webp",
           cacheControl: "31536000",
@@ -118,7 +123,7 @@ export function ImageUploader({
         }
         const publicUrl = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
         sessionPaths.current.set(publicUrl, path)
-        registerUpload(publicUrl, path) // lets the draft housekeeping find it if the form is abandoned
+        if (!logo) registerUpload(publicUrl, path) // lets the draft housekeeping find it if the form is abandoned
         urls.push(publicUrl)
       } catch (err) {
         // Show the real reason (e.g. "Bucket not found", RLS denial) so setup problems are obvious.
@@ -128,7 +133,7 @@ export function ImageUploader({
         if (mountedRef.current) setUploading((n) => Math.max(0, n - 1))
       }
     }
-    if (mountedRef.current && urls.length) onChange((current) => [...current, ...urls].slice(0, MAX_IMAGES))
+    if (mountedRef.current && urls.length) onChange((current) => [...current, ...urls].slice(0, maxImages))
   }
 
   const removeImage = (url: string) => {
@@ -158,56 +163,60 @@ export function ImageUploader({
             {url.startsWith("data:") ? (
               <div className={styles.photoPlaceholder} />
             ) : (
-              <Image src={url} alt={`Product photo ${i + 1}`} fill sizes="160px" className={styles.photoImg} />
+              <Image src={url} alt={logo ? "Shop logo" : `Product photo ${i + 1}`} fill sizes="160px" className={styles.photoImg} />
             )}
-            {i === 0 && (
+            {i === 0 && !logo && (
               <span className={styles.coverBadge}>
                 Cover
               </span>
             )}
             <div className={styles.photoControls}>
-              <button
-                type="button"
-                onClick={() => move(i, i - 1)}
-                disabled={i === 0}
-                className={styles.photoMoveBtn}
-                aria-label={`Move photo ${i + 1} left`}
-              >
-                <ArrowLeftIcon className={styles.iconSm} />
-              </button>
+              {!logo && (
+                <button
+                  type="button"
+                  onClick={() => move(i, i - 1)}
+                  disabled={i === 0}
+                  className={styles.photoMoveBtn}
+                  aria-label={`Move photo ${i + 1} left`}
+                >
+                  <ArrowLeftIcon className={styles.iconSm} />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => removeImage(url)}
                 className={styles.photoRemoveBtn}
-                aria-label={`Remove photo ${i + 1}`}
+                aria-label={logo ? "Remove logo" : `Remove photo ${i + 1}`}
               >
                 <XIcon className={styles.iconSm} />
               </button>
-              <button
-                type="button"
-                onClick={() => move(i, i + 1)}
-                disabled={i === value.length - 1}
-                className={styles.photoMoveBtn}
-                aria-label={`Move photo ${i + 1} right`}
-              >
-                <ArrowRightIcon className={styles.iconSm} />
-              </button>
+              {!logo && (
+                <button
+                  type="button"
+                  onClick={() => move(i, i + 1)}
+                  disabled={i === value.length - 1}
+                  className={styles.photoMoveBtn}
+                  aria-label={`Move photo ${i + 1} right`}
+                >
+                  <ArrowRightIcon className={styles.iconSm} />
+                </button>
+              )}
             </div>
           </div>
         ))}
 
-        {value.length < MAX_IMAGES && (
+        {value.length < maxImages && (
           <label
             htmlFor={inputId}
             className={cn(styles.uploadDropzone, uploading > 0 && styles.uploadDropzoneBusy)}
           >
             {uploading > 0 ? <Loader2Icon className={cn(styles.uploadIcon, styles.spinIcon)} /> : <ImagePlusIcon className={styles.uploadIcon} />}
-            <span className={styles.uploadLabel}>{uploading > 0 ? `Uploading ${uploading}…` : "Add photos"}</span>
+            <span className={styles.uploadLabel}>{uploading > 0 ? `Uploading ${uploading}…` : logo ? "Upload logo" : "Add photos"}</span>
             <input
               id={inputId}
               type="file"
               accept={ACCEPTED.join(",")}
-              multiple
+              multiple={!logo}
               disabled={uploading > 0}
               className={styles.srOnly}
               onChange={(e) => {
@@ -219,7 +228,9 @@ export function ImageUploader({
         )}
       </div>
       <p className={styles.uploaderHint}>
-        Square or portrait photos look best. Images are compressed automatically. First photo is the cover.
+        {logo
+          ? "Square PNG with a transparent or white background works best (at least 512×512). Used for the browser tab icon, home-screen app icon, share image and header."
+          : "Square or portrait photos look best. Images are compressed automatically. First photo is the cover."}
       </p>
     </div>
   )

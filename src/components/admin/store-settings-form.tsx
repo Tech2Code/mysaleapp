@@ -6,6 +6,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   GlobeIcon,
+  ImageIcon,
   IndianRupeeIcon,
   MailIcon,
   PaletteIcon,
@@ -17,6 +18,7 @@ import {
   TruckIcon,
   type LucideIcon,
 } from "lucide-react"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
@@ -26,6 +28,7 @@ import { usePincodeLookup } from "@/components/shared/use-pincode-lookup"
 import { Button } from "@/components/ui/button"
 import { useFormDraft } from "@/hooks/use-form-draft"
 import { DraftBanner } from "./draft-banner"
+import { ImageUploader } from "./image-uploader"
 import { siteConfig } from "@/config/site"
 import { DEFAULT_EMAIL_SETTINGS, type EmailSettingsPublic } from "@/features/email/schema"
 import { matchState, STATE_OPTIONS } from "@/features/location/states"
@@ -162,6 +165,7 @@ function toFormValues(s: StoreSettings): StoreSettingsInput {
     upiPayeeName: s.upiPayeeName ?? "",
     themePreset: s.themePreset,
     themeCustom: s.themeCustom ?? DEFAULT_CUSTOM_THEME,
+    logoUrl: s.logoUrl ?? "",
   }
 }
 
@@ -189,6 +193,7 @@ const FIELD_TO_SECTION: Record<keyof StoreSettingsInput, StoreFormSectionId> = {
   facebookUrl: "store",
   themePreset: "appearance",
   themeCustom: "appearance",
+  logoUrl: "appearance",
   keywords: "seo",
   whatsappNumber: "contact",
   phoneSameAsWhatsapp: "contact",
@@ -320,12 +325,17 @@ function StoreSettingsFormInner({
   const { errors, isDirty, dirtyFields } = form.formState
   // Autosaved draft (every field here is non-secret; email passwords live in EmailSettingsCard, not this form).
   const paneRef = useRef<HTMLDivElement>(null)
-  const draftKeys = useMemo(() => Object.keys(baseline) as (keyof StoreSettingsInput & string)[], [baseline])
+  // The logo is left out of drafts: an unsaved upload is deleted when the form is left, so a restored draft would point at a missing file.
+  const draftKeys = useMemo(() => (Object.keys(baseline) as (keyof StoreSettingsInput & string)[]).filter((k) => k !== "logoUrl"), [baseline])
+  const logoSavedRef = useRef(false)
+  const [logoUploading, setLogoUploading] = useState(false)
   const draft = useFormDraft({ form, rootRef: paneRef, scope: "store-settings", baseline, keys: draftKeys })
   const df = dirtyFields as Record<string, unknown>
   const shopDirty = hasDirty(df, "shopName", "tagline", "description", "announcement", "highlightLine", "heroBadge")
   const socialDirty = hasDirty(df, "instagramUrl", "facebookUrl")
-  const appearanceDirty = hasDirty(df, "themePreset", "themeCustom")
+  const logoNow = useWatch({ control: form.control, name: "logoUrl" })
+  const logoDirty = hasDirty(df, "logoUrl")
+  const appearanceDirty = hasDirty(df, "themePreset", "themeCustom") || logoDirty
   const seoDirty = hasDirty(df, "keywords")
   const contactDirty = hasDirty(df, "whatsappNumber", "phoneSameAsWhatsapp", "phone", "email", "city", "region", "pincode")
   const paymentDirty = hasDirty(df, "paymentMode", "paymentGateway", "upiId", "upiPayeeName")
@@ -432,6 +442,10 @@ function StoreSettingsFormInner({
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) =>
     void form.handleSubmit(
       (values) => {
+        if (logoUploading) {
+          toast.error("Wait for the logo to finish uploading.")
+          return
+        }
         if (area.error) {
           form.setError("pincode", { message: area.error })
           jumpToFirstError(["pincode"])
@@ -489,7 +503,9 @@ function StoreSettingsFormInner({
             upiPayeeName: values.upiPayeeName ?? "",
             themePreset: values.themePreset,
             themeCustom: values.themeCustom ?? DEFAULT_CUSTOM_THEME,
+            logoUrl: values.logoUrl ?? "",
           }
+          logoSavedRef.current = true
           // Apply theme immediately on the active document so the Admin Panel updates without a hard reload
           if (typeof document !== "undefined") {
             document.documentElement.dataset.theme = values.themePreset
@@ -708,6 +724,37 @@ function StoreSettingsFormInner({
                 onChangePreset={(preset) => form.setValue("themePreset", preset, { shouldDirty: true, shouldValidate: true })}
                 onChangeCustom={(next) => form.setValue("themeCustom", next, { shouldDirty: true, shouldValidate: true })}
               />
+            </Card>
+            <Card
+              title="Logo & app icon"
+              description="One logo for the browser tab icon, phone home-screen icon, share preview and header. Leave empty to use the default logo (public/brand/logo.png and favicon.png in the project). The shop name above is used as the app name."
+              icon={ImageIcon}
+              dirty={logoDirty}
+            >
+              <Controller
+                control={form.control}
+                name="logoUrl"
+                render={({ field }) => (
+                  <ImageUploader
+                    logo
+                    savedRef={logoSavedRef}
+                    onUploadingChange={setLogoUploading}
+                    value={field.value ? [String(field.value)] : []}
+                    onChange={(update) => {
+                      const current = form.getValues("logoUrl")
+                      const next = typeof update === "function" ? update(current ? [String(current)] : []) : update
+                      field.onChange(next[0] ?? "")
+                    }}
+                  />
+                )}
+              />
+              {errors.logoUrl?.message && <p role="alert" className={styles.errorText}>{errors.logoUrl.message}</p>}
+              {!logoNow && settings.brandLogoSrc && (
+                <p className={styles.logoDefaultNote}>
+                  <Image src={settings.brandLogoSrc} alt="" width={40} height={40} className={styles.logoDefaultThumb} />
+                  <span>Currently using the default logo from the project. Upload one above to replace it.</span>
+                </p>
+              )}
             </Card>
           </div>
 

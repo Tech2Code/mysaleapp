@@ -319,6 +319,9 @@
 .scopeTop .scopeCount { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .scopeContent .scopeDesc { display: block; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 /* Responsive Media Queries */
+/* Section: Logo card default note */
+.logoDefaultNote { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+.logoDefaultNote .logoDefaultThumb { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: contain; }
 @media (min-width: 480px) {
   .uploaderRoot .photoGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

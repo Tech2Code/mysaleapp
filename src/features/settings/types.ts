@@ -84,6 +84,12 @@ export type StoreSettings = {
   themePreset: ThemePresetId
   /** 3 brand colors when themePreset === "custom" (auto-derives dark mode & surface tints). */
   themeCustom: CustomThemeColors | null
+  /** Owner-uploaded logo (public storage URL) used for the favicon, app icons, share image and header mark. null = built-in glyph. */
+  logoUrl: string | null
+  /** Logo actually shown in the header etc.: the admin upload, else the offline default `/brand/logo.png`, else null (generated glyph). Read-only, not a form field. */
+  brandLogoSrc: string | null
+  /** True when `brandLogoSrc` is the finished-badge default (no extra frame around it). */
+  brandLogoReady: boolean
 }
 
 export type PromoDiscountType = "percent" | "flat"

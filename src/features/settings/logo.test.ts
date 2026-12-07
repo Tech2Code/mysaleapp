@@ -1,0 +1,66 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { brandLogoStoragePath, isBrandAssetPath, isBrandLogoUrl, pickBrandLogo } from "./logo"
+
+const SB = "https://abc.supabase.co"
+const ID = "123e4567-e89b-12d3-a456-426614174000"
+const good = `${SB}/storage/v1/object/public/product-images/brand/${ID}.webp`
+
+describe("isBrandLogoUrl", () => {
+  it("accepts our own uploaded logo file", () => {
+    expect(isBrandLogoUrl(good, SB)).toBe(true)
+  })
+  it("rejects other hosts (the icon routes fetch this server-side)", () => {
+    expect(isBrandLogoUrl(good.replace("abc.supabase.co", "evil.example.com"), SB)).toBe(false)
+    expect(isBrandLogoUrl("https://127.0.0.1/x.webp", SB)).toBe(false)
+  })
+  it("rejects http, other folders, other file types, query strings and junk", () => {
+    expect(isBrandLogoUrl(good.replace("https", "http"), SB)).toBe(false)
+    expect(isBrandLogoUrl(good.replace("/brand/", "/products/"), SB)).toBe(false)
+    expect(isBrandLogoUrl(good.replace(".webp", ".svg"), SB)).toBe(false)
+    expect(isBrandLogoUrl(`${good}?x=1`, SB)).toBe(false)
+    expect(isBrandLogoUrl("not a url", SB)).toBe(false)
+  })
+  it("rejects everything when the Supabase URL is not configured", () => {
+    expect(isBrandLogoUrl(good, "")).toBe(false)
+  })
+})
+
+describe("pickBrandLogo", () => {
+  const files = { logo: 1000, favicon: 2000 }
+  it("admin upload wins over the public/brand files", () => {
+    const r = pickBrandLogo(good, files)
+    expect(r).toMatchObject({ source: "admin", webSrc: good, ready: false })
+  })
+  it("uses public/brand files when nothing is uploaded", () => {
+    const r = pickBrandLogo(null, files)
+    expect(r).toMatchObject({ source: "default", webSrc: "/brand/logo.png", ready: true, hasFavicon: true })
+  })
+  it("works with logo.png only (no favicon.png)", () => {
+    expect(pickBrandLogo(null, { logo: 1000, favicon: null })).toMatchObject({ source: "default", hasFavicon: false })
+  })
+  it("falls back to the generated glyph when nothing exists", () => {
+    expect(pickBrandLogo(null, { logo: null, favicon: null })).toMatchObject({ source: "glyph", webSrc: null })
+  })
+  it("version changes when a file is replaced or a different upload is used", () => {
+    expect(pickBrandLogo(null, files).version).not.toBe(pickBrandLogo(null, { ...files, logo: 1001 }).version)
+    expect(pickBrandLogo(good, files).version).not.toBe(pickBrandLogo(good.replace("614174000", "614174999"), files).version)
+  })
+})
+
+describe("storage helpers", () => {
+  afterEach(() => vi.unstubAllEnvs())
+  it("returns the bucket key for our own logo URL", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", SB)
+    expect(brandLogoStoragePath(good)).toBe(`brand/${ID}.webp`)
+  })
+  it("extracts the bucket key of an uploaded logo and ignores everything else", () => {
+    expect(brandLogoStoragePath(good)).toBeNull() // env host is not abc.supabase.co in tests
+    expect(brandLogoStoragePath(null)).toBeNull()
+    expect(brandLogoStoragePath("https://evil.example.com/x.webp")).toBeNull()
+  })
+  it("keeps brand/ files out of the catalogue wipe", () => {
+    expect(isBrandAssetPath(`brand/${ID}.webp`)).toBe(true)
+    expect(isBrandAssetPath(`products/${ID}.webp`)).toBe(false)
+    expect(isBrandAssetPath("brandy/x.webp")).toBe(false)
+  })
+})

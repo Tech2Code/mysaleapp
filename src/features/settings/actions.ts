@@ -9,6 +9,7 @@ import { logAdminAction } from "@/features/security/audit"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { changedColumns } from "@/lib/changed-columns"
 import { getServerSupabase } from "@/lib/supabase/server"
+import { brandLogoStoragePath } from "./logo"
 import { SETTINGS_TAG } from "./queries"
 import { parseCustomTheme } from "./theme"
 import { todayIST } from "@/lib/validation"
@@ -87,6 +88,8 @@ export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
     contact_pincode: s.pincode,
     theme_preset: s.themePreset,
     theme_custom: normalizedCustomTheme,
+    // Don't send a null logo to a database that hasn't got the column yet (migration 0092 pending).
+    ...(s.logoUrl || !currentRow || "logo_url" in currentRow ? { logo_url: s.logoUrl } : {}),
   }
   const patch = changedColumns(fullPayload, currentRow)
   if (currentRow && Object.keys(patch).length === 0) {
@@ -108,6 +111,12 @@ export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
     targetId: "store_settings",
     metadata: { shopName: s.shopName, paymentMode: s.paymentMode, paymentGateway: s.paymentGateway, upiId: s.upiId, deliveryFee: s.deliveryFee },
   })
+
+  // A replaced or removed logo file is no longer referenced anywhere: delete it from storage (best effort).
+  const oldLogoPath = brandLogoStoragePath(typeof currentRow?.logo_url === "string" ? currentRow.logo_url : null)
+  if (oldLogoPath && "logo_url" in patch && oldLogoPath !== brandLogoStoragePath(s.logoUrl)) {
+    await supabase.storage.from("product-images").remove([oldLogoPath])
+  }
 
   // The name, contact details etc. appear on every page, so refresh the whole site.
   updateTag(SETTINGS_TAG)

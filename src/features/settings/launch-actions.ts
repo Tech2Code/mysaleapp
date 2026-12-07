@@ -8,6 +8,7 @@ import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { logAdminAction } from "@/features/security/audit"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { getServerSupabase } from "@/lib/supabase/server"
+import { isBrandAssetPath } from "./logo"
 import { resetSchema, type LaunchCounts } from "./launch"
 
 const BUCKET = "product-images"
@@ -58,7 +59,7 @@ export async function resetStoreData(input: unknown): Promise<ActionResult<Launc
   if (scopes.includes("catalog")) {
     const listing = await listAllPaths(supabase)
     imagesUnlisted = listing.failed
-    const paths = listing.paths
+    const paths = listing.paths.filter((p) => !isBrandAssetPath(p)) // the shop logo is a setting, not catalogue data
     for (let i = 0; i < paths.length; i += 100) {
       const batch = paths.slice(i, i + 100)
       const { data: removed, error: rmError } = await supabase.storage.from(BUCKET).remove(batch)

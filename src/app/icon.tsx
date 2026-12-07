@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og"
 import { getStoreSettings } from "@/features/settings/queries"
+import { getBrandLogo, resolveOgLogo } from "@/features/settings/logo-default"
 import { resolveThemeBrandPalette } from "@/features/settings/theme"
 import { BrandMark } from "@/lib/brand-image"
 
@@ -9,5 +10,6 @@ export const contentType = "image/png"
 export default async function Icon() {
   const s = await getStoreSettings()
   const palette = resolveThemeBrandPalette(s.themePreset, s.themeCustom)
-  return new ImageResponse(<BrandMark size={64} palette={palette} />, size)
+  const og = await resolveOgLogo(getBrandLogo(s.logoUrl), true)
+  return new ImageResponse(<BrandMark size={64} palette={palette} logoUrl={og.src} logoReady={og.ready} />, size)
 }

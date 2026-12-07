@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { PAYMENT_GATEWAY_PROVIDERS, PAYMENT_MODES } from "@/features/orders/types"
+import { isBrandLogoUrl } from "./logo"
 import { DEFAULT_THEME_PRESET, HEX_COLOR_PATTERN, THEME_PRESET_IDS } from "./theme"
 import { normalizeIndianPhone } from "@/lib/format"
 import { LIMITS, PATTERNS, todayIST, v } from "@/lib/validation"
@@ -117,6 +118,11 @@ export const storeSettingsSchema = z.object({
     .nullable()
     .optional()
     .default(null),
+  /** Empty = built-in glyph. Must be one of our own uploaded logo files. */
+  logoUrl: z.preprocess(
+    (x) => (typeof x === "string" && x.trim() === "" ? null : x),
+    z.string().refine(isBrandLogoUrl, "Upload the logo with the uploader").nullable()
+  ).default(null),
 }).superRefine((s, ctx) => {
   if (s.themePreset === "custom") {
     const custom = s.themeCustom

@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next"
 import { BRAND_ICON_VERSION } from "@/components/shared/brand-glyph"
 import { getStoreSettings } from "@/features/settings/queries"
+import { getBrandLogo } from "@/features/settings/logo-default"
 import { resolveThemeBrandPalette } from "@/features/settings/theme"
 
 /** Makes the site installable as an app ("Add to Home screen"). */
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const shop = await getStoreSettings()
   const brand = resolveThemeBrandPalette(shop.themePreset, shop.themeCustom)
-  const v = `${BRAND_ICON_VERSION}-${brand.versionKey}`
+  const v = `${BRAND_ICON_VERSION}-${brand.versionKey}-${getBrandLogo(shop.logoUrl).version}`
   return {
     name: shop.shopName,
     short_name: shop.shopName.slice(0, 12),
