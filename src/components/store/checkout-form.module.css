@@ -200,9 +200,9 @@
 .ticketSvg { width: 15px; height: 15px; flex-shrink: 0; }
 .monoCode { font-family: var(--font-mono); letter-spacing: 0.6px; }
 .promoInfoCol .promoSavingsNote { margin: 0; color: var(--muted-foreground); }
-.appliedPromoCard .removePromoBtn { display: inline-flex; min-height: 36px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: var(--radiusControl); border: 0; background: transparent; padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.appliedPromoCard .removePromoBtn { display: inline-flex; min-height: 44px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: var(--radiusControl); border: 0; background: transparent; padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .appliedPromoCard .removePromoBtn:hover { background-color: var(--background); color: var(--foreground); }
-.appliedPromoCard .browseOffersBtn { grid-column: 1 / -1; display: inline-flex; min-height: 36px; align-items: center; justify-self: start; gap: 2px; border-top: 1px solid var(--tone-success-border); width: 100%; padding-top: 4px; font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.appliedPromoCard .browseOffersBtn { grid-column: 1 / -1; display: inline-flex; min-height: 44px; align-items: center; justify-self: start; gap: 2px; border-top: 1px solid var(--tone-success-border); width: 100%; padding-top: 4px; font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer; }
 .appliedPromoCard .browseOffersBtn:hover { text-decoration: underline; }
 .removePromoBtn .xSmallSvg { width: 14px; height: 14px; }
 .promoSection .promoInputStack { display: flex; flex-direction: column; gap: 6px; }
@@ -225,7 +225,7 @@
 .summaryAsideDesktopOnly { display: none; }
 .summaryAside .summaryHeading { margin: 0; font-family: var(--font-heading); font-size: 17px; font-weight: 600; color: var(--foreground); }
 .lockedAsideHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.editLockedLinkBtn { border: 0; background: transparent; padding: 0; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; text-underline-offset: 3px; }
+.editLockedLinkBtn { display: inline-flex; min-height: 44px; align-items: center; border: 0; background: transparent; padding: 0; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; text-underline-offset: 3px; }
 .editLockedLinkBtn:hover { text-decoration: underline; }
 .lockedDeliveryBox { display: flex; flex-direction: column; gap: 3px; border-radius: 12px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 38%, transparent); padding: 10px 12px; }
 .lockedDeliveryBox .lockedDeliveryTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -293,12 +293,14 @@
   .stepTitle .stepBadge { display: grid; }
   .stepDesktopActions { display: flex; }
   .summaryAside { border-radius: var(--radiusCard); border: 0; padding: 22px; box-shadow: var(--store-elevation-sm); }
+  .summaryAsideDesktopOnly { display: flex; }
   .summaryAside .summaryHeading { font-size: 18px; }
+  .appliedPromoCard .removePromoBtn, .appliedPromoCard .browseOffersBtn { min-height: 36px; }
+  .editLockedLinkBtn { min-height: auto; }
   .mobilePaymentTrustWrap { display: none; }
   .mobileBottomBar { display: none; }
 }
 @media (min-width: 1024px) {
   .checkoutFormGrid { grid-template-columns: 1fr 376px; gap: 28px; }
-  .summaryAsideDesktopOnly { display: flex; }
   .summaryAside { position: sticky; top: calc(var(--store-header-h, 64px) + 16px); }
 }

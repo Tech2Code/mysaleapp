@@ -149,7 +149,6 @@ export function ProductActions({
   const setSelectedVariantId = variantCtx ? variantCtx.setSelectedVariantId : setLocalVariantId
   const activeVariant = hasVariants ? (variants.find((v) => v.id === selectedVariantId) ?? variants[0]) : null
   const activePrice = activeVariant ? activeVariant.price : product.price
-  const activeCompareAt = activeVariant ? (activeVariant.compareAtPrice ?? null) : product.compareAtPrice
   const activeStock = activeVariant ? activeVariant.stock : product.stock
   const activeLineKey = cartLineKey({ productId: product.id, variantId: activeVariant?.id })
   const inCart = useCart((s) => s.items.find((i) => cartLineKey(i) === activeLineKey)?.quantity ?? 0)
@@ -337,12 +336,6 @@ function swatchHexForOption(groupName: string, value: string): string | null {
       {optionGroups.length > 0 ? (
         <>
           <div className={styles.variantPriceTopRow}>
-            <span className={styles.variantSelectedPriceWrap}>
-              <span className={styles.variantSelectedPrice}>{formatPrice(activePrice)}</span>
-              {activeCompareAt && activeCompareAt > activePrice && (
-                <span className={styles.variantSelectedCompare}>{formatPrice(activeCompareAt)}</span>
-              )}
-            </span>
             <span className={styles.variantSummaryPills}>
               <span className={styles.variantSelectedSummaryPill}>{activeVariant?.label}</span>
               {soldOut && <span className={styles.variantHeaderOosBadge}>Out of stock</span>}
@@ -410,12 +403,6 @@ function swatchHexForOption(groupName: string, value: string): string | null {
           <div className={styles.variantPickerHeader}>
             <span className={styles.variantPickerLabel}>
               Select option: <strong className={styles.variantSelectedName}>{activeVariant?.label}</strong>
-            </span>
-            <span className={styles.variantSelectedPriceWrap}>
-              <span className={styles.variantSelectedPrice}>{formatPrice(activePrice)}</span>
-              {activeCompareAt && activeCompareAt > activePrice && (
-                <span className={styles.variantSelectedCompare}>{formatPrice(activeCompareAt)}</span>
-              )}
             </span>
           </div>
           <div className={styles.variantPillsRow} role="radiogroup" aria-label="Product options">

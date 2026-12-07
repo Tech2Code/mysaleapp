@@ -86,16 +86,8 @@ export const ProductCard = memo(function ProductCard({ product, priority }: { pr
 
         <WishlistButton productId={product.id} productName={product.name} productImage={product.images[0] ?? null} className={styles.cardWishlistPos} />
 
-        {soldOut ? (
-          <button
-            type="button"
-            disabled
-            aria-label={`${product.name} is sold out`}
-            className={styles.quickAddDisabled}
-          >
-            <PlusIcon className={styles.plusIcon} />
-          </button>
-        ) : hasVariants ? (
+        {!soldOut &&
+          (hasVariants ? (
           <Link
             href={`/products/${product.slug}`}
             prefetch={true}
@@ -135,7 +127,7 @@ export const ProductCard = memo(function ProductCard({ product, priority }: { pr
           >
             {justAdded ? <CheckIcon className={styles.plusIcon} /> : <PlusIcon className={styles.plusIcon} />}
           </button>
-        )}
+          ))}
       </div>
 
       <div className={styles.cardBody}>

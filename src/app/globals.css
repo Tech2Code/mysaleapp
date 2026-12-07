@@ -594,6 +594,7 @@ html {
   [data-slot="store-footer"] { padding-bottom: 0 !important; }
   html:has([data-mobile-bottom-bar]:not([data-skeleton] *)) { scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
   body:has([data-mobile-bottom-bar]:not([data-skeleton] *)) [data-slot="store-footer"] { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+  body[data-product-detail="true"]:not([data-checkout-fullscreen="true"]) [data-slot="store-footer"] { padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
 }
 @media (max-width: 1023.98px) {
   html:has([data-admin-bottom-bar]:not([data-skeleton] *)) { scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }

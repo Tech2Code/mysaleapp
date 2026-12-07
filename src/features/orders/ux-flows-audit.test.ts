@@ -230,7 +230,7 @@ describe("6. Full-Repository Deep Audit Hardening (migration 0074 & Option 2 fix
     expect(adminForms).toContain("form.reset({ current: \"\", next: \"\", confirm: \"\" })")
     expect(adminForms).toContain("setForm.reset({ pin: \"\", confirm: \"\" })")
     const track = readFileSync(join(SRC, "components/store/track-order.tsx"), "utf8")
-    expect(track).toContain("if (active) setCodeSuffix(nextSuffix)")
+    expect(track).toContain("form.reset({ code: \"\", phoneLast4: \"\" })")
   })
 })
 
@@ -456,5 +456,20 @@ describe("9. Complete Production Audit Regression Guards (2026-11-28)", () => {
   it("Order detail review aspects fall back to live.category.reviewAspects matching Product Detail", () => {
     const queries = readFileSync(join(SRC, "features/orders/queries.ts"), "utf8")
     expect(queries).toContain("live?.category?.reviewAspects")
+  })
+
+  it("Customer order-code copy buttons copy the full order code (matching /track full-code input)", () => {
+    const orderPlaced = readFileSync(join(SRC, "components/store/order-placed.tsx"), "utf8")
+    expect(orderPlaced).toContain("navigator.clipboard.writeText(code)")
+    expect(orderPlaced).not.toContain("stripOrderPrefix")
+
+    const trackOrder = readFileSync(join(SRC, "components/store/track-order.tsx"), "utf8")
+    expect(trackOrder).toContain('<CopyButton value={result.orderCode} label="Order code" />')
+    expect(trackOrder).not.toContain("stripOrderPrefix")
+    expect(trackOrder).not.toContain("enter the part after")
+
+    const accountViews = readFileSync(join(SRC, "components/account/account-views.tsx"), "utf8")
+    expect(accountViews).toContain('<CopyButton value={order.orderCode} label="Order code" />')
+    expect(accountViews).not.toContain("stripOrderPrefix")
   })
 })

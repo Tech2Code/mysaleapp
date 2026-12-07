@@ -11,7 +11,7 @@ import { Skeletonize } from "@/components/shared/skeletonize"
 import type { PlacedOrder } from "@/features/orders/actions"
 import { trackOrder } from "@/features/orders/actions"
 import { placeholderPlacedOrder, placeholderTrackedOrder } from "@/features/orders/placeholders"
-import { stripOrderPrefix, type TrackedOrder } from "@/features/orders/types"
+import type { TrackedOrder } from "@/features/orders/types"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/store/auth"
@@ -166,7 +166,7 @@ function OrderPlacedBody({ preview, urlCode }: { preview: boolean; urlCode: stri
             type="button"
             onClick={async () => {
               try {
-                await navigator.clipboard.writeText(stripOrderPrefix(code, shop.orderCodePrefix))
+                await navigator.clipboard.writeText(code)
                 toast.success("Order code copied")
               } catch {
                 toast.error("Couldn't copy. Please select and copy the code.")

@@ -16,9 +16,10 @@
 .menuDropdown .mobileOnlyItem { display: flex; }
 .menuDropdown .mobileOnlySep { display: block; }
 .menuDropdown .mobileThemeSection { padding: 6px 8px; }
-.mobileThemeSection .themeSectionHeading { margin: 0 0 6px 0; padding: 0 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: var(--muted-foreground); text-transform: uppercase; }
+.mobileThemeSection .themeSectionHeading { margin: 0 0 6px 0; padding: 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: var(--muted-foreground); text-transform: uppercase; }
 /* Section: PWA Install Prompt Banner & Footer Button (Crisp White Pill Surface) */
 .installBanner { position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 40; margin: 0 auto; max-width: 448px; border-radius: 20px; border: 0; background-color: var(--card); padding: 16px; box-shadow: var(--store-elevation-md); animation: widgetSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+:global(body:has([data-mobile-cart-bar])) .installBanner { bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }
 .installBanner .dismissBtn { position: absolute; top: 4px; right: 4px; display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--muted-foreground); transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .installBanner .dismissBtn::after { content: ""; position: absolute; inset: -6px; }
 .installBanner .dismissBtn:hover { background-color: var(--muted); color: var(--foreground); }
@@ -44,12 +45,12 @@
 .stepperGroup .stepBtn:active:not(:disabled) { transform: scale(0.92); }
 .stepperGroup .stepBtn:disabled { opacity: 0.4; }
 .stepperGroup .stepBtn:disabled:hover { background-color: transparent; }
-.stepperGroup .stepBtnSm { width: 40px; height: 40px; }
+.stepperGroup .stepBtnSm { position: relative; width: 32px; height: 32px; }
 .stepperGroup .stepBtnLg { width: 44px; height: 44px; }
 .stepperGroup .stepBtnAtMax { opacity: 0.4; }
 .stepperGroup .stepBtnAtMax:hover { background-color: transparent; }
-.stepBtn .stepSvg { width: 14px; height: 14px; }
-.stepperGroup .qtyReadout { min-width: 32px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
+.stepBtn .stepSvg { width: 13px; height: 13px; }
+.stepperGroup .qtyReadout { min-width: 24px; text-align: center; font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
 .qtyReadout .qtyValueInner { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   .qtyReadout .qtyValuePop { animation: qtyReadoutPop 220ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); }
@@ -63,4 +64,8 @@
   .installBanner { right: auto; left: 24px; bottom: 24px; margin: 0; }
   .installBanner .dismissBtn { top: 8px; right: 8px; }
   .stepperGroup .stepBtnSm { width: 32px; height: 32px; }
+  .stepperGroup .qtyReadout { min-width: 28px; font-size: 14px; line-height: 20px; }
+}
+@media (pointer: coarse) {
+  .stepperGroup .stepBtnSm::after { content: ""; position: absolute; inset: -6px; }
 }

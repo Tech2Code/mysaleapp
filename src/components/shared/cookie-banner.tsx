@@ -273,6 +273,9 @@ export function CookieBanner() {
       /* ignore private mode storage quota errors */
     }
     emitChange()
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("kk-cookie-consent-saved"))
+    }
     setDialogOpen(false)
     if (toastMsg) toast.success(toastMsg)
   }

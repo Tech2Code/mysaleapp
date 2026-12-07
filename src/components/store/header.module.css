@@ -4,7 +4,7 @@
 .headerScrolled { background-color: color-mix(in oklab, var(--background) 92%, transparent); box-shadow: 0 8px 28px -10px var(--shadow-color); }
 .storeHeader .headerContainer { margin: 0 auto; width: 100%; max-width: 1280px; padding: 0 16px; display: flex; height: 64px; min-width: 0; align-items: center; gap: 8px; }
 /* Section: Mobile Sheet Navigation */
-.headerContainer .mobileMenuTrigger { display: none; flex-shrink: 0; border-radius: 9999px; }
+.headerContainer .mobileMenuTrigger { display: inline-flex; flex-shrink: 0; border-radius: 9999px; }
 .mobileMenuTrigger .menuTriggerIcon { width: 20px; height: 20px; }
 .mobileSheetContent { width: 320px; }
 .mobileSheetContent .mobileSheetHeader { padding-right: 48px; }
@@ -18,7 +18,7 @@
 .mobileNavLink .mobileCountPill { border-radius: 9999px; background-color: var(--muted); padding: 1px 8px; font-size: 11px; font-weight: 700; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .mobileNavLinkActive .mobileCountPill { background-color: color-mix(in oklab, var(--primary-foreground) 22%, transparent); color: var(--primary-foreground); }
 /* Section: Brand & Desktop Navigation (Pill-Free Typographic + Sliding Coral Underline Beam + Collections Dropdown) */
-.headerContainer .brandLogo { min-width: 0; }
+.headerContainer .brandLogo { min-width: 0; flex: 1 1 0%; overflow: hidden; }
 .headerContainer .desktopNav { margin-left: 28px; display: none; min-width: 0; align-items: center; gap: 4px; }
 .desktopNav .desktopNavLink { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 176px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--radiusControl); border: 0; background: transparent; padding: 8px 12px; font-size: 14px; font-weight: 500; color: color-mix(in oklab, var(--foreground) 68%, transparent); cursor: pointer; transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .desktopNav .desktopNavLink:hover { color: var(--foreground); background-color: color-mix(in oklab, var(--foreground) 4%, transparent); }
@@ -58,9 +58,12 @@
 .countBadge { position: absolute; top: 2px; right: 2px; display: grid; min-width: 18px; height: 18px; place-items: center; border-radius: 9999px; background-color: var(--primary); padding: 0 4px; font-size: 10px; line-height: 18px; font-weight: 700; color: var(--primary-foreground); box-shadow: 0 0 0 2px var(--card); }
 .headerActions .accountMenuWrap { display: inline-flex; }
 /* Section: Responsive Breakpoints */
+@media (max-width: 399.98px) {
+  .storeHeader .headerContainer { padding: 0 10px; gap: 4px; }
+}
 @media (min-width: 640px) {
   .storeHeader .headerContainer { padding: 0 24px; gap: 12px; }
-  .headerContainer .mobileMenuTrigger { display: inline-flex; }
+  .headerContainer .brandLogo { flex: 0 1 auto; }
   .headerContainer .headerActions { gap: 6px; }
   .headerActions .desktopThemeToggle { display: inline-flex; }
   .headerActions .mobileShortcuts { display: none; }

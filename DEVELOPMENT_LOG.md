@@ -1474,3 +1474,218 @@ Chronological log of all features, UI redesigns, bug fixes, root-cause analyses,
 
 - **Promo (same session)**: confirmed one promo code per order (single `p_promo_code`, row lock, atomic `used_count`, restored on cancel). Checkout now tells the customer: the coupons sheet says "One code per order", and applying a second code toasts "applied instead of X". No per-customer limit exists (would need a schema change; offered to the owner, not built).
   - Files: `src/components/store/{checkout-form.tsx,promo-offers-dialog.tsx}`, `docs/orders-and-payments.md`
+
+
+---
+
+### 2026-12-07 09:30 IST — Plain Track Order code input, mobile Avatar Track Order link, and full-tab mobile bottom nav pill
+
+- **User Prompt**: `"1. order code prefix change behavior; 2. mobile Avatar dropdown ke niche Track order link; 3. mobile bottom nav active background redesign; 4. track order page pe prefix pehle se fix hota hai usko normal pehle jesa kar do."`
+- **Problem / Root Cause**:
+  - `TrackOrderBody` used `fixedPrefix={`${orderPrefix}-`}` and `codeSuffix` state, forcing the current prefix badge onto the input even when tracking legacy orders with an older prefix.
+  - `AccountMenu` only included `Track order` for signed-out visitors, omitting it for signed-in mobile users.
+  - `MobileBottomNav` rendered a narrow `48px × 30px` `.iconPill` around only the icon, which felt cramped next to tab badges and labels.
+- **Solution / Changes Made**:
+  - Restored `/track` order code input (`src/components/store/track-order.tsx`) to a standard full-code `TextField` (`kind="orderCode"`, placeholder `${orderPrefix}-7F3K9Q`) without `fixedPrefix` or `codeSuffix` state, and updated `src/features/orders/ux-flows-audit.test.ts` accordingly.
+  - Added a mobile-only `Track order` item (`className={styles.mobileOnlyItem}`) below `My orders` in the signed-in `AccountMenu` (`src/components/store/account-menu.tsx`).
+  - Redesigned `MobileBottomNav` (`src/components/store/mobile-bottom-nav.tsx`, `src/components/store/mobile-bottom-nav.module.css`) so the animated `activePill` (`border-radius: 14px`) wraps both the icon and label cleanly inside each tab.
+- **Files Modified**:
+  - `src/components/store/track-order.tsx`
+  - `src/features/orders/ux-flows-audit.test.ts`
+  - `src/components/store/account-menu.tsx`
+  - `src/components/store/mobile-bottom-nav.tsx`
+  - `src/components/store/mobile-bottom-nav.module.css`
+  - `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-07 09:40 IST — Refine Mobile Bottom Nav Active Indicator & Active Count Badges
+
+- **User Prompt**: `"Mobile Bottom Navigation vala kaam acha nah hua , usko or better way me implement kar sakte h ? or wishlist and cart ke count ko bhi to, mange karna active ke time pe usi hisab se."`
+- **Problem / Root Cause**:
+  - The full-tab bordered rectangle (`1px` inset box-shadow) looked boxy inside the `64px` bar, and Wishlist/Cart `TabBadge` used the same `--primary` color as the active icon with an opaque `--background` cutout ring.
+- **Solution / Changes Made**:
+  - Replaced the bordered box with a borderless top-to-bottom soft primary gradient (`.activePill`) anchored by a `24px × 3px` top accent indicator bar (`::before`) that glides via `layoutId`.
+  - Passed `active={tab.active}` into `TabBadge` and added `.tabBadgeActive` (`background-color: var(--foreground); color: var(--background);`) so active Wishlist/Cart count badges stay crisp and high-contrast against the active icon.
+- **Files Modified**:
+  - `src/components/store/mobile-bottom-nav.tsx`
+  - `src/components/store/mobile-bottom-nav.module.css`
+  - `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-07 09:45 IST — Move Mobile Bottom Nav Active Pill Indicator Near Text
+
+- **User Prompt**: `"or jo mobile nav me active pill banta h usko uper na bana ke, jaha text h uske pas bana sake h?"`
+- **Problem / Root Cause**:
+  - `.activePill::before` was positioned at the top edge (`top: -5px`) above the icon, and the soft tint gradient flowed top-down (`180deg`), anchoring the active indicator away from the tab label.
+- **Solution / Changes Made**:
+  - Moved `.activePill::before` to the bottom near the tab label (`bottom: -2px`, `24px × 3px`, `border-radius: 9999px`) and flipped `.activePill` gradient to `0deg` so the soft primary glow rises from the text area.
+- **Files Modified**:
+  - `src/components/store/mobile-bottom-nav.module.css`
+  - `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-07 09:45 IST — Copy Full Order Code Everywhere, Fix `/track` EmptyState Hint, & Remove Dead Prefix Helpers
+
+- **User Prompt**: `"ab jab app me order code copy kar rahe h to sirf A5W4T4 copy ho raha h, isko fill ek ek deep agenet laga ke or isse related or bhi bugs agar ho koe to un sabko findout kar ke fix karo"`
+- **Problem / Root Cause**:
+  - After restoring `/track` to a full-code input without `fixedPrefix`, all 3 customer copy surfaces (`order-placed.tsx`, `track-order.tsx`, `account-views.tsx`) still called `stripOrderPrefix(...)`, copying only the 6-char suffix (`A5W4T4`) which fails `trackOrderSchema` (`^[A-Z]{1,5}-[A-Z0-9]{6}$`) when pasted into `/track`.
+  - `TrackOrder`'s `EmptyState` hint still instructed users to *"enter the part after `${prefix}-`"*.
+  - `stripOrderPrefix` and `composeOrderCode` in `src/features/orders/types.ts` became dead code.
+- **Solution / Changes Made**:
+  - Updated `order-placed.tsx`, `track-order.tsx`, and `account-views.tsx` to copy the full `orderCode` (matching admin `order-view.tsx`).
+  - Updated `EmptyState` hint in `track-order.tsx` to instruct users to enter the full order code.
+  - Removed dead `stripOrderPrefix` / `composeOrderCode` helpers from `src/features/orders/types.ts` and `src/features/orders/types.test.ts`.
+  - Added permanent regression test in `src/features/orders/ux-flows-audit.test.ts` verifying all customer copy surfaces copy the full order code.
+- **Files Modified**:
+  - `src/components/store/order-placed.tsx`
+  - `src/components/store/track-order.tsx`
+  - `src/components/account/account-views.tsx`
+  - `src/features/orders/types.ts`
+  - `src/features/orders/types.test.ts`
+  - `src/features/orders/ux-flows-audit.test.ts`
+  - `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-07 09:47 IST — Swap Mobile Bottom Nav Badge Colors (Default Dark, Active Primary)
+
+- **User Prompt**: `"active hone pe icon and count black ho jate h, esa kuch shiyad, usko defalult me esa rakho or active hone pe jesa count h h color defailt me vesa kuch."`
+- **Problem / Root Cause**:
+  - `.tabBadge` used `var(--primary)` in the default (inactive) state and switched to `var(--foreground)` (black/dark) in `.tabBadgeActive`, feeling inverted compared to the active primary state.
+- **Solution / Changes Made**:
+  - Updated `.tabBadge` (default) to `background-color: var(--foreground); color: var(--background);` and `.tabBadgeActive` (active) to `background-color: var(--primary); color: var(--primary-foreground);` with a subtle `--primary` shadow.
+- **Files Modified**:
+  - `src/components/store/mobile-bottom-nav.module.css`
+  - `DEVELOPMENT_LOG.md`
+
+
+---
+
+### 2026-12-07 09:53 IST — Fix Active Mobile Nav Icon Turning Black on Hover/Tap
+
+- **User Prompt**: `"class="mobile-bottom-nav-module__wU3WvG__iconWrap" m isike ander ke icon ki baat kar raha hu , active hone pe ab bhi blak jesa hi dikh raha h?"`
+- **Problem / Root Cause**:
+  - `.tabItem .tabInteractive:hover` (specificity `(0, 3, 0)`) set `color: var(--foreground)` and overrode `.tabItem .tabInteractiveActive` (specificity `(0, 2, 0)`). Because `.tabIconActive` relied on inherited color instead of setting `color: var(--primary)` explicitly (unlike `.tabLabelActive`), tapping or hovering an active tab turned its icon black (`var(--foreground)`).
+- **Solution / Changes Made**:
+  - Added `color: var(--primary);` directly to `.iconWrap .tabIconActive` and scoped hover to `.tabItem .tabInteractive:not(.tabInteractiveActive):hover` in `src/components/store/mobile-bottom-nav.module.css`.
+- **Files Modified**:
+  - `src/components/store/mobile-bottom-nav.module.css`
+  - `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-07 09:59 IST — Fix Mobile Bottom Nav Cart Tab Active State on `/cart` Page
+
+- **User Prompt**: `"2. cart page pe jaane pe bottom navigation me cart vala active kue nahi hofa, view full page pe clik kar ke cart page pe jaate h."` / `"bug fix karo"`
+- **Problem / Root Cause**:
+  - In `src/components/store/mobile-bottom-nav.tsx`, the Cart tab's `active` flag only checked `isCartOpen` (whether the cart drawer is open) and did not check `pathname === "/cart"`. When navigating to `/cart` via "View full page", the drawer closes (`isCartOpen = false`), leaving no active tab in the mobile bottom navigation.
+- **Solution / Changes Made**:
+  - Added `const isCart = pathname === "/cart"` and updated the Cart tab to `active: isCartOpen || isCart`. Also updated its `onClick` handler so tapping Cart while already on `/cart` smoothly scrolls to the top instead of opening the cart drawer over the full cart page.
+- **Files Modified**:
+  - `src/components/store/mobile-bottom-nav.tsx`
+  - `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-07 10:05 IST — Minimal Mobile `cartLineRow` & Mobile Full-View Track Order Result
+
+- **User Prompt**: `"1. class="cart-module__0lpTAW__cartLineRow" ka size kaya or minimal ho sakta h kaya ? mobile me bhot view leta h? 2. kaya track order ke page me jo result h usko full view app jaisa me dikhana sahi rahega mobile me.?"` / `"dono kar do"`
+- **Problem / Root Cause**:
+  - On mobile (`< 640px`), `.cartLineRow` used an `80px` thumbnail, `16px` gap, `12px` padding, and `16px` panel padding, making each cart item tall and bulky on small screens.
+  - On mobile (`< 1024px`), `/track` rendered the `lookupForm` above the `trackResultCard` inside a nested card, forcing users to scroll past the form to see their order details.
+- **Solution / Changes Made**:
+  - Updated `src/components/store/cart.module.css` so mobile (`< 640px`) uses a compact `64px × 64px` thumbnail, `10px` padding, `10px` gap, `4px` body gap, and tightened typography (`14px` title, `12px` unit price, `15px` subtotal), while restoring the full `112px` layout at `@media (min-width: 640px)`.
+  - Updated `src/components/store/track-order.tsx` and `src/components/store/order-status.module.css` to switch mobile (`< 1024px`) into a native full-view result screen when an order is found: hides `.lookupForm`, adds a sticky `.mobileResultBar` (`← Track another` + order code) wired to `useStepHistory` for hardware/swipe Back support, and renders `.trackResultCard` edge-to-edge without double card borders.
+- **Files Modified**:
+  - `src/components/store/cart.module.css`
+  - `src/components/store/track-order.tsx`
+  - `src/components/store/order-status.module.css`
+  - `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-07 10:17 IST — 14-Point Deep UI/UX Polish, Minimal Mobile `stepperGroup`, & Checkout-Style Full-Screen Track Order
+
+- **User Prompt**: `"1. ha kar do saare 14 2. .store-widgets-module__Z8D76G__stepperGroup isko or minimal kar sate h, mobile me? 3. track order vala mne tumhe kaha tha ki result ko ese full view page ya poup jesa check out flow me chalt ah vesa?"`
+- **Problem / Root Cause**:
+  - Track Order result on mobile (`< 1024px`) still kept the storefront header, footer, mobile bottom nav, and `PageHeader` visible instead of switching to a true checkout-style full-screen app view.
+  - `.stepperGroup` on mobile (`< 640px`) used `40px` step buttons and a `32px` readout, making the pill unnecessarily wide/tall.
+  - Deep UI/UX audit across Storefront, Account, Admin, and Form components surfaced 14 web + mobile polish gaps (missing tablet admin search, missing sticky `/cart` mobile checkout dock, hidden `< 640px` hamburger menu, PDP sticky bar overlapping footer, `9px` form errors/hints, tablet `.mobileResultBar` bleed, sold-out `+` button clutter, account top padding, narrow-phone admin filter pair & small edit button, admin settings back pill & sticky save bar wrapping, footer mobile orphan column, cookie/install banner collision, cart summary padding, and search clear/voice touch targets).
+- **Solution / Changes Made**:
+  - **Checkout-style full-screen Track Order**: Added `data-track-fullscreen="true"` on `document.body` in `src/components/store/track-order.tsx` when `result` is present and hid store chrome + `PageHeader` at `@media (max-width: 1023.98px)` in `src/app/(store)/store-layout.module.css`, with `.mobileResultBar` pinned at `top: 0` and tablet bleed fixed at `@media (min-width: 640px)`.
+  - **Minimal mobile `.stepperGroup`**: Updated `src/components/store/store-widgets.module.css` to `32px × 32px` `.stepBtnSm` + `24px` `.qtyReadout` (`13px`) on mobile with `::after { inset: -6px; }` on `@media (pointer: coarse)` to preserve `44px` touch targets.
+  - **All 14 UI/UX audit fixes**:
+    1. Moved `.topbarSearchBtn { display: none }` to `@media (min-width: 1024px)` in `src/components/admin/admin-core.module.css`.
+    2. Added sticky `.mobileCartBar` dock in `src/components/store/cart-view.tsx` and `src/components/store/cart.module.css`.
+    3. Exposed `.mobileMenuTrigger` on `< 640px` in `src/components/store/header.module.css`.
+    4. Added PDP footer bottom clearance in `src/app/globals.css` (`body[data-product-detail="true"]:not([data-checkout-fullscreen="true"]) [data-slot="store-footer"]`).
+    5. Increased form `.errorAlert`, `.hintText`, `.checkboxFieldError` to `12px` with `20px` `.fieldShellWithSpace` bottom padding in `src/components/form/form.module.css`.
+    6. Fixed `.mobileResultBar` tablet bleed in `src/components/store/order-status.module.css`.
+    7. Removed sold-out disabled `+` button and expanded `.quickAddBtn` to `36px` (`44px` hit area) in `src/components/store/product-card.tsx` and `src/components/store/product-card.module.css`.
+    8. Tightened mobile `.accountLayoutGrid` top padding (`16px`) and gap (`20px`) in `src/components/account/account.module.css`.
+    9. Made `.filterDialogPair` single-column below `480px` and expanded `.courierEditSmallBtn` on coarse pointers in `src/components/admin/admin-orders.module.css`.
+    10. Styled `.settingsBackBtn` as a `36px` pill in `src/components/admin/admin-views.module.css` and kept `.stickySaveBar` single-row on mobile in `src/components/admin/admin-core.module.css`.
+    11. Spanned the 3rd `.navColumn` across 2 columns on mobile in `src/components/store/footer.module.css`.
+    12. Deferred `InstallPrompt` until `CookieBanner` consent is resolved via `kk-cookie-consent-saved` in `src/components/shared/cookie-banner.tsx` and `src/components/store/install-prompt.tsx`.
+    13. Balanced `.summarySidebar` mobile padding (`16px`) in `src/components/store/cart.module.css`.
+    14. Expanded `.clearSearchBtn` and `.voiceSearchBtn` to `36px` on `@media (pointer: coarse)` in `src/components/form/form.module.css`.
+- **Files Modified**:
+  - `src/app/(store)/store-layout.module.css`, `src/app/globals.css`, `src/components/account/account.module.css`, `src/components/admin/admin-core.module.css`, `src/components/admin/admin-orders.module.css`, `src/components/admin/admin-views.module.css`, `src/components/form/form.module.css`, `src/components/shared/cookie-banner.tsx`, `src/components/store/cart-view.tsx`, `src/components/store/cart.module.css`, `src/components/store/footer.module.css`, `src/components/store/header.module.css`, `src/components/store/install-prompt.tsx`, `src/components/store/order-status.module.css`, `src/components/store/product-card.tsx`, `src/components/store/product-card.module.css`, `src/components/store/store-widgets.module.css`, `src/components/store/track-order.tsx`, `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-07 10:24 IST — Hide Mobile `.resultColumn` & Open Track Order Result in Full-Screen Popup
+
+- **User Prompt**: `"1. tum track order vale ui samjhe nahai, mera kehna h ki class="order-status-module__FHTavG__resultColumn" mobile me dikhao hi mat or jab user details bhar ke track order pe click kare to full view poup jesa khule result ke saath or usme back btn bho hota h top pe."`
+- **Problem / Root Cause**:
+  - On mobile/tablet (`< 1024px`), `.resultColumn` (including the `EmptyState` hints) was rendered below `.lookupForm`, and the order result rendered inline on the page instead of in a full-screen popup dialog.
+- **Solution / Changes Made**:
+  - Updated `src/components/store/order-status.module.css` to hide `.trackBodyGrid .resultColumn` below `1024px` and show it at `@media (min-width: 1024px)`.
+  - Updated `src/components/store/track-order.tsx` to open a `<Dialog>` with `<DialogContent mobileFullScreen>` (which provides the top-left Back arrow button and `overlayStack` mobile hardware/gesture Back support) when an order is found on `< 1024px`, rendering `<TrackResult />` inside `<DialogBody>`.
+  - Removed the temporary `data-track-fullscreen` and `.mobileResultBar` rules from `src/app/(store)/store-layout.module.css` and `src/components/store/order-status.module.css`.
+- **Files Modified**:
+  - `src/components/store/track-order.tsx`
+  - `src/components/store/order-status.module.css`
+  - `src/app/(store)/store-layout.module.css`
+  - `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-07 10:39 IST — Fix `/cart` Duplicate Checkout CTA & 3-Agent Exhaustive UI/UX Audit Fixes (Web + Mobile)
+
+- **User Prompt**: `"1. cart vale page pe 2 checkout ka button dikh raha h, proceed to checkout vale btn ki jaroort h ? or total bhi 2 jagh dikh raha h. mujhe ese ese bugs appp me nahi chaiye . dhyan rahe. 2. ek baar phir se ui ux ka deep audit karo ,jaroorat pade to is baar 2-4 agent laga lena sab ache se hona chaiye, kuch bhi skip nahi hona chaiye or koe ui ux ka bug nahi bachna chahiye."`
+- **Problem / Root Cause**:
+  - On `/cart` mobile (`< 640px`), `.proceedCheckoutBtn` inside `.summarySidebar` remained visible alongside `.mobileCartBar`, showing two Checkout buttons on screen at once.
+  - Three parallel UI/UX audit agents (`Storefront`, `Account & Orders`, `Admin & Shared UI`) uncovered breakpoint gaps, fixed-bar collisions, duplicate price rows, cramped 360px grids, sub-44px mobile touch targets, `9px–11px` micro-text, and dead CSS across the app.
+- **Solution / Changes Made**:
+  - **Cart & Fixed Bars**: Hid `.summarySidebar .proceedCheckoutBtn` on `< 640px` in `cart.module.css`, hid `WhatsAppFab` on `/cart` mobile in `whatsapp-fab.tsx`, aligned `.mobileCartBar` above `MobileBottomNav` (`65px`, `z-index: 41`), and offset `CookieBanner` and `InstallPrompt` above `[data-mobile-cart-bar]`.
+  - **Checkout & Header**: Restored `.summaryAsideDesktopOnly` at `900px` in `checkout-form.module.css` (fixing missing summary/trust links at `900px–1023px`), added `.mobileAppHeader` to empty-cart `/checkout` in `checkout-form.tsx`, prevented `360px` header logo squeeze in `header.module.css`, and removed duplicate `.variantSelectedPriceWrap` in `product-actions.tsx`.
+  - **Track Order, Account & Banners**: Made `CookieBanner` 2-col + full-width 3rd button on `360px` with `44px` buttons (`cookie-banner.module.css`), widened `.trackResultDialog` to `640px` on tablets (`order-status.module.css`), prevented `.dataPrivacySection` text crush on `640px–767px` and fixed `.invoicePillLink` `44px` mobile height (`account.module.css`), added `mobileFullScreen` to `DeactivateAccountCard` (`profile-form.tsx`), and removed dead CSS in `google-sign-in.module.css`.
+  - **Admin, Form & Shared Touch/Typography**: Removed `10px` `@media (min-width: 640px)` error/hint override and raised `DateField` popover `z-index` to `70` with coarse-pointer targets (`form.module.css`); added `::after` hit targets to `Dialog` close buttons (`ui.module.css`); made `StickySaveBar` wrap cleanly on `360px` phones (`admin-core.module.css`); made `VariantMatrixModal`, `ImageUploader`, `FactsGrid`, and `ExchangeModeGrid` responsive on `360px` phones (`variant-matrix-modal.module.css`, `admin-views.module.css`, `admin-orders.module.css`); fixed `.refundUpiHighlight .mutedSpan` and removed duplicate `@media (min-width: 480px)`; and upgraded `< 44px` touch targets and `< 12px` labels across `segmented-tabs.module.css`, `pagination.module.css`, `search-dialog.module.css`, `footer.module.css`, `product-actions.module.css`, `product-card.module.css`, `admin-global-search.module.css`, and `store-widgets.module.css`.
+- **Files Modified**:
+  - `src/components/store/cart.module.css`, `cart-view.tsx`, `whatsapp-fab.tsx`, `checkout-form.tsx`, `checkout-form.module.css`, `header.module.css`, `product-actions.tsx`, `product-actions.module.css`, `product-card.module.css`, `search-dialog.module.css`, `footer.module.css`, `store-widgets.module.css`, `order-status.module.css`, `google-sign-in.module.css`
+  - `src/components/account/account.module.css`, `profile-form.tsx`
+  - `src/components/shared/cookie-banner.module.css`, `segmented-tabs.module.css`, `pagination.module.css`
+  - `src/components/form/form.module.css`, `src/components/ui/ui.module.css`
+  - `src/components/admin/admin-core.module.css`, `admin-orders.module.css`, `admin-views.module.css`, `variant-matrix-modal.module.css`, `admin-global-search.module.css`
+  - `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-07 11:01 IST — Remove "Track order" from Avatar Dropdown (`AccountMenu`)
+
+- **User Prompt**: `"track order ko avatar dropdown me naa deke kahi or de sakte h kaya?"` → `"1"` (Keep in Hamburger Menu, Desktop Header Nav, and Footer; remove from Avatar Dropdown).
+- **Problem / Root Cause**:
+  - `AccountMenu` (`src/components/store/account-menu.tsx`) included `"Track order"` in both the signed-in and guest avatar dropdowns, even though `"Track order"` is already available in the Desktop Header Nav, Mobile Hamburger Menu (now visible on `< 640px` phones too), and Store Footer.
+- **Solution / Changes Made**:
+  - Removed `"Track order"` `<DropdownMenuItem>`s and unused `PackageSearchIcon` import from `src/components/store/account-menu.tsx`.
+- **Files Modified**:
+  - `src/components/store/account-menu.tsx`
+  - `DEVELOPMENT_LOG.md`

@@ -28,7 +28,9 @@
 .accountPrompt .promptLink { font-weight: 600; color: var(--primary); text-underline-offset: 4px; }
 .accountPrompt .promptLink:hover { text-decoration: underline; }
 /* Section: Track Order Result Card */
-.trackResultCard { display: flex; flex-direction: column; gap: 24px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 24px; }
+.trackResultCard { display: flex; flex-direction: column; gap: 20px; border-radius: 0; border: 0; background-color: transparent; box-shadow: none; padding: 0 0 16px 0; }
+.trackResultDialog { width: 100%; }
+.trackResultDialog .trackResultCard { border-radius: 0; background-color: transparent; box-shadow: none; padding: 0; }
 .trackResultCard .resultHeader { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .resultHeader .codeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .codeRow .orderCodeText { margin: 0; font-family: var(--font-mono); font-size: 20px; line-height: 28px; font-weight: 600; color: var(--foreground); }
@@ -42,7 +44,7 @@
 .itemsList .itemLine { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .itemLine .itemNameCol { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; align-items: flex-start; gap: 3px; }
 .itemNameCol .itemName { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 21px; color: var(--foreground); font-weight: 500; }
-.itemNameCol .itemVariantPill { display: inline-flex; align-items: center; border-radius: 6px; border: 1px solid var(--border); background-color: var(--muted); padding: 1px 8px; font-size: 11px; line-height: 16px; font-weight: 600; color: var(--foreground); }
+.itemNameCol .itemVariantPill { display: inline-flex; align-items: center; border-radius: 6px; border: 1px solid var(--border); background-color: var(--muted); padding: 1px 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--foreground); }
 .itemLine .itemQty { flex-shrink: 0; line-height: 21px; }
 .itemsSummarySection .invoiceHint { margin: 12px 0 0 0; font-size: 12px; color: var(--muted-foreground); }
 .invoiceHint .invoiceLink { font-weight: 600; color: var(--primary); text-underline-offset: 4px; }
@@ -66,14 +68,15 @@
 .helpFooter .helpPrompt { margin: 0; color: var(--muted-foreground); }
 .helpFooter .waHelpLink { margin-top: 8px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--whatsapp); }
 .helpFooter .waHelpLink:hover { text-decoration: underline; }
-.trackBodyGrid .resultColumn { scroll-margin-top: 96px; }
+.trackBodyGrid .resultColumn { display: none; scroll-margin-top: 96px; }
 .resultColumn .fullHeightBox { height: 100%; }
 /* Section: Payment Panel & Copy Rows */
 .copyRowBox { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 12px; background-color: var(--secondary); padding: 8px 12px; font-size: 14px; }
 .copyRowBox .copyRowLabel { color: var(--muted-foreground); }
 .copyRowBox .copyRowValWrap { display: flex; min-width: 0; align-items: center; gap: 4px; font-family: var(--font-mono); font-weight: 600; color: var(--foreground); }
 .copyRowValWrap .copyRowValText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.copyRowValWrap .copyRowIconBtn { display: grid; width: 28px; height: 28px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--muted-foreground); transition: background-color 150ms ease, color 150ms ease; }
+.copyRowValWrap .copyRowIconBtn { position: relative; display: grid; width: 28px; height: 28px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--muted-foreground); transition: background-color 150ms ease, color 150ms ease; }
+.copyRowValWrap .copyRowIconBtn::after { content: ""; position: absolute; inset: -8px; }
 .copyRowValWrap .copyRowIconBtn:hover { background-color: var(--card); color: var(--foreground); }
 .copyRowIconBtn .copyMiniSvg { width: 14px; height: 14px; }
 .refFormStack { display: flex; flex-direction: column; gap: 4px; }
@@ -92,7 +95,7 @@
 .verifyingHeading .hourglassIcon { width: 20px; height: 20px; }
 .verifyingBox .verifyingSub { margin: 8px 0 0 0; font-size: 14px; color: var(--muted-foreground); }
 .verifyingSub .refHighlight { font-weight: 600; color: var(--foreground); }
-.verifyingBox .changeRefBtn { margin-top: 12px; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--primary); text-underline-offset: 4px; }
+.verifyingBox .changeRefBtn { display: inline-flex; min-height: 44px; align-items: center; margin-top: 4px; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--primary); text-underline-offset: 4px; }
 .verifyingBox .changeRefBtn:hover { text-decoration: underline; }
 .payNowPanel { display: flex; flex-direction: column; gap: 20px; border-radius: 16px; border: 2px solid color-mix(in oklab, var(--primary) 32%, transparent); background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 20px; }
 .payNowPanel .payPanelTitle { margin: 0; font-family: var(--font-heading); font-size: 20px; line-height: 26px; font-weight: 600; }
@@ -124,7 +127,7 @@
 .upiStepStack .copyRowsStack { display: flex; flex-direction: column; gap: 8px; }
 .payNowPanel .noUpiFallback { margin: 0; border-radius: 12px; background-color: var(--muted); padding: 16px; font-size: 14px; }
 .payNowPanel .utrStepStack { display: flex; flex-direction: column; gap: 12px; }
-.payNowPanel .keepPrevRefBtn { display: block; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-underline-offset: 4px; }
+.payNowPanel .keepPrevRefBtn { display: inline-flex; min-height: 44px; align-items: center; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-underline-offset: 4px; }
 .payNowPanel .keepPrevRefBtn:hover { color: var(--foreground); text-decoration: underline; }
 .payNowPanel .waScreenshotLink { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--whatsapp); }
 .payNowPanel .waScreenshotLink:hover { text-decoration: underline; }
@@ -145,7 +148,7 @@
 .refundRadioDot .refundRadioCheck { width: 10px; height: 10px; }
 .refundModeOptionBtn .refundOptionTextCol { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
 .refundOptionTextCol .refundOptionHeading { font-size: 13px; font-weight: 600; color: var(--foreground); }
-.refundOptionTextCol .refundOptionSub { font-size: 11.5px; line-height: 16px; color: var(--muted-foreground); }
+.refundOptionTextCol .refundOptionSub { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .dialogPillBtn { gap: 6px; border-radius: var(--radiusControl); }
 .dialogPillBtn .btnIcon { width: 16px; height: 16px; }
 .banSvg { width: 16px; height: 16px; flex-shrink: 0; }
@@ -193,12 +196,13 @@
 .savedRadioDot .savedRadioCheck { width: 10px; height: 10px; }
 .savedOption .savedTextCol { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
 .savedTextCol .savedHeading { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
-.savedHeading .savedDefaultTag { border-radius: 9999px; padding: 1px 8px; font-size: 11px; font-weight: 500; background-color: var(--muted); color: var(--muted-foreground); }
+.savedHeading .savedDefaultTag { border-radius: 9999px; padding: 1px 8px; font-size: 12px; font-weight: 500; background-color: var(--muted); color: var(--muted-foreground); }
 .savedTextCol .savedSub { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
   .trackEmptyBox { padding: 32px; }
-  .trackResultCard { padding: 32px; }
+  .trackResultDialog { max-width: 640px; }
+  .trackResultCard { gap: 24px; border-radius: var(--radiusCard); background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 32px; }
   .trackResultCard .orderActionsBar { flex-direction: row; flex-wrap: wrap; align-items: center; }
   .trackBodyGrid .lookupForm { padding: 28px; }
   .payNowPanel { padding: 24px; }
@@ -215,5 +219,6 @@
 }
 @media (min-width: 1024px) {
   .trackBodyGrid { grid-template-columns: 380px 1fr; gap: 32px; }
+  .trackBodyGrid .resultColumn { display: block; }
   .trackBodyGrid .lookupFormSticky { position: sticky; top: calc(var(--store-header-h) + 20px); }
 }

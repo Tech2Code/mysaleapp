@@ -12,13 +12,10 @@ import { cartCount, useCart } from "@/store/cart"
 import { useWishlist } from "@/store/wishlist"
 import styles from "./mobile-bottom-nav.module.css"
 
-function TabBadge({ count }: { count: number }) {
+function TabBadge({ count, active }: { count: number; active?: boolean }) {
   if (count <= 0) return null
   return (
-    <span
-
-      className={styles.tabBadge}
-    >
+    <span className={cn(styles.tabBadge, active && styles.tabBadgeActive)}>
       {count > 99 ? "99+" : count}
     </span>
   )
@@ -66,6 +63,7 @@ function BottomNavTabs({ pathname }: { pathname: string | null }) {
   const isHome = pathname === "/"
   const isShop = pathname !== null && (pathname === "/products" || pathname.startsWith("/category/"))
   const isWishlist = pathname === "/wishlist"
+  const isCart = pathname === "/cart"
   const isAccount =
     pathname !== null && (pathname.startsWith("/account") || pathname === "/login" || pathname === "/track")
   const showSignIn = !user && !pathname?.startsWith("/account")
@@ -88,10 +86,16 @@ function BottomNavTabs({ pathname }: { pathname: string | null }) {
     },
     {
       key: "cart",
-      onClick: () => openCart(true),
+      onClick: () => {
+        if (isCart) {
+          window.scrollTo({ top: 0, behavior: "smooth" })
+        } else {
+          openCart(true)
+        }
+      },
       label: "Cart",
       icon: ShoppingBagIcon,
-      active: isCartOpen,
+      active: isCartOpen || isCart,
       badge: mounted ? itemCount : 0,
     },
     {
@@ -115,24 +119,18 @@ function BottomNavTabs({ pathname }: { pathname: string | null }) {
           const Icon = tab.icon
           const content = (
             <>
-              <span className={styles.iconPill}>
-                {tab.active && (
-                  <m.span
-
-                    layoutId="mobile-bottom-nav-pill"
-                    className={styles.activePill}
-                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                  />
-                )}
-                <span className={styles.iconWrap}>
-                  <Icon className={cn(styles.tabIcon, tab.active && styles.tabIconActive)} aria-hidden />
-                  {tab.badge ? <TabBadge count={tab.badge} /> : null}
-                </span>
+              {tab.active && (
+                <m.span
+                  layoutId="mobile-bottom-nav-pill"
+                  className={styles.activePill}
+                  transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                />
+              )}
+              <span className={styles.iconWrap}>
+                <Icon className={cn(styles.tabIcon, tab.active && styles.tabIconActive)} aria-hidden />
+                {tab.badge ? <TabBadge count={tab.badge} active={tab.active} /> : null}
               </span>
-              <span
-
-                className={cn(styles.tabLabel, tab.active && styles.tabLabelActive)}
-              >
+              <span className={cn(styles.tabLabel, tab.active && styles.tabLabelActive)}>
                 {tab.label}
               </span>
             </>

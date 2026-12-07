@@ -1,6 +1,6 @@
 "use client"
 
-import { LogInIcon, LogOutIcon, MapPinIcon, PackageIcon, PackageSearchIcon, SettingsIcon, UserIcon, UserRoundIcon } from "lucide-react"
+import { LogInIcon, LogOutIcon, MapPinIcon, PackageIcon, SettingsIcon, UserIcon, UserRoundIcon } from "lucide-react"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { ThemeSegmentedControl } from "@/components/shared/theme-toggle"
@@ -147,9 +147,6 @@ export function AccountMenu() {
             <>
               <DropdownMenuItem onClick={() => router.push(loginHref)}>
                 <LogInIcon /> Sign in
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/track")}>
-                <PackageSearchIcon /> Track order
               </DropdownMenuItem>
               <DropdownMenuSeparator className={styles.mobileOnlySep} />
               <div className={styles.mobileThemeSection}>

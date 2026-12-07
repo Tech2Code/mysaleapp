@@ -2,16 +2,16 @@
 .fieldStack { display: flex; flex-direction: column; gap: 8px; }
 .fieldGrid { display: grid; column-gap: 16px; row-gap: 4px; }
 :where(.fieldShell) { position: relative; width: 100%; min-width: 0; max-width: 100%; }
-.fieldShellWithSpace { padding-bottom: 12px; }
+.fieldShellWithSpace { padding-bottom: 20px; }
 .fieldShell .fieldLabel { font-size: 14px; line-height: 14px; font-weight: 500; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .fieldShell .controlBox { position: relative; width: 100%; min-width: 0; max-width: 100%; }
 .fieldShell .controlBoxSpaced { margin-top: 8px; }
-.controlBox .errorAlert { position: absolute; left: 0; right: 0; top: 100%; margin: 2px 0 0 0; font-size: 9px; line-height: 12px; font-weight: 500; color: var(--destructive); }
+.controlBox .errorAlert { position: absolute; left: 0; right: 0; top: 100%; margin: 2px 0 0 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--destructive); }
 .fieldShell .controlBoxError { animation: fieldErrorShake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
 @keyframes fieldErrorShake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .fieldShell .controlBoxError { animation: none; } }
-.fieldShell .hintText { margin: 3px 0 0 0; font-size: 9px; line-height: 13px; color: var(--muted-foreground); }
+.fieldShell .hintText { margin: 3px 0 0 0; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .fieldShell .hintInvisible { visibility: hidden; }
 /* Section: TextField & Leading Affix */
 .relativeWrap { position: relative; }
@@ -48,6 +48,9 @@
 .searchContainer .searchActionsPill { right: 10px; }
 .searchActions .clearSearchBtn, .searchActions .voiceSearchBtn { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 9999px; border: 0; background: transparent; padding: 0; color: var(--muted-foreground); transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1); }
 .searchActions .clearSearchBtn:hover, .searchActions .voiceSearchBtn:hover { background-color: var(--muted); color: var(--foreground); }
+@media (pointer: coarse) {
+  .searchActions .clearSearchBtn, .searchActions .voiceSearchBtn { width: 36px; height: 36px; }
+}
 .searchActions .clearSearchBtn:active, .searchActions .voiceSearchBtn:active { transform: scale(0.92); }
 .searchActions .clearSearchBtn:focus-visible, .searchActions .voiceSearchBtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; color: var(--foreground); }
 @keyframes voicePulseKeyframes { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--destructive) 35%, transparent); } 50% { box-shadow: 0 0 0 5px color-mix(in oklab, var(--destructive) 0%, transparent); } }
@@ -65,7 +68,7 @@
 .checkboxFieldLabel .checkboxFieldTextCol { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
 .checkboxFieldTextCol .checkboxFieldTitle { font-weight: 500; color: inherit; }
 .checkboxFieldTextCol .checkboxFieldDesc { font-size: 12px; line-height: 17px; color: var(--muted-foreground); }
-.checkboxFieldWrap .checkboxFieldError { margin: 0; padding-left: 28px; font-size: 9px; line-height: 12px; font-weight: 500; color: var(--destructive); }
+.checkboxFieldWrap .checkboxFieldError { margin: 0; padding-left: 28px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--destructive); }
 /* Section: SelectField (Crisp White Control Surface + Spring Popover) */
 :where(.selectTrigger) { display: flex; width: 100%; min-width: 0; max-width: 100%; align-items: center; justify-content: space-between; gap: 8px; overflow: hidden; border-radius: var(--radiusControl, 10px); border: 1px solid var(--input); background-color: var(--card); padding: 0 12px; text-align: left; font-size: 14px; color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); outline: none; transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .selectTrigger:hover:not(:disabled) { border-color: color-mix(in oklab, var(--foreground) 24%, transparent); }
@@ -127,10 +130,11 @@
 .dateTrigger .dateValueSpan { display: block; min-width: 0; flex: 1 1 0%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .dateTrigger .datePlaceholder { color: var(--muted-foreground); }
 .dateTrigger .calendarSvg { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-foreground); }
-.relativeWrap .clearDateBtn { position: absolute; top: 50%; right: 32px; transform: translateY(-50%); border-radius: 9999px; border: 0; background: transparent; padding: 2px; color: var(--muted-foreground); transition: background-color 150ms ease, color 150ms ease; }
+.relativeWrap .clearDateBtn { position: absolute; top: 50%; right: 28px; display: inline-grid; min-width: 36px; min-height: 36px; place-items: center; transform: translateY(-50%); border-radius: 9999px; border: 0; background: transparent; padding: 2px; color: var(--muted-foreground); transition: background-color 150ms ease, color 150ms ease; }
+.relativeWrap .clearDateBtn::after { content: ""; position: absolute; inset: -4px; }
 .relativeWrap .clearDateBtn:hover { background-color: var(--muted); color: var(--foreground); }
-.datePositioner { isolation: isolate; z-index: 50; outline: none; }
-.datePositioner .datePopup { z-index: 50; width: 288px; max-width: calc(100vw - 24px); border-radius: 16px; border: 0; background-color: var(--popover); padding: 12px; color: var(--popover-foreground); box-shadow: var(--store-elevation-md, 0 25px 50px -12px var(--shadow-color-strong)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); outline: none; animation: formPopoverPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.datePositioner { isolation: isolate; z-index: 70; outline: none; }
+.datePositioner .datePopup { z-index: 70; width: 288px; max-width: calc(100vw - 24px); border-radius: 16px; border: 0; background-color: var(--popover); padding: 12px; color: var(--popover-foreground); box-shadow: var(--store-elevation-md, 0 25px 50px -12px var(--shadow-color-strong)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); outline: none; animation: formPopoverPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
 .datePositioner .datePopup[data-starting-style], .datePositioner .datePopup[data-ending-style] { opacity: 0; transform: scale(0.95) translateY(-4px); }
 /* Section: Field Heights, Pill Modifiers & Icon-Clearance Paddings (Ordered so Icon Paddings Always Win) */
 :where(.fieldHeightMd) { height: var(--controlHMd, 40px); }
@@ -168,8 +172,10 @@
 .calFooterRow .clearActionBtn { height: 28px; padding: 0 8px; font-size: 12px; color: var(--muted-foreground); }
 .calFooterRow .clearActionBtn:hover { color: var(--destructive); }
 /* Section: Responsive Breakpoints */
-@media (min-width: 640px) {
-  .controlBox .errorAlert { font-size: 10px; line-height: 13px; }
-  .fieldShell .hintText { font-size: 10px; line-height: 14px; }
-  .checkboxFieldWrap .checkboxFieldError { font-size: 10px; line-height: 13px; }
+@media (pointer: coarse) {
+  .datePositioner .datePopup { width: min(308px, calc(100vw - 24px)); }
+  .calHeaderRow .monthNavBtn { width: 36px; height: 36px; }
+  .daysGrid .emptyDaySlot { width: 36px; height: 36px; }
+  .daysGrid .dayCellBtn { width: 36px; height: 36px; }
+  .calFooterRow .todayActionBtn, .calFooterRow .clearActionBtn { min-height: 40px; }
 }

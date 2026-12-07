@@ -10,7 +10,10 @@
 .bannerBody .policyLink { font-weight: 600; color: var(--primary); text-underline-offset: 3px; }
 .bannerBody .policyLink:hover { text-decoration: underline; }
 /* Section: Equal-Weight Action Buttons (No Dark Patterns) */
-.cookieBanner .bannerActions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cookieBanner .bannerActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cookieBanner .bannerActions > :last-child { grid-column: 1 / -1; }
+.cookieBanner .bannerActions > button { min-height: 44px; }
+:global(body:has([data-mobile-cart-bar])) .cookieBanner { bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }
 /* Section: Cookie Preferences Dialog */
 .prefsModal { width: 100%; }
 .prefsBodyStack { display: flex; flex-direction: column; gap: 12px; }
@@ -18,7 +21,7 @@
 .categoryCard .categoryHeaderRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .categoryHeaderRow .categoryTitle { margin: 0; font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--foreground); display: flex; align-items: center; gap: 8px; }
 .categoryTitle .categoryIcon { width: 16px; height: 16px; color: var(--primary); }
-.categoryHeaderRow .alwaysActiveBadge { border-radius: 9999px; background-color: var(--secondary); padding: 3px 10px; font-size: 11px; font-weight: 600; color: var(--foreground); }
+.categoryHeaderRow .alwaysActiveBadge { border-radius: 9999px; background-color: var(--secondary); padding: 3px 10px; font-size: 12px; font-weight: 600; color: var(--foreground); }
 .categoryCard .categoryDesc { margin: 0; font-size: 12.5px; line-height: 19px; color: var(--muted-foreground); }
 .prefsBodyStack .legalFooterLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding-top: 4px; font-size: 12px; color: var(--muted-foreground); }
 .legalFooterLinks .inlinePolicyLink { font-weight: 600; color: var(--primary); text-underline-offset: 3px; }
@@ -26,7 +29,7 @@
 .prefsFooterBtn { gap: 6px; border-radius: var(--radiusControl); }
 .btnIcon16 { width: 16px; height: 16px; }
 .externalLinkIcon12 { display: inline; width: 12px; height: 12px; }
-.footerTriggerBtn { border: 0; background: transparent; padding: 2px 0; font-size: 14px; color: var(--muted-foreground); text-align: left; transition: color 150ms ease; }
+.footerTriggerBtn { display: inline-flex; min-height: 44px; align-items: center; border: 0; background: transparent; padding: 2px 0; font-size: 14px; color: var(--muted-foreground); text-align: left; transition: color 150ms ease; }
 .footerTriggerBtn:hover { color: var(--foreground); }
 /* Section: Terms & Privacy Quick-View Modal */
 .legalPointList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
@@ -35,5 +38,9 @@
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
   .cookieBanner { right: auto; bottom: 20px; left: 20px; width: 432px; padding: 18px 20px; }
+  .cookieBanner .bannerActions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cookieBanner .bannerActions > :last-child { grid-column: auto; }
+  .cookieBanner .bannerActions > button { min-height: 36px; }
+  .footerTriggerBtn { min-height: auto; }
   .prefsModal { max-width: 512px; }
 }

@@ -1,23 +1,24 @@
-/* Section: Mobile Bottom Navigation Bar (Exact .glass Transparency + 10% Accent Active Pill) */
+/* Section: Mobile Bottom Navigation Bar (Exact .glass Transparency + Top Bar & Soft Glow Active State) */
 @keyframes navCartBump { 0% { transform: scale(1) rotate(0deg); } 28% { transform: scale(1.22) rotate(-10deg); } 60% { transform: scale(0.92) rotate(6deg); } 100% { transform: scale(1) rotate(0deg); } }
 .bottomNav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: 0 -6px 24px -10px var(--shadow-color); }
 .bottomNav .tabList { display: grid; height: 64px; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px; list-style: none; margin: 0; }
 .tabList .tabItem { display: flex; justify-content: center; }
-.tabItem .tabInteractive { display: flex; min-height: 48px; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 0; color: var(--muted-foreground); transition: color 150ms ease, transform 150ms ease; background: transparent; border: 0; }
-.tabItem .tabInteractive:hover { color: var(--foreground); }
+.tabItem .tabInteractive { position: relative; display: flex; min-height: 54px; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; border-radius: 12px; color: var(--muted-foreground); transition: color 150ms ease, transform 150ms ease; background: transparent; border: 0; }
+.tabItem .tabInteractive:not(.tabInteractiveActive):hover { color: var(--foreground); }
 .tabItem .tabInteractive:active { transform: scale(0.95); }
 .tabItem .tabInteractiveActive { color: var(--primary); }
-/* Section: Tab Icon & Pill Indicator (10% Accent Highlight) */
-.tabInteractive .iconPill { position: relative; display: grid; height: 30px; width: 48px; place-items: center; border-radius: 9999px; }
-.iconPill .activePill { position: absolute; inset: 0; border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent); }
-.iconPill .iconWrap { position: relative; display: inline-flex; }
+/* Section: Active Bottom Indicator (Near Text) + Borderless Soft Tint */
+.tabInteractive .activePill { position: absolute; inset: 5px 5px; border-radius: 12px; background: linear-gradient(0deg, color-mix(in oklab, var(--primary) 14%, transparent) 0%, color-mix(in oklab, var(--primary) 4%, transparent) 100%); pointer-events: none; z-index: 0; }
+.tabInteractive .activePill::before { content: ""; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); width: 24px; height: 3px; border-radius: 9999px; background-color: var(--primary); }
+.tabInteractive .iconWrap { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; height: 22px; }
 .iconWrap .tabIcon { width: 20px; height: 20px; transition: transform 150ms ease; }
-.iconWrap .tabIconActive { transform: scale(1.05); stroke-width: 2.25; }
+.iconWrap .tabIconActive { color: var(--primary); transform: scale(1.06); stroke-width: 2.25; }
 @media (prefers-reduced-motion: no-preference) {
   .cartBumpActive .tabIcon { animation: navCartBump 420ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); color: var(--primary); }
 }
-.iconWrap .tabBadge { position: absolute; top: -4px; right: -8px; display: grid; min-width: 18px; height: 18px; place-items: center; border-radius: 9999px; background-color: var(--primary); padding: 0 4px; font-size: 10px; line-height: 18px; font-weight: 700; color: var(--primary-foreground); box-shadow: 0 0 0 2px var(--background); }
-.tabInteractive .tabLabel { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: -0.2px; color: var(--muted-foreground); }
+.iconWrap .tabBadge { position: absolute; top: -5px; right: -10px; display: grid; min-width: 17px; height: 17px; place-items: center; border-radius: 9999px; background-color: var(--foreground); padding: 0 4px; font-size: 10px; line-height: 17px; font-weight: 700; color: var(--background); box-shadow: 0 0 0 2px var(--card); transition: background-color 150ms ease, color 150ms ease, transform 150ms ease; }
+.iconWrap .tabBadgeActive { background-color: var(--primary); color: var(--primary-foreground); box-shadow: 0 2px 6px color-mix(in oklab, var(--primary) 28%, transparent), 0 0 0 1.5px var(--card); transform: translate(1px, -1px); }
+.tabInteractive .tabLabel { position: relative; z-index: 1; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: -0.2px; color: var(--muted-foreground); }
 .tabInteractive .tabLabelActive { font-weight: 700; color: var(--primary); }
 @media (min-width: 640px) {
   .bottomNav { display: none; }

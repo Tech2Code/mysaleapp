@@ -560,7 +560,7 @@ function DeactivateAccountCard() {
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className={styles.dialogModalMd}>
+        <DialogContent mobileFullScreen className={styles.dialogModalMd}>
           <DialogHeader>
             <DialogTitle>Deactivate your account?</DialogTitle>
             <DialogDescription>

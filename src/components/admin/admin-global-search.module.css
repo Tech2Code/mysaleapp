@@ -40,7 +40,7 @@
 .resultGroup .groupHeaderRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; }
 .resultGroup .groupHeading { margin: 0; padding: 0 8px; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted-foreground); }
 .groupHeaderRow .groupHeading { padding: 0; }
-.groupHeaderRow .groupCount { display: inline-flex; min-width: 20px; height: 18px; align-items: center; justify-content: center; border-radius: 9999px; background-color: var(--muted); padding: 0 6px; font-size: 10px; line-height: 10px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.groupHeaderRow .groupCount { display: inline-flex; min-width: 20px; height: 18px; align-items: center; justify-content: center; border-radius: 9999px; background-color: var(--muted); padding: 0 6px; font-size: 11px; line-height: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
 .resultGroup .resultList { display: flex; flex-direction: column; gap: 2px; list-style: none; margin: 0; padding: 0; }
 .resultList .resultRow { display: flex; min-height: 50px; align-items: center; gap: 12px; border-radius: var(--radiusPanel); padding: 8px 10px; color: var(--foreground); text-decoration: none; transition: background-color 120ms ease; }
 .resultList .resultRow:hover, .resultList .resultRowActive { background-color: color-mix(in oklab, var(--primary) 10%, var(--muted)); }

@@ -24,15 +24,28 @@ export function InstallPrompt() {
   const shop = useStoreSettings()
   const { canInstall, needsManualSteps, dismissed, install, dismiss } = useInstallPrompt()
   const [ready, setReady] = useState(false)
+  const [cookieDecided, setCookieDecided] = useState(true)
 
-  // not right at page load: let people look around first
+  // not right at page load: let people look around first, and wait until cookie banner is resolved
   useEffect(() => {
+    const checkConsent = () => {
+      try {
+        setCookieDecided(localStorage.getItem("kk-cookie-consent-v1") !== null)
+      } catch {
+        setCookieDecided(true)
+      }
+    }
+    checkConsent()
+    window.addEventListener("kk-cookie-consent-saved", checkConsent)
     const t = setTimeout(() => setReady(true), 6000)
-    return () => clearTimeout(t)
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener("kk-cookie-consent-saved", checkConsent)
+    }
   }, [])
 
   const isQuietRoute = Boolean(pathname && QUIET_INSTALL_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)))
-  const show = ready && canInstall && !dismissed && !isQuietRoute
+  const show = ready && cookieDecided && canInstall && !dismissed && !isQuietRoute
 
   return (
     <AnimatePresence>

@@ -139,13 +139,16 @@
 .desktopSidebarExpanded { width: 240px; }
 .desktopSidebarCollapsed { width: 68px; }
 .adminTopbar { position: sticky; top: 0; z-index: 30; display: flex; height: var(--admin-topbar-h); min-width: 0; align-items: center; gap: 8px; border-bottom: 1px solid color-mix(in oklab, var(--border) 80%, transparent); background-color: color-mix(in oklab, var(--card) 90%, transparent); padding: 0 12px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.adminTopbar .mobileMenuBtn { width: 40px; height: 40px; flex-shrink: 0; border-radius: 8px; }
+.adminTopbar .mobileMenuBtn { position: relative; width: 40px; height: 40px; flex-shrink: 0; border-radius: 8px; }
+.adminTopbar .mobileMenuBtn::after { content: ""; position: absolute; inset: -4px; }
 .mobileDrawerSheet { width: 272px; background-color: var(--card); padding: 0; }
 .adminTopbar .mobileLogoWrap { min-width: 0; flex: 1 1 0%; }
 .adminTopbar .topbarRightActions { margin-left: auto; display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
-.topbarRightActions .topbarSearchBtn { width: 40px; height: 40px; border-radius: var(--radiusControl); color: var(--muted-foreground); }
+.topbarRightActions .topbarSearchBtn { position: relative; width: 40px; height: 40px; border-radius: var(--radiusControl); color: var(--muted-foreground); }
+.topbarRightActions .topbarSearchBtn::after { content: ""; position: absolute; inset: -4px; }
 .topbarRightActions .topbarSearchBtn:hover { color: var(--foreground); }
-.topbarRightActions .topbarLockBtn { width: 40px; height: 40px; border-radius: var(--radiusControl); color: var(--muted-foreground); }
+.topbarRightActions .topbarLockBtn { position: relative; width: 40px; height: 40px; border-radius: var(--radiusControl); color: var(--muted-foreground); }
+.topbarRightActions .topbarLockBtn::after { content: ""; position: absolute; inset: -4px; }
 .topbarRightActions .topbarLockBtn:hover { color: var(--foreground); }
 .topbarRightActions .topbarThemeToggle { display: none; }
 .mobileBottomNav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent); background-color: color-mix(in oklab, var(--card) 95%, transparent); padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: 0 -6px 28px -10px var(--shadow-color); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
@@ -235,14 +238,14 @@
 .disableConfirmBox .disableConfirmText { margin: 0; font-size: 12px; color: var(--muted-foreground); }
 .disableConfirmText .confirmHighlight { font-weight: 500; color: var(--foreground); }
 /* Section: Sticky Save Bar */
-.stickySaveBar { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-radius: 12px; border: 1px solid var(--border); padding: 12px; box-shadow: 0 10px 15px -3px var(--shadow-color); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.stickySaveBar .saveStatusText { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
-.saveStatusText .statusDot { width: 8px; height: 8px; border-radius: 9999px; }
+.stickySaveBar { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--border); padding: 10px 12px; box-shadow: 0 10px 15px -3px var(--shadow-color); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.stickySaveBar .saveStatusText { margin: 0; display: flex; flex: 1 1 160px; min-width: 0; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
+.saveStatusText .statusDot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 9999px; }
 .saveStatusText .dotAmber { background-color: var(--tone-warning-solid); }
 .saveStatusText .dotEmerald { background-color: var(--tone-success-icon); }
-.stickySaveBar .saveActionsGroup { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.saveActionsGroup .cancelBtn { height: var(--controlHSm); border-radius: var(--radiusControl); padding: 0 16px; }
-.saveActionsGroup .saveBtn { height: var(--controlHSm); border-radius: var(--radiusControl); padding: 0 20px; }
+.stickySaveBar .saveActionsGroup { margin-left: auto; display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+.saveActionsGroup .cancelBtn { min-height: 44px; border-radius: var(--radiusControl); padding: 0 16px; }
+.saveActionsGroup .saveBtn { min-height: 44px; border-radius: var(--radiusControl); padding: 0 20px; }
 /* Section: Sparkline & Sales Chart */
 .sparklineSvg { height: 36px; width: 100%; color: var(--primary); }
 .salesChartWrap { display: flex; flex: 1 1 0%; flex-direction: column; gap: 16px; }
@@ -442,8 +445,9 @@
   .cardHeaderTitleCol .cardDesc { font-size: 14px; }
   .accountCard .accountCardBody { gap: 20px; padding: 24px; }
   .twoColFormGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stickySaveBar { padding-left: 16px; padding-right: 16px; }
+  .stickySaveBar { flex-wrap: nowrap; padding-left: 16px; padding-right: 16px; }
   .stickySaveBar .saveStatusText { font-size: 14px; }
+  .saveActionsGroup .cancelBtn, .saveActionsGroup .saveBtn { min-height: var(--controlHSm); height: var(--controlHSm); }
   .chartSummaryDl .metricTotalDd { font-size: 24px; }
   .chartSummaryDl .metricSubDd { font-size: 18px; }
   .rangeShell .rangeControlsCard { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 12px 16px; }
@@ -471,10 +475,8 @@
   .recentOrderLink .recentOrderRight { flex-direction: row; align-items: center; justify-content: flex-end; gap: 8px; }
   .recentOrderRight .orderTotalMono { min-width: 64px; margin-left: 4px; }
 }
-@media (min-width: 768px) {
-  .topbarRightActions .topbarSearchBtn { display: none; }
-}
 @media (min-width: 1024px) {
+  .topbarRightActions .topbarSearchBtn { display: none; }
   .adminPanelLayout { display: flex; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
   .adminPanelMainCol .adminMainContent { padding: 32px; }
   .loginPage { grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); }

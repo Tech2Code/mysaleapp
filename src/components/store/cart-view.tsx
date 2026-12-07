@@ -193,6 +193,28 @@ function CartLayout({
           Proceed to checkout <ArrowRightIcon className={styles.proceedArrow} />
         </Link>
       </aside>
+
+      <div data-mobile-cart-bar className={styles.mobileCartBar}>
+        <div className={styles.mobileCartTotalCol}>
+          <span className={styles.mobileCartTotalLabel}>Total ({availableItems})</span>
+          <span className={styles.mobileCartTotalVal}>{formatPrice(charges.total)}</span>
+        </div>
+        <Link
+          href="/checkout"
+          aria-disabled={hasUnavailable}
+          tabIndex={hasUnavailable ? -1 : undefined}
+          onClick={(e) => {
+            if (hasUnavailable) e.preventDefault()
+          }}
+          className={cn(
+            buttonVariants({ size: "lg" }),
+            styles.mobileCartCheckoutBtn,
+            hasUnavailable && styles.proceedCheckoutDisabled
+          )}
+        >
+          Checkout <ArrowRightIcon className={styles.proceedArrow} />
+        </Link>
+      </div>
     </div>
   )
 }

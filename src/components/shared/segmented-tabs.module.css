@@ -18,7 +18,10 @@
 .segmentedTray .segmentBtn { display: inline-flex; height: 38px; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; border-radius: calc(var(--radiusControl) - 2px); border: 0; background: transparent; padding: 0 16px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
 .segmentedTray .segmentBtn + .segmentBtn { border-left: 0; }
 .segmentedTrayPill .segmentBtn + .segmentBtn { border-left: 0; }
-.segmentedTray .segmentBtnScroll { flex: none; height: 36px; padding: 0 12px; font-size: 12px; line-height: 16px; gap: 6px; }
+.segmentedTray .segmentBtnScroll { flex: none; min-height: 44px; padding: 0 12px; font-size: 12px; line-height: 16px; gap: 6px; }
+@media (min-width: 640px) {
+  .segmentedTray .segmentBtnScroll { min-height: 36px; }
+}
 .segmentedTray .segmentBtnPill { border-radius: 9999px; }
 .segmentedTray .segmentBtnSm { height: 30px; padding: 0 11px; font-size: 12px; line-height: 16px; gap: 5px; }
 .segmentedTray .segmentBtnIconOnly { width: 34px; padding: 0; }

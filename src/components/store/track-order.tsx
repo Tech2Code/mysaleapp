@@ -15,13 +15,14 @@ import type { z } from "zod"
 import { TextField } from "@/components/form"
 import { OrderTimeline } from "@/components/shared/order-timeline"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Skeletonize } from "@/components/shared/skeletonize"
 import { trackOrder } from "@/features/orders/actions"
 import { placeholderTrackedOrder } from "@/features/orders/placeholders"
 import type { StoreSettings } from "@/features/settings/types"
 import { trackOrderSchema } from "@/features/orders/schema"
 import { canRequestAgain, customerStatusLine, returnStage, stageInputOf } from "@/features/orders/returns"
-import { composeOrderCode, STATUS_META, stripOrderPrefix, type TrackedOrder } from "@/features/orders/types"
+import { STATUS_META, type TrackedOrder } from "@/features/orders/types"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
 import { formatDate } from "@/lib/format"
 import { WhatsAppIcon } from "./brand-icons"
@@ -43,7 +44,7 @@ type TrackInput = z.input<typeof trackOrderSchema>
 
 function EmptyState({ signedIn, prefix }: { signedIn: boolean; prefix: string }) {
   const hints = [
-    { icon: HashIcon, text: `Find the order code in your WhatsApp message (like ${prefix}-7F3K9Q) and enter the part after ${prefix}-.` },
+    { icon: HashIcon, text: `Find the order code in your WhatsApp message or confirmation (like ${prefix}-7F3K9Q) and enter the full code.` },
     { icon: PhoneIcon, text: "Enter the last 4 digits of the phone number you ordered with." },
     { icon: PackageSearchIcon, text: "See live status, courier and tracking details right here." },
   ]
@@ -122,7 +123,7 @@ function TrackResult({
         <div>
           <div className={styles.codeRow}>
             <p className={styles.orderCodeText}>{result.orderCode}</p>
-            <CopyButton value={stripOrderPrefix(result.orderCode, shop.orderCodePrefix)} label="Order code" />
+            <CopyButton value={result.orderCode} label="Order code" />
           </div>
           <p className={styles.placedMetaText}>
             Placed {formatDate(result.createdAt)} · {result.city}
@@ -319,10 +320,11 @@ export function TrackOrder({ preview = false }: { preview?: boolean }) {
 function TrackOrderBody({ urlCode }: { urlCode: string }) {
   const shop = useStoreSettings()
   const orderPrefix = (shop.orderCodePrefix || "KK").trim().toUpperCase().replace(/-+$/, "")
-  const initialSuffix = stripOrderPrefix(urlCode, orderPrefix)
+  const initialCode = urlCode.trim().toUpperCase()
   const user = useAuth((s) => s.user)
   const signedIn = Boolean(user)
   const [result, setResult] = useState<TrackedOrder | null>(null)
+  const [mobileModalOpen, setMobileModalOpen] = useState(false)
   const [pending, startTransition] = useTransition()
   useBlockWhile(pending)
   const [query, setQuery] = useState<{ code: string; phoneLast4: string } | null>(null)
@@ -330,44 +332,32 @@ function TrackOrderBody({ urlCode }: { urlCode: string }) {
 
   const form = useForm<TrackInput>({
     resolver: zodResolver(trackOrderSchema),
-    defaultValues: { code: initialSuffix ? composeOrderCode(initialSuffix, orderPrefix) : "", phoneLast4: "" },
+    defaultValues: { code: initialCode, phoneLast4: "" },
   })
-  const [codeSuffix, setCodeSuffix] = useState(initialSuffix)
 
   useEffect(() => {
-    let active = true
-    const nextSuffix = stripOrderPrefix(urlCode, orderPrefix)
-    form.reset({ code: nextSuffix ? composeOrderCode(nextSuffix, orderPrefix) : "", phoneLast4: "" })
-    queueMicrotask(() => {
-      if (active) setCodeSuffix(nextSuffix)
-    })
+    const nextCode = urlCode.trim().toUpperCase()
+    form.reset({ code: nextCode, phoneLast4: "" })
     return () => {
-      active = false
-      setCodeSuffix("")
       form.reset({ code: "", phoneLast4: "" })
       setResult(null)
+      setMobileModalOpen(false)
       setQuery(null)
     }
-  }, [urlCode, orderPrefix, form])
-
-  // On phones the result sits below the form: bring it into view after the reader's own lookup only
-  // (refresh / payment / cancel re-reads must not move the page).
-  const [lookups, setLookups] = useState(0)
-  useEffect(() => {
-    if (lookups > 0 && window.matchMedia("(max-width: 1023px)").matches) {
-      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-    }
-  }, [lookups])
+  }, [urlCode, form])
 
   const onSubmit = form.handleSubmit((values) => {
     startTransition(async () => {
       const res = await trackOrder(values)
       if (res.ok) {
-        setLookups((n) => n + 1)
         setResult(res.data)
         setQuery({ code: res.data.orderCode, phoneLast4: String(values.phoneLast4) })
+        if (window.matchMedia("(max-width: 1023px)").matches) {
+          setMobileModalOpen(true)
+        }
       } else {
         setResult(null)
+        setMobileModalOpen(false)
         for (const [field, msgs] of Object.entries(res.fieldErrors ?? {})) {
           if (msgs?.[0] && (field === "code" || field === "phoneLast4")) {
             form.setError(field, { message: msgs[0] })
@@ -433,22 +423,11 @@ function TrackOrderBody({ urlCode }: { urlCode: string }) {
         <TextField
           id="track-order-code"
           label="Order code"
-          fixedPrefix={`${orderPrefix}-`}
-          value={codeSuffix}
-          onChange={(e) => {
-            const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "")
-            const cleanSuffix = stripOrderPrefix(raw, orderPrefix)
-            setCodeSuffix(cleanSuffix)
-            form.setValue("code", cleanSuffix ? composeOrderCode(cleanSuffix, orderPrefix) : "", {
-              shouldValidate: form.formState.isSubmitted,
-            })
-          }}
-          placeholder="7F3K9Q"
-          autoCapitalize="characters"
-          autoComplete="off"
-          spellCheck={false}
+          kind="orderCode"
+          placeholder={`${orderPrefix}-7F3K9Q`}
           error={form.formState.errors.code?.message}
           className={styles.codeFieldInput}
+          {...form.register("code")}
         />
         <TextField
           label="Last 4 digits of phone" kind="orderLast4"
@@ -474,7 +453,7 @@ function TrackOrderBody({ urlCode }: { urlCode: string }) {
         </div>
       </form>
 
-      {/* Right: order details */}
+      {/* Desktop right: order details (hidden on mobile < 1024px) */}
       <div ref={resultRef} aria-live="polite" data-reveal-top className={styles.resultColumn}>
         <AnimatePresence mode="wait">
           {pending ? (
@@ -492,6 +471,29 @@ function TrackOrderBody({ urlCode }: { urlCode: string }) {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Mobile (< 1024px) full-screen result popup with top Back button */}
+      <Dialog
+        open={mobileModalOpen && Boolean(result)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setMobileModalOpen(false)
+            setResult(null)
+            setQuery(null)
+          }
+        }}
+      >
+        <DialogContent mobileFullScreen className={styles.trackResultDialog}>
+          <DialogHeader>
+            <DialogTitle>Order {result?.orderCode ?? ""}</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            {result && (
+              <TrackResult key={result.orderCode} result={result} query={query} shop={shop} signedIn={signedIn} refetch={refetch} />
+            )}
+          </DialogBody>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

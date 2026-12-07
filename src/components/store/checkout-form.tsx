@@ -1260,11 +1260,23 @@ export function CheckoutForm({
 
   if (!placeholder && !redirecting && available.length === 0) {
     return (
-      <div className={styles.emptyCartBox}>
-        <p className={styles.emptyTitle}>Your cart is empty</p>
-        <Link href="/products" className={cn(buttonVariants({ size: "lg" }), styles.browsePillBtn)}>
-          Browse products
-        </Link>
+      <div className={styles.checkoutFlowWrap}>
+        <div className={styles.mobileAppHeader}>
+          <div className={styles.mobileAppBarRow}>
+            <Link href="/products" aria-label="Back to shop" className={styles.mobileAppBackBtn}>
+              <ArrowLeftIcon className={styles.icon18} />
+            </Link>
+            <div className={styles.mobileAppTitleCol}>
+              <span className={styles.mobileAppStepTitle}>Checkout</span>
+            </div>
+          </div>
+        </div>
+        <div className={styles.emptyCartBox}>
+          <p className={styles.emptyTitle}>Your cart is empty</p>
+          <Link href="/products" className={cn(buttonVariants({ size: "lg" }), styles.browsePillBtn)}>
+            Browse products
+          </Link>
+        </div>
       </div>
     )
   }

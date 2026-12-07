@@ -27,7 +27,7 @@ import { resolveCustomerPeriod } from "@/features/orders/customer-period"
 import { PLACEHOLDER_TODAY, placeholderOrders } from "@/features/orders/placeholders"
 import { canRequestAgain, customerStatusLine, stageInputOf } from "@/features/orders/returns"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
-import { isAwaitingPayment, STATUS_META, stripOrderPrefix, type Order, type OrderWithHistory } from "@/features/orders/types"
+import { isAwaitingPayment, STATUS_META, type Order, type OrderWithHistory } from "@/features/orders/types"
 import type { StoreSettings } from "@/features/settings/types"
 import type { AddressChangeRequest } from "@/features/orders/address-change"
 import { DELIVERY_CHANGE_REQUESTABLE, DELIVERY_EDITABLE_BY_CUSTOMER } from "@/features/orders/transitions"
@@ -236,7 +236,7 @@ export function MyOrderView({
           <div className={styles.headerMain}>
             <div className={styles.codeRow}>
               <h2 className={styles.codeHeading}>{order.orderCode}</h2>
-              <CopyButton value={stripOrderPrefix(order.orderCode, shop.orderCodePrefix)} label="Order code" />
+              <CopyButton value={order.orderCode} label="Order code" />
             </div>
             <p className={styles.placedSubtext}>Placed on {formatDate(order.createdAt)}</p>
           </div>
