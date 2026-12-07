@@ -13,7 +13,12 @@
 .cookieBanner .bannerActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cookieBanner .bannerActions > :last-child { grid-column: 1 / -1; }
 .cookieBanner .bannerActions > button { min-height: 44px; }
-:global(body:has([data-mobile-cart-bar])) .cookieBanner { bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 639.98px) {
+  :global(body:has([data-mobile-cart-bar]:not([data-skeleton] *))) .cookieBanner { bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 899.98px) {
+  :global(body[data-checkout-fullscreen="true"]) .cookieBanner { display: none; }
+}
 /* Section: Cookie Preferences Dialog */
 .prefsModal { width: 100%; }
 .prefsBodyStack { display: flex; flex-direction: column; gap: 12px; }

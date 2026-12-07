@@ -626,7 +626,7 @@ export function RequestReturn({
     <>
       <Dialog open={open} onOpenChange={handleOpenChange} onBackStep={handleBackStep}>
         <DialogTrigger className={buttonVariants({ variant: "outline", size: "lg" })}>
-          <Undo2Icon className={styles.triggerIcon} aria-hidden /> Request return or exchange
+          <Undo2Icon aria-hidden /> Request return or exchange
         </DialogTrigger>
         <DialogContent mobileFullScreen className={styles.returnDialog}>
           <DialogHeader>

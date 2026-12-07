@@ -390,7 +390,7 @@ export function ProfileView({ profile, addresses }: { profile: Profile; addresse
     <ProfileOrSettingsView
       profileContent={
         <section>
-          <h2 className={styles.ordersHeading}>Profile</h2>
+          <h2 className={styles.pageTitle}>Profile</h2>
           <p className={styles.profileHeaderLead}>Manage your personal details, contact number, and login password.</p>
           <ProfileAuthSync profile={profile} />
           {/* Phones: the list of sections. From 768px the list is hidden and Personal details opens right here under the tabs. */}

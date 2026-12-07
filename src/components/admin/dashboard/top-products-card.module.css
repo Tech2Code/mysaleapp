@@ -19,5 +19,5 @@
 .productRow .primary { margin: 0; font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
 /* Section: Responsive Media Queries */
 @media (pointer: coarse) {
-  .limitSelect .limitTrigger { height: 32px; min-height: 32px; padding: 0 12px; }
+  .limitSelect .limitTrigger { height: 44px; min-height: 44px; padding: 0 12px; }
 }

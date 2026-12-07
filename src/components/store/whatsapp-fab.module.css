@@ -5,6 +5,7 @@
 .fabLink .fabIcon { position: relative; width: 24px; height: 24px; }
 @media (max-width: 639.98px) {
   .fabHiddenMobile { display: none; }
+  :global(body:has([data-install-banner])) .fabLink { opacity: 0; pointer-events: none; }
 }
 @media (min-width: 640px) {
   .fabLink { right: 24px; bottom: 24px; width: 56px; height: 56px; }

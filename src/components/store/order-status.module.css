@@ -13,7 +13,7 @@
 .statusFallbackCard .inlineAccentLink:hover { text-decoration: underline; }
 .orderPlacedWrap .actionBtnRow { margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .actionBtnRow .pillBtn { border-radius: var(--radiusControl); padding: 0 24px; }
-.orderPlacedWrap .whatsappSendLink { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--whatsapp); }
+.orderPlacedWrap .whatsappSendLink { margin-top: 16px; display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--whatsapp); }
 .orderPlacedWrap .whatsappSendLink:hover { text-decoration: underline; }
 .waIcon { width: 16px; height: 16px; }
 /* Section: Track Order Empty State */
@@ -66,7 +66,7 @@
 @keyframes spinKeyframes { to { transform: rotate(360deg); } }
 .lookupForm .helpFooter { margin-top: auto; border-top: 1px solid var(--border); padding-top: 16px; font-size: 14px; }
 .helpFooter .helpPrompt { margin: 0; color: var(--muted-foreground); }
-.helpFooter .waHelpLink { margin-top: 8px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--whatsapp); }
+.helpFooter .waHelpLink { margin-top: 8px; display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-weight: 600; color: var(--whatsapp); }
 .helpFooter .waHelpLink:hover { text-decoration: underline; }
 .trackBodyGrid .resultColumn { display: none; scroll-margin-top: 96px; }
 .resultColumn .fullHeightBox { height: 100%; }
@@ -129,7 +129,7 @@
 .payNowPanel .utrStepStack { display: flex; flex-direction: column; gap: 12px; }
 .payNowPanel .keepPrevRefBtn { display: inline-flex; min-height: 44px; align-items: center; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-underline-offset: 4px; }
 .payNowPanel .keepPrevRefBtn:hover { color: var(--foreground); text-decoration: underline; }
-.payNowPanel .waScreenshotLink { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--whatsapp); }
+.payNowPanel .waScreenshotLink { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--whatsapp); }
 .payNowPanel .waScreenshotLink:hover { text-decoration: underline; }
 /* Section: Cancel Order & Delivery Editor */
 .cancelLockedNotice { margin: 0; border-radius: 16px; background-color: var(--secondary); padding: 16px; font-size: 14px; color: var(--muted-foreground); }
@@ -155,7 +155,7 @@
 .deliverySectionCard { border-radius: var(--radiusCard); border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 20px; font-size: 14px; }
 .deliverySectionCard .deliveryTopRow { margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .deliveryTopRow .deliveryHeading { margin: 0; font-family: var(--font-sans); font-size: 18px; line-height: 24px; font-weight: 600; }
-.deliveryTopRow .editBtn { border-radius: var(--radiusControlSm); }
+.editBtn { border-radius: var(--radiusControlSm); }
 .deliverySectionCard .recipientLine { margin: 0; font-weight: 500; color: var(--foreground); }
 .deliverySectionCard .addressLine { margin: 2px 0 0 0; color: var(--muted-foreground); }
 .deliverySectionCard .noteLine { margin: 8px 0 0 0; color: var(--muted-foreground); }

@@ -1,19 +1,5 @@
 @import "../styles/theme.css";
 
-@keyframes blob {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33% { transform: translate3d(30px, -40px, 0) scale(1.08); }
-  66% { transform: translate3d(-25px, 20px, 0) scale(0.95); }
-}
-@keyframes shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
-}
-@keyframes float {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -10px, 0); }
-}
-
 /* Shared Structural & Layout Tokens (Unified theme colors live in src/styles/theme.css) */
 :root {
   --store-header-h: 64px;
@@ -25,29 +11,14 @@
   --font-heading: var(--font-display), ui-sans-serif, system-ui, sans-serif;
 
   --focusRing: 0 0 0 3px color-mix(in oklab, var(--ring) 32%, transparent);
-  --radiusControl: 8px;
-  --radiusControlSm: 6px;
-  --radiusCard: 12px;
-  --radiusPanel: 10px;
-  --radiusModal: 16px;
   --radiusPill: 9999px;
   --controlHXs: 28px;
   --skeleton: color-mix(in oklab, var(--foreground) 9%, var(--card));
-  --skeleton-pulse: 0.94;
   --controlHSm: 36px;
   --controlHMd: 40px;
   --controlHLg: 44px;
   --controlHXl: 48px;
-  --btnDefaultH: 40px;
-  --btnDefaultPx: 16px;
   --radius: var(--radiusCard);
-  --radius-sm: var(--radiusControlSm);
-  --radius-md: var(--radiusControl);
-  --radius-lg: var(--radiusCard);
-  --radius-xl: var(--radiusModal);
-  --radius-2xl: 20px;
-  --radius-3xl: 24px;
-  --radius-4xl: 28px;
 }
 
 @layer base {
@@ -243,31 +214,6 @@
   }
 }
 
-/* ---- Sticky helpers ---- */
-.sticky-store {
-  position: sticky;
-  top: calc(var(--store-header-h) + 20px);
-}
-.sticky-store-flush {
-  position: sticky;
-  top: var(--store-header-h);
-}
-.sticky-admin {
-  position: sticky;
-  top: calc(var(--admin-topbar-h) + 24px);
-}
-
-/* Horizontally scrolling row (chips, thumbnails, tabs) */
-.scroll-row {
-  overflow-x: auto;
-  padding: 6px;
-  margin: -6px;
-  scrollbar-width: none;
-}
-.scroll-row::-webkit-scrollbar {
-  display: none;
-}
-
 .bg-hero {
   background:
     radial-gradient(60% 60% at 15% 20%, var(--hero-a), transparent 70%),
@@ -296,11 +242,6 @@
     background-color: color-mix(in oklab, var(--background) 55%, transparent);
   }
 }
-.shimmer {
-  background-image: linear-gradient(90deg, transparent, color-mix(in oklab, var(--on-solid) 35%, transparent), transparent);
-  background-size: 200% 100%;
-  animation: shimmer 2.4s linear infinite;
-}
 .container-page {
   margin-inline: auto;
   width: 100%;
@@ -317,37 +258,6 @@
     padding-inline: 32px;
   }
 }
-.no-scrollbar {
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-.antialiased {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* WhatsApp FAB pulse: grows only 1.45x so the ring stays inside the 16px side gap */
-@keyframes fab-ping {
-  0% { transform: scale(1); opacity: 0.25; }
-  75%, 100% { transform: scale(1.45); opacity: 0; }
-}
-.animate-fab-ping {
-  animation: fab-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
 /* Invoice / bill: when printing, collapse surrounding page chrome so no extra blank page is created, and give equal 4-side spacing. */
 @page {
   size: A4 portrait;
@@ -420,7 +330,6 @@
  */
 .dark {
   --skeleton: color-mix(in oklab, var(--foreground) 14%, var(--card));
-  --skeleton-pulse: 1.35;
 }
 @keyframes skeleton-pulse {
   50% { opacity: 0.55; }
@@ -594,6 +503,7 @@ html {
   [data-slot="store-footer"] { padding-bottom: 0 !important; }
   html:has([data-mobile-bottom-bar]:not([data-skeleton] *)) { scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
   body:has([data-mobile-bottom-bar]:not([data-skeleton] *)) [data-slot="store-footer"] { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+  body:has([data-mobile-cart-bar]:not([data-skeleton] *)) [data-slot="store-footer"] { padding-bottom: calc(138px + env(safe-area-inset-bottom)) !important; }
   body[data-product-detail="true"]:not([data-checkout-fullscreen="true"]) [data-slot="store-footer"] { padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
 }
 @media (max-width: 1023.98px) {

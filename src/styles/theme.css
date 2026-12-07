@@ -115,8 +115,8 @@
   --btn-success: #14532d;
   --btn-success-hover: #052e16;
   --btn-success-fg: #ffffff;
-  --tone-success-solid: #059669;
-  --tone-success-solid-hover: #047857;
+  --tone-success-solid: #047857;
+  --tone-success-solid-hover: #065f46;
   --tone-success-solid-fg: #ffffff;
   --tone-success-pill-bg: #d1fae5;
   --tone-success-pill-fg: #064e3b;
@@ -413,7 +413,7 @@
   --popover: #131924;
   --popover-foreground: #f3f6fa;
   --primary: #e64f43;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #0b0f17;
   --secondary: #1b2332;
   --secondary-foreground: #f3f6fa;
   --muted: #171e2b;
@@ -532,8 +532,8 @@
   --card-foreground: #f1f5f9;
   --popover: #131826;
   --popover-foreground: #f1f5f9;
-  --primary: #6366f1;
-  --primary-foreground: #ffffff;
+  --primary: #818cf8;
+  --primary-foreground: #0b0e17;
   --secondary: #1c2336;
   --secondary-foreground: #f1f5f9;
   --muted: #171d2d;
@@ -653,7 +653,7 @@
   --popover: #201518;
   --popover-foreground: #faf2f3;
   --primary: #d94e67;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #150e10;
   --secondary: #2b1d21;
   --secondary-foreground: #faf2f3;
   --muted: #24181b;
@@ -713,7 +713,7 @@
   --popover: #111b2e;
   --popover-foreground: #eff6ff;
   --primary: #3b82f6;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #09101d;
   --secondary: #192640;
   --secondary-foreground: #eff6ff;
   --muted: #142036;

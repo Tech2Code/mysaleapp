@@ -93,6 +93,7 @@ function SheetContent({
             data-slot="sheet-close"
             render={
               <Button
+                type="button"
                 variant="ghost"
                 className={styles.sheetCloseBtn}
                 size="icon-sm"

@@ -24,7 +24,7 @@
 /* Orders Table & Tiles */
 .emptyCard { overflow: hidden; border-radius: var(--radiusCard); border: 1px solid var(--border); padding: 32px; text-align: center; }
 .emptyCard .emptyText { font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
-.ordersTableRoot { display: flex; flex-direction: column; gap: 12px; }
+.ordersTableRoot { display: flex; flex-direction: column; gap: 12px; container-type: inline-size; container-name: orders; }
 .newBadge { display: inline-flex; height: 20px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: 9999px; background-color: var(--primary); padding: 0 8px; font-family: var(--font-sans); font-size: 10px; line-height: 1; font-weight: 700; letter-spacing: 0.4px; color: var(--primary-foreground); text-transform: uppercase; box-shadow: 0 1px 2px var(--shadow-color-soft); }
 .actorMetaLine { display: flex; align-items: center; gap: 5px; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
 .actorMetaLine .actorMetaIcon { width: 12px; height: 12px; flex-shrink: 0; }
@@ -39,7 +39,7 @@
 .filterChips .filterChipsScroll { display: flex; min-width: 0; flex: 1 1 0%; gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding-right: 20px; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent); mask-image: linear-gradient(to right, black calc(100% - 20px), transparent); }
 .filterChipsScroll::-webkit-scrollbar { display: none; }
 @keyframes filterChipIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
-.filterChips .filterChip { animation: filterChipIn 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-flex; flex-shrink: 0; min-height:32px; white-space: nowrap; align-items: center; gap: 6px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--muted); padding: 0 6px 0 12px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--foreground); }
+.filterChips .filterChip { animation: filterChipIn 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-flex; flex-shrink: 0; min-height: 32px; white-space: nowrap; align-items: center; gap: 6px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--muted); padding: 0 6px 0 12px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--foreground); }
 .filterChips .filterChipRemove { position: relative; display: inline-grid; width: 24px; height: 24px; place-items: center; border: 0; border-radius: 9999px; background: transparent; padding: 0; color: var(--muted-foreground); cursor: pointer; }
 .filterChips .filterChipRemove::after { content: ""; position: absolute; inset: -10px; }
 .filterChips .filterChipRemove:hover { background-color: color-mix(in oklab, var(--foreground) 12%, transparent); color: var(--foreground); }
@@ -49,8 +49,7 @@
 .outsideNote .outsideNoteLink::after { content: ""; position: absolute; inset: -6px 0; }
 .outsideNote .outsideNoteLink:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Section: Orders list (a row per order; column names on desktop) */
-.ordersTableRoot { container-type: inline-size; container-name: orders; }
-.ordersTableRoot .listSummary { margin: 0 0 10px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.ordersTableRoot .listSummary { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .orderList { display: flex; flex-direction: column; gap: 10px; }
 .orderList .orderRows { display: flex; flex-direction: column; gap: 10px; }
 .orderList .orderListHead { display: none; }
@@ -76,13 +75,13 @@
 .orderRowLink:focus-visible::after { outline: 2px solid var(--ring); outline-offset: 2px; }
 .cellCustomer .orderRowCustomer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); }
 .orderRow .orderRowMeta { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
-.cellTotal .orderRowAmount { font-size: 15px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--foreground);}
+.cellTotal .orderRowAmount { font-size: 15px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--foreground); }
 /* Section: Orders toolbar (scope tabs + search, period / filters, queue tabs) */
 .browserCard .toolbarTop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .toolbarTop .scopeTabs { order: 2; flex: 1 1 100%; }
 .toolbarTop .scopeTabs > * { display: grid; width: 100%; }
 .toolbarTop .toolbarSearch { min-width: 0; flex: 1 1 0%; }
-.toolbarTop .toolbarBtn { position: relative; display: inline-flex; flex-shrink: 0; height: 40px; align-items: center; gap: 8px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--background); padding: 0 12px; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.toolbarTop .toolbarBtn { position: relative; display: inline-flex; flex-shrink: 0; height: 44px; align-items: center; gap: 8px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--background); padding: 0 12px; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
 .toolbarTop .toolbarBtn:hover { background-color: var(--muted); }
 .toolbarTop .toolbarBtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .toolbarTop .toolbarBtnActive { border-color: color-mix(in oklab, var(--primary) 55%, transparent); background-color: color-mix(in oklab, var(--primary) 9%, transparent); color: var(--primary); }
@@ -96,13 +95,14 @@
 .listFooter .listSpinner { width: 16px; height: 16px; color: var(--primary); animation: ordersListSpin 0.8s linear infinite; }
 .listFooter .listFooterError { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--tone-danger-fg); }
 @media (prefers-reduced-motion: reduce) { .listFooter .listSpinner { animation: none; } }
-.filterChips .resetFilterBtn { display: inline-flex; flex-shrink: 0; white-space: nowrap; min-height: 32px; align-items: center; gap: 6px; border: 1px solid var(--tone-danger-border); border-radius: var(--radiusControl); background-color: var(--tone-danger-bg-soft); padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--tone-danger-fg); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.filterChips .resetFilterBtn { position: relative; display: inline-flex; flex-shrink: 0; white-space: nowrap; min-height: 32px; align-items: center; gap: 6px; border: 1px solid var(--tone-danger-border); border-radius: var(--radiusControl); background-color: var(--tone-danger-bg-soft); padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--tone-danger-fg); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.filterChips .resetFilterBtn::after { content: ""; position: absolute; inset: -6px 0; }
 .filterChips .resetFilterBtn:hover { background-color: var(--tone-danger-bg); }
 .filterChips .resetFilterBtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .filterDialogStack .filterSection { display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent); padding-bottom: 18px; }
 .filterSection .filterSectionTitle { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted-foreground); }
 .filterSection .periodChips { display: flex; flex-wrap: wrap; gap: 8px; }
-.periodChips .periodChip { min-height: 36px; border: 1px solid var(--border); border-radius: var(--radiusControl); background-color: var(--background); padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.periodChips .periodChip { min-height: 44px; border: 1px solid var(--border); border-radius: var(--radiusControl); background-color: var(--background); padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
 .periodChips .periodChip:hover { background-color: var(--muted); }
 .periodChips .periodChip:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .periodChips .periodChipSelected { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--primary); }
@@ -142,14 +142,14 @@
 .fulfilmentLeftCol .cancelDivider { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); padding-top: 20px; }
 .fulfilmentGrid .fulfilmentRightCol { min-width: 0; }
 .fulfilmentRightCol .progressHeading { margin-bottom: 16px; font-size: 14px; line-height: 20px; font-weight: 500; }
-.orderDetailGrid .sideCustomerCol { display: flex; flex-direction: column; gap: 24px; }
+.orderDetailGrid .sideCustomerCol { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .customerNameText { font-weight: 500; }
 .customerPhoneText { font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .customerAccountType { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .contactBtnRow { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
-.addressLine { font-size: 14px; line-height: 20px; }
+.addressLine { font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .deliveryUpdatedBadge { margin-top: 12px; display: inline-block; border-radius: 9999px; background-color: var(--tone-warning-pill-bg); padding: 4px 10px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--tone-warning-pill-fg); }
-.customerNoteBox { margin-top: 12px; border-radius: 12px; background-color: color-mix(in oklab, var(--secondary) 70%, transparent); padding: 12px; font-size: 14px; line-height: 20px; }
+.customerNoteBox { margin-top: 12px; border-radius: 12px; background-color: color-mix(in oklab, var(--secondary) 70%, transparent); padding: 12px; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .customerNoteBox .noteLabel { font-weight: 600; }
 /* Order Controls */
 .statusControlRoot { display: flex; flex-direction: column; gap: 16px; }
@@ -262,7 +262,8 @@
 .itemControlsBottom .itemQtyLabel { font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
 .wizardItemCardSelected .itemQtyLabel { font-weight: 600; color: var(--primary); }
 .itemControlsBottom .compactStepper { display: inline-flex; align-items: center; gap: 8px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); padding: 2px 4px; }
-.compactStepper .stepperCircleBtn { display: inline-grid; width: 28px; height: 28px; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, opacity 150ms ease; }
+.compactStepper .stepperCircleBtn { position: relative; display: inline-grid; width: 28px; height: 28px; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--foreground); cursor: pointer; transition: background-color 150ms ease, opacity 150ms ease; }
+.compactStepper .stepperCircleBtn::after { content: ""; position: absolute; inset: -8px; }
 .compactStepper .stepperCircleBtn:hover:not(:disabled) { background-color: var(--muted); }
 .compactStepper .stepperCircleBtn:disabled { cursor: not-allowed; opacity: 0.35; }
 .stepperCircleBtn .stepperSvg { width: 14px; height: 14px; }
@@ -297,14 +298,15 @@
 .estimateRow .estimateAmount { font-size: 16px; font-weight: 700; color: var(--tone-success-fg-strong); font-variant-numeric: tabular-nums; }
 .estimateBox .estimateNote { margin: 0; font-size: 12px; color: var(--tone-success-fg-strong); opacity: 0.9; }
 .exchangeBox .variantChipsRow { display: flex; flex-wrap: wrap; gap: 6px; }
-.variantChipsRow .variantChipBtn { border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 5px 12px; font-size: 12px; font-weight: 500; color: var(--foreground); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
+.variantChipsRow .variantChipBtn { min-height: 44px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 5px 12px; font-size: 12px; font-weight: 500; color: var(--foreground); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
 .variantChipsRow .variantChipBtn:hover { border-color: var(--primary); color: var(--primary); }
 .variantChipsRow .variantChipBtnActive { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); color: var(--primary); font-weight: 600; }
 .reviewSummaryCard { display: flex; flex-direction: column; gap: 10px; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: color-mix(in oklab, var(--secondary) 45%, transparent); padding: 14px; }
 .reviewSummaryCard .reviewSummaryHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .reviewSummaryHeader .reviewSummaryTitle { margin: 0; font-size: 14px; font-weight: 600; color: var(--foreground); }
 .reviewSummaryHeader .reviewEditBtns { display: flex; align-items: center; gap: 12px; }
-.reviewEditBtns .editStepLinkBtn { border: 0; background: transparent; padding: 0; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; text-underline-offset: 3px; }
+.reviewEditBtns .editStepLinkBtn { position: relative; border: 0; background: transparent; padding: 0; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; text-underline-offset: 3px; }
+.reviewEditBtns .editStepLinkBtn::after { content: ""; position: absolute; inset: -12px -8px; }
 .reviewEditBtns .editStepLinkBtn:hover { text-decoration: underline; }
 .reviewSummaryCard .reviewSummaryDl { margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
 .reviewSummaryDl .reviewSummaryRow { display: grid; grid-template-columns: 76px 1fr; gap: 8px; align-items: baseline; }
@@ -383,6 +385,9 @@
   .exchangeModeGroup .exchangeModeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 640px) {
+  .toolbarTop .toolbarBtn { height: 40px; }
+  .periodChips .periodChip { min-height: 36px; }
+  .variantChipsRow .variantChipBtn { min-height: 32px; }
   .orderCardAction .notifyBtn { min-height: 36px; }
   .backLink { min-height: auto; }
   .wizardStepsBar .wizardStepPill { min-height: 34px; padding: 0 8px; font-size: 11.5px; }

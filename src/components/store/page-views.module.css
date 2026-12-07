@@ -36,7 +36,7 @@
   margin: 0 auto;
   width: 100%;
   max-width: 1280px;
-  padding: 64px 16px;
+  padding: 32px 16px 24px 16px;
 }
 
 .heroBackdropSection .loginContainer {
@@ -276,6 +276,9 @@
 }
 
 .legalLinksBar .legalPolicyLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   font-weight: 600;
   color: var(--primary);
   text-underline-offset: 4px;
@@ -486,11 +489,15 @@
   }
 
   .heroBackdropSection .orderPlacedContainer {
-    padding: 96px 24px;
+    padding: 48px 24px 32px 24px;
   }
 
   .heroBackdropSection .loginContainer {
-    padding: 64px 24px;
+    padding: 40px 24px;
+  }
+
+  .legalLinksBar .legalPolicyLink {
+    min-height: auto;
   }
 
   .aboutContainer {
@@ -557,7 +564,7 @@
   }
 
   .heroBackdropSection .orderPlacedContainer {
-    padding: 96px 32px;
+    padding: 56px 32px 32px 32px;
   }
 
   .heroBackdropSection .loginContainer {

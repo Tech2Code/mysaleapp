@@ -18,8 +18,7 @@
 .menuDropdown .mobileThemeSection { padding: 6px 8px; }
 .mobileThemeSection .themeSectionHeading { margin: 0 0 6px 0; padding: 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: var(--muted-foreground); text-transform: uppercase; }
 /* Section: PWA Install Prompt Banner & Footer Button (Crisp White Pill Surface) */
-.installBanner { position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 40; margin: 0 auto; max-width: 448px; border-radius: 20px; border: 0; background-color: var(--card); padding: 16px; box-shadow: var(--store-elevation-md); animation: widgetSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1); }
-:global(body:has([data-mobile-cart-bar])) .installBanner { bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }
+.installBanner { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 42; margin: 0 auto; max-width: 448px; border-radius: 20px; border: 0; background-color: var(--card); padding: 16px; box-shadow: var(--store-elevation-md); animation: widgetSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1); }
 .installBanner .dismissBtn { position: absolute; top: 4px; right: 4px; display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9999px; border: 0; background: transparent; color: var(--muted-foreground); transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .installBanner .dismissBtn::after { content: ""; position: absolute; inset: -6px; }
 .installBanner .dismissBtn:hover { background-color: var(--muted); color: var(--foreground); }
@@ -63,7 +62,6 @@
   .menuDropdown .mobileThemeSection { display: none; }
   .installBanner { right: auto; left: 24px; bottom: 24px; margin: 0; }
   .installBanner .dismissBtn { top: 8px; right: 8px; }
-  .stepperGroup .stepBtnSm { width: 32px; height: 32px; }
   .stepperGroup .qtyReadout { min-width: 28px; font-size: 14px; line-height: 20px; }
 }
 @media (pointer: coarse) {

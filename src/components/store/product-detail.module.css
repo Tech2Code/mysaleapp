@@ -26,7 +26,8 @@
 .priceHeaderRow .mainPriceText { font-family: var(--font-heading); font-size: 30px; line-height: 36px; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
 .priceHeaderRow .comparePriceText { font-size: 18px; color: var(--muted-foreground); text-decoration: line-through; font-variant-numeric: tabular-nums; }
 .priceHeaderRow .saveBadge { border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 12%, transparent); padding: 4px 12px; font-size: 14px; font-weight: 600; color: var(--primary); }
-.priceHeaderRow .reviewsAnchorPill { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--foreground); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.priceHeaderRow .reviewsAnchorPill { position: relative; display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--foreground); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.priceHeaderRow .reviewsAnchorPill::after { content: ""; position: absolute; inset: -8px -4px; }
 .priceHeaderRow .reviewsAnchorPill:hover { transform: translateY(-1px); box-shadow: var(--store-elevation-md); }
 .reviewsAnchorPill .starGoldIcon { width: 14px; height: 14px; fill: var(--tone-star); color: var(--tone-star); }
 .reviewsAnchorPill .ratingScoreText { font-variant-numeric: tabular-nums; }
@@ -49,7 +50,7 @@
 .perksCard .perkRow:last-child { border-bottom: 0; }
 .perkRow .perkIconCircle { display: grid; width: 32px; height: 32px; flex-shrink: 0; place-items: center; border-radius: 9999px; background-color: var(--secondary); color: var(--primary); }
 .perkIconCircle .perkIcon { width: 16px; height: 16px; }
-.infoColumn .aboutSection { margin-top: 28px; border: 0; padding-top: 8px; }
+.infoColumn .aboutSection { margin-top: 28px; }
 .aboutSection .subHeading { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--foreground); }
 .aboutSection .readMoreWrap { margin-top: 12px; }
 .readMoreWrap .descriptionProse { line-height: 26px; white-space: pre-line; color: var(--muted-foreground); }
@@ -66,8 +67,6 @@
 @media (min-width: 640px) {
   .thumbRail .thumbBtn { width: 80px; }
   .galleryLayout .mainStage { border-radius: var(--radiusCard); }
-  .mainStage .navArrowPrev { width: 40px; height: 40px; }
-  .mainStage .navArrowNext { width: 40px; height: 40px; }
   .crumbsBar { padding: 24px 24px 16px 24px; }
   .detailGrid { padding: 0 24px; gap: 32px; }
   .infoColumn .productHeading { font-size: 38px; line-height: 44px; }
@@ -78,7 +77,7 @@
   .infoColumn .actionsMount { margin-top: 32px; }
   .infoColumn .perksCard { margin-top: 24px; }
   .perksCard .perkRow { padding: 12px 0; }
-  .infoColumn .aboutSection { margin-top: 40px; padding-top: 32px; }
+  .infoColumn .aboutSection { margin-top: 32px; }
   .aboutSection .subHeading { font-size: 24px; line-height: 30px; }
   .infoColumn .specsSection { margin-top: 32px; }
   .specsSection .subHeading { font-size: 24px; line-height: 30px; }

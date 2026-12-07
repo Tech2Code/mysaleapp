@@ -24,7 +24,7 @@
 .topBar .mobileBackBtn::after { content: ""; position: absolute; inset: -4px; }
 .topBar .mobileBackBtn:hover { background-color: var(--card); color: var(--primary); transform: translateY(-1px); }
 .mobileBackBtn .backSvg { width: 20px; height: 20px; }
-.topBar .searchForm { flex: 1 1 0%; }
+.topBar .searchForm { min-width: 0; flex: 1 1 0%; }
 .searchForm .desktopInputSurface { border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); }
 .topBar .desktopCloseBtn { display: none; width: 36px; height: 36px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); color: var(--muted-foreground); transition: background-color 180ms ease, color 180ms ease, transform 180ms ease; }
 .topBar .desktopCloseBtn:hover { background-color: var(--card); color: var(--foreground); transform: translateY(-1px); }
@@ -91,16 +91,13 @@
   .sectionHeaderRow .viewAllLink { min-height: auto; }
   .dialogBackdrop { display: block; }
   .dialogModal { left: 0; right: 0; top: calc(var(--store-header-h) + 8px); bottom: auto; margin: 0 auto; height: auto; max-height: calc(100dvh - 80px); width: calc(100% - 24px); max-width: 576px; border-radius: var(--radiusCard); border: 0; background-color: color-mix(in oklab, var(--store-section-tint, var(--card)) 94%, transparent); padding: 16px; box-shadow: 0 28px 60px -12px var(--shadow-color-strong), 0 0 0 1px var(--border); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); animation: searchModalDesktopIn 240ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .dialogModal .topBar { border-bottom: 0; padding-bottom: 0; }
+  .dialogModal .topBar { padding-bottom: 0; }
   .topBar .mobileBackBtn { display: none; }
-  .searchForm .desktopInputSurface { background-color: var(--card); box-shadow: var(--store-elevation-sm); }
   .topBar .desktopCloseBtn { display: flex; }
   .sectionHeaderRow .clearAllBtn { padding: 2px 6px; }
   .recentChipItem .recentTermBtn { height: 28px; min-height: 28px; padding: 0 4px 0 10px; }
   .recentChipItem .removeTermBtn { width: 20px; height: 20px; margin-right: 2px; }
   .chipsList .trendingChipBtn { height: 28px; min-height: 28px; padding: 0 10px; }
   .chipsList .categoryPillLink { height: 28px; min-height: 28px; padding: 0 10px; }
-  .discoverySection .recommendedGrid { gap: 8px; }
   .resultsScrollArea .noResultsBox { padding: 24px 0; }
-  .hitItem .hitRowLink { padding: 8px 10px; }
 }

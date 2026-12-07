@@ -1,5 +1,5 @@
 /* Section: Email & Gmail SMTP Settings Card */
-.emailSection { margin-bottom: 24px; display: flex; flex-direction: column; gap: 18px; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: var(--card); padding: 18px; }
+.emailSection { display: flex; flex-direction: column; gap: 18px; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: var(--card); padding: 18px; }
 .emailSection .emailHeader { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .emailHeader .headerLeft { display: flex; min-width: 0; flex: 1 1 260px; align-items: flex-start; gap: 12px; }
 .headerLeft .iconBox { margin-top: 2px; display: grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border-radius: 12px; background-color: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--primary); }
@@ -10,7 +10,6 @@
 .emailHeader .statusBadge { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; border-radius: 9999px; padding: 4px 12px; font-size: 12px; line-height: 16px; font-weight: 600; }
 .emailHeader .statusActive { background-color: var(--tone-success-bg-soft); color: var(--tone-success-fg-strong); }
 .emailHeader .statusInactive { background-color: var(--muted); color: var(--muted-foreground); }
-.emailHeader .statusWarn { background-color: var(--tone-warning-bg-soft); color: var(--tone-warning-fg-strong); }
 .statusBadge .statusDot { width: 7px; height: 7px; border-radius: 9999px; background-color: currentColor; }
 /* Alerts & Notices */
 /* Form Layout */
@@ -26,7 +25,7 @@
 .savedMetaRow .clearPwdBtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Guide Details */
 .emailForm .guideDetails { border-radius: 12px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 25%, var(--card)); padding: 12px 14px; }
-.guideDetails .guideSummary { display: flex; align-items: center; gap: 8px; min-height: 28px; cursor: pointer; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); list-style: none; }
+.guideDetails .guideSummary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); list-style: none; }
 .guideDetails .guideSummary::-webkit-details-marker { display: none; }
 .guideSummary .guideIcon { width: 15px; height: 15px; color: var(--primary); flex-shrink: 0; }
 .guideDetails .guideSteps { margin: 10px 0 0 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 19px; color: var(--muted-foreground); }
@@ -51,6 +50,7 @@
 /* Responsive Media Queries */
 @media (min-width: 640px) {
   .emailSection { padding: 24px; gap: 20px; }
+  .guideDetails .guideSummary { min-height: 28px; }
   .emailForm .fieldsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .testPanel .testRow { flex-direction: row; align-items: flex-end; }
   .actionRow .primaryBtn, .actionRow .secondaryBtn, .testRow .testBtn { min-height: 40px; }

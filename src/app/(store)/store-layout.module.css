@@ -1,5 +1,5 @@
 /* Section: Store Layout Shell */
-.skipLink { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; z-index: 50; border-radius: 9999px; background-color: var(--primary); color: var(--primary-foreground); }
+.skipLink { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; z-index: 60; border-radius: 9999px; background-color: var(--primary); color: var(--primary-foreground); }
 .skipLink:focus { position: fixed; top: 12px; left: 12px; width: auto; height: auto; padding: 8px 16px; margin: 0; overflow: visible; clip: auto; white-space: normal; }
 .storeMain { flex: 1 1 0%; }
 .rootHtml { height: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
@@ -19,5 +19,5 @@
   .rootBody[data-product-detail="true"] > nav[data-mobile-bottom-bar], .rootBody[data-product-detail="true"] > a[aria-label="Chat with us on WhatsApp"] { display: none; }
 }
 @media (max-width: 899.98px) {
-  .rootBody[data-checkout-fullscreen="true"] > header, .rootBody[data-checkout-fullscreen="true"] > footer, .rootBody[data-checkout-fullscreen="true"] > div[role="status"], .rootBody[data-checkout-fullscreen="true"] > nav[data-mobile-bottom-bar], .rootBody[data-checkout-fullscreen="true"] > a[aria-label="Chat with us on WhatsApp"] { display: none; }
+  .rootBody[data-checkout-fullscreen="true"] > header, .rootBody[data-checkout-fullscreen="true"] > footer, .rootBody[data-checkout-fullscreen="true"] > div[data-slot="announcement-bar"], .rootBody[data-checkout-fullscreen="true"] > nav[data-mobile-bottom-bar], .rootBody[data-checkout-fullscreen="true"] > a[aria-label="Chat with us on WhatsApp"] { display: none; }
 }

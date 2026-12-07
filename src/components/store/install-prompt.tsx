@@ -44,14 +44,15 @@ export function InstallPrompt() {
     }
   }, [])
 
-  const isQuietRoute = Boolean(pathname && QUIET_INSTALL_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)))
+  const isProductDetail = Boolean(pathname && pathname.startsWith("/products/") && pathname !== "/products")
+  const isQuietRoute = isProductDetail || Boolean(pathname && QUIET_INSTALL_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)))
   const show = ready && cookieDecided && canInstall && !dismissed && !isQuietRoute
 
   return (
     <AnimatePresence>
       {show && (
         <m.aside
-
+          data-install-banner
           role="dialog"
           aria-label={`Install ${shop.shopName}`}
           initial={{ opacity: 0, y: 40 }}

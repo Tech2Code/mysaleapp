@@ -9,14 +9,14 @@
 .stickyFilterBar :global([data-slot="input"]):hover, .stickyFilterBar :global([data-slot="select-trigger"]):hover { box-shadow: var(--store-elevation-md); }
 .stickyFilterBar :global([data-slot="input"]):focus-visible, .stickyFilterBar :global([data-slot="select-trigger"]):focus-visible, .stickyFilterBar :global([data-slot="select-trigger"])[data-popup-open] { background-color: var(--card); box-shadow: 0 0 0 2px var(--ring), var(--store-elevation-md); }
 /* Section: Results Count & Empty State */
-.resultsHeaderRow { margin: 0 0 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.resultsHeaderRow .resultsCountText { margin: 0; font-size: 13px; color: var(--muted-foreground); white-space: nowrap; }
+.resultsHeaderRow { margin: 0 0 16px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; row-gap: 8px; }
+.resultsHeaderRow .resultsCountText { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--muted-foreground); white-space: nowrap; }
 .resultsHeaderRow .mobileSortSelect { width: 176px; flex: 0 0 auto; }
 .resultsHeaderRow .mobileSortSelect :global([data-slot="select-trigger"]) { background-color: var(--card); border: 0; box-shadow: var(--store-elevation-sm); font-size: 12px; }
 .noMatchStack { display: flex; flex-direction: column; gap: 24px; }
 .noMatchStack .noMatchBanner { display: flex; flex-direction: column; align-items: center; gap: 8px; border-radius: 16px; border: 1px dashed var(--border); background-color: color-mix(in oklab, var(--muted) 40%, transparent); padding: 24px 16px; text-align: center; }
 .noMatchBanner .noMatchTitle { margin: 0; font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--foreground); }
-.noMatchBanner .clearFiltersBtn { border: 0; background: transparent; padding: 0; font-size: 12px; font-weight: 600; color: var(--primary); }
+.noMatchBanner .clearFiltersBtn { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; border: 0; background: transparent; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--primary); }
 .noMatchBanner .clearFiltersBtn:hover { text-decoration: underline; }
 .browserGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 32px; }
 /* Section: Responsive Breakpoints */
@@ -25,6 +25,7 @@
   .controlsRow .sortSelectWidth { display: block; width: 232px; flex: 0 0 232px; }
   .resultsHeaderRow .resultsCountText { font-size: 14px; }
   .resultsHeaderRow .mobileSortSelect { display: none; }
+  .noMatchBanner .clearFiltersBtn { min-height: 32px; }
   .browserGrid { column-gap: 24px; }
 }
 @media (min-width: 768px) {

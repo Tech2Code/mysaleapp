@@ -19,7 +19,7 @@
 .signOutTextCol .signOutDesc { margin: 0; font-size: 12px; color: var(--muted-foreground); }
 .icon16 { width: 16px; height: 16px; }
 .settingsSection { display: flex; flex-direction: column; gap: 24px; }
-.settingsSection .pageTitle { margin: 0; font-family: var(--font-heading); font-size: 30px; font-weight: 600; color: var(--foreground); }
+.pageTitle { margin: 0; font-family: var(--font-heading); font-size: 30px; font-weight: 600; color: var(--foreground); }
 .settingsSection .pageSubtitle { margin: 4px 0 0 0; color: var(--muted-foreground); }
 .settingsSection .settingsCardsStack { display: flex; flex-direction: column; gap: 16px; }
 /* Section: My Orders List & Order Card */
@@ -49,7 +49,7 @@
 .pillBtnPx20 { border-radius: var(--radiusControl); padding-left: 20px; padding-right: 20px; }
 /* Section: Single Order Detail View & Invoice View */
 .singleOrderSection { display: flex; flex-direction: column; gap: 24px; }
-.backNavLink { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); transition: color 150ms ease; }
+.backNavLink { display: inline-flex; min-height: 44px; align-self: flex-start; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); transition: color 150ms ease; }
 .backNavLink:hover { color: var(--foreground); }
 .orderDetailStack { display: flex; flex-direction: column; gap: 24px; }
 .orderDetailStack .orderHeaderCard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 16px; box-shadow: var(--store-elevation-sm); }
@@ -64,14 +64,14 @@
 .headerActionsGroup .invoicePillLink { display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radiusControlSm); border: 1px solid var(--input); background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--foreground); transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 .headerActionsGroup .invoicePillLink:hover { background-color: var(--card); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); color: var(--primary); transform: translateY(-1px); box-shadow: var(--store-elevation-md); }
 .headerActionsGroup .invoicePillLink:active { transform: scale(0.98); }
-.headerActionsGroup .badgeTextSm { font-size: 14px; }
+.headerBadge .badgeTextSm { font-size: 14px; }
 .orderHeaderCard .statusDescriptionLine { margin: 0; grid-column: 1 / -1; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
-.orderDetailStack .orderTwoColGrid { display: grid; align-items: start; gap: 24px; }
-.orderTwoColGrid .leftMainCol { display: flex; flex-direction: column; gap: 24px; }
+.orderDetailStack .orderTwoColGrid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; }
+.orderTwoColGrid .leftMainCol { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .leftMainCol .progressCard { border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 24px; box-shadow: var(--store-elevation-sm); }
 .progressCard .progressTitle { margin: 0 0 24px 0; font-family: var(--font-sans); font-size: 18px; font-weight: 600; color: var(--foreground); }
 .progressCard .progressFooterActions { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); padding-top: 24px; }
-.orderTwoColGrid .rightSidebarCol { display: flex; flex-direction: column; gap: 24px; }
+.orderTwoColGrid .rightSidebarCol { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .invoicePageStack { display: flex; flex-direction: column; gap: 16px; }
 .invoicePageStack .invoiceTopBar { margin: 0 auto; display: flex; width: 100%; max-width: 768px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .invoicePageStack .cancelledInvoiceNotice { margin: 0 auto; width: 100%; max-width: 768px; border-radius: 16px; border: 1px solid var(--border); background-color: var(--card); padding: 24px; font-size: 14px; color: var(--muted-foreground); }
@@ -86,7 +86,7 @@
 .spinSvg { width: 16px; height: 16px; animation: spinKeyframes 1s linear infinite; }
 .addressBookSection { display: flex; flex-direction: column; gap: 16px; }
 .addressBookSection .addressHeaderRow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.addressHeaderRow .addAddrPillBtn { border-radius: var(--radiusControl); }
+.addAddrPillBtn { border-radius: var(--radiusControl); }
 .addressBookSection .emptyAddrBox { display: flex; flex-direction: column; align-items: center; gap: 12px; border-radius: var(--radiusCard); border: 1px dashed var(--border); padding: 56px 16px; text-align: center; }
 .emptyAddrBox .pinIcon36 { width: 36px; height: 36px; color: var(--muted-foreground); }
 .emptyAddrBox .emptyAddrTitle { margin: 0; font-family: var(--font-heading); font-size: 20px; color: var(--foreground); }
@@ -140,6 +140,7 @@
   .invoicePageStack .invoiceTopBar { display: none; }
 }
 @media (min-width: 640px) {
+  .backNavLink { min-height: auto; }
   .accountLayoutGrid { gap: 32px; padding-top: 32px; }
   .orderDetailStack .orderHeaderCard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 20px; }
   .orderHeaderCard .headerActionsGroup { order: 2; margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 0; padding-top: 0; }
@@ -193,7 +194,7 @@
 }
 /* Section: Profile hub (list of section links) and section pages */
 .profileHub { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: var(--card); box-shadow: var(--store-elevation-sm); }
-.profileHub .profileHubRow { display: flex; width: 100%; min-height: 64px; cursor: pointer; align-items: center; gap: 12px; border: 0; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); background-color: transparent; padding: 12px 14px; text-align: left; transition: background-color 150ms ease; }
+.profileHub .profileHubRow { display: flex; width: 100%; min-height: 64px; cursor: pointer; align-items: center; gap: 12px; border: 0; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); background-color: transparent; padding: 12px 14px; text-align: left; color: inherit; text-decoration: none; transition: background-color 150ms ease; }
 .profileHub .profileHubRow:first-child { border-top: 0; }
 .profileHub .profileHubRow:hover { background-color: color-mix(in oklab, var(--muted) 45%, transparent); }
 .profileHub .profileHubRow:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
@@ -206,7 +207,6 @@
 .profileHubRow .profileHubChevron { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-foreground); }
 .icon18 { width: 18px; height: 18px; flex-shrink: 0; }
 /* Section: Profile section pages: a full-screen app screen on phones (like the old dialog), a normal page with tabs from 768px */
-.profileHub .profileHubRow { color: inherit; text-decoration: none; }
 .profileSectionPage { position: fixed; inset: 0; z-index: 45; overflow-y: auto; overscroll-behavior: contain; background-color: var(--background); }
 .profileSectionPage .profileAppBar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 12px 16px; border-bottom: 1px solid var(--border); background-color: var(--card); box-shadow: 0 1px 2px var(--shadow-color-soft); }
 .profileAppBar .profileBackBtn { position: relative; display: inline-grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); text-decoration: none; }

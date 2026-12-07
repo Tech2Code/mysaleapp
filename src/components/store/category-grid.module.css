@@ -16,7 +16,7 @@
 .categoryCard:hover .cornerArrow { transform: translate(2px, -2px); opacity: 1; }
 .categoryCard .cornerArrowOnPhoto { width: 24px; height: 24px; border-radius: 9999px; background-color: color-mix(in oklab, var(--background) 92%, transparent); padding: 4px; color: var(--foreground); opacity: 1; }
 .categoryCard .cardTextGroup { position: relative; }
-.cardTextGroup .categoryTitle { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--foreground); }
+.cardTextGroup .categoryTitle { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--foreground); }
 .cardTextGroup .categoryTitlePhoto { color: var(--on-solid); }
 .cardTextGroup .categoryCount { margin: 2px 0 0 0; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .cardTextGroup .categoryCountPhoto { color: color-mix(in oklab, var(--on-solid) 82%, transparent); }

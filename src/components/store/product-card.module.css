@@ -8,7 +8,6 @@
 .productCard { position: relative; display: flex; height: 100%; flex-direction: column; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 8px; box-shadow: var(--store-elevation-sm); transition: box-shadow 260ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), transform 260ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); }
 .productCard:hover { transform: translateY(-4px); box-shadow: var(--store-elevation-md); }
 .productCard .mediaFrame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radiusPanel); background-color: var(--muted); box-shadow: none; container-type: inline-size; transition: box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1); }
-.productCard:hover .mediaFrame { box-shadow: none; }
 .mediaFrame .imageLink { position: absolute; inset: 0; }
 .imageLink .productPhoto { transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1); }
 .productCard:hover .productPhoto { transform: scale(1.06); }
@@ -97,7 +96,6 @@
   .mediaFrame .quickAddBtn { right: 12px; bottom: 12px; width: 40px; height: 40px; }
   .plusIcon { width: 20px; height: 20px; }
   .productCard .cardBody { margin-top: 12px; gap: 4px; }
-  .cardBody .categoryName { font-size: 12px; }
   .cardBody .productTitle { font-size: 15px; line-height: 21px; }
   .cardBody .priceRow { gap: 8px; }
   .priceRow .currentPrice { font-size: 16px; }

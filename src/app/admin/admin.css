@@ -1,5 +1,5 @@
 /* Kalakriti Admin Design System — Borderless Tonal Layering & Specular Elevation
- * All Admin color variables live in `src/styles/theme-admin.css`. */
+ * All Admin color variables live in `src/styles/theme.css`. */
 
 [data-slot="admin-layout"] {
   background-color: var(--admin-surface);
@@ -23,10 +23,6 @@
 [data-slot="admin-layout"] .adminCardInteractive:hover {
   border-color: var(--admin-border-strong);
   box-shadow: var(--admin-shadow-sm);
-}
-
-[data-slot="admin-layout"] .adminWell {
-  background-color: var(--admin-well);
 }
 
 /* Single scroll container for admin tables so sticky <thead> stays pinned and scrollbars stay ultra-minimalistic. */

@@ -257,7 +257,7 @@ export function AddressBook({
     <section aria-labelledby="addresses-title" className={styles.addressBookSection}>
       <div className={styles.addressHeaderRow}>
         <div>
-          <h2 id="addresses-title" className={styles.ordersHeading}>
+          <h2 id="addresses-title" className={styles.pageTitle}>
             Saved addresses
           </h2>
           <p className={styles.placedSubtext}>

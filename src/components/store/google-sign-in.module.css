@@ -446,15 +446,6 @@
   user-select: none;
 }
 
-.termsCheckboxLabel .termsCheckboxInput {
-  margin-top: 2px;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  accent-color: var(--primary);
-  cursor: pointer;
-}
-
 .termsCheckboxLabel .termsPolicyLink {
   border: 0;
   background: transparent;
@@ -561,6 +552,28 @@
 }
 
 .guestNoteMobile .guestLink:hover {
+  text-decoration: underline;
+}
+
+.formStack .trackOrderPrompt {
+  margin: 0;
+  border-top: 1px solid color-mix(in oklab, var(--border) 65%, transparent);
+  padding-top: 8px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+
+.trackOrderPrompt .trackOrderLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--primary);
+  text-underline-offset: 4px;
+}
+
+.trackOrderPrompt .trackOrderLink:hover {
   text-decoration: underline;
 }
 

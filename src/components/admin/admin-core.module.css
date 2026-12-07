@@ -87,6 +87,7 @@
 .navGroupBlock .navItemLink { position: relative; display: flex; height: 38px; align-items: center; border-radius: 8px; font-size: 13px; line-height: 1; transition: background-color 150ms ease, color 150ms ease; }
 @media (pointer: coarse) {
   .navGroupBlock .navItemLink { height: 44px; }
+  .sidebarFooter .footerStoreLink, .sidebarFooter .footerSignOutBtn { height: 44px; }
 }
 .navGroupBlock .navItemExpanded { gap: 10px; padding: 0 10px; }
 .navGroupBlock .navItemCollapsed { justify-content: center; padding: 0; }
@@ -179,7 +180,7 @@
 .accountLabelGroup .accountSignInTime { display: block; padding-top: 4px; font-size: 11px; }
 .accountDropdown .mobileThemeSection { padding: 6px 8px; }
 .mobileThemeSection .mobileThemeLabel { margin: 0 0 6px 0; padding: 0 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: var(--muted-foreground); text-transform: uppercase; }
-.pinLockBackdrop { position: fixed; inset: 0; z-index: 40; background-color: color-mix(in oklab, var(--background) 95%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.pinLockBackdrop { position: fixed; inset: 0; z-index: 45; background-color: color-mix(in oklab, var(--background) 95%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 .pinDialogForm { display: flex; flex-direction: column; }
 .pinDialogForm .pinHeaderRow { display: flex; align-items: center; gap: 8px; color: var(--primary); }
 .pinDialogForm .twoColGrid3 { display: grid; gap: 12px; }
@@ -200,10 +201,10 @@
 .headerTextCol .headerDesc { margin: 4px 0 0 0; font-size: 12px; color: var(--muted-foreground); text-wrap: pretty; }
 .pageHeader .headerActionsRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .backNavRow { margin-bottom: 12px; }
-.backNavRow .backNavLink { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); transition: color 150ms ease; }
+.backNavRow .backNavLink { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); transition: color 150ms ease; }
 .backNavRow .backNavLink:hover { color: var(--foreground); }
 /* Section: Account Forms & Settings Cards */
-.accountCard { margin-bottom: 16px; break-inside: avoid; overflow: hidden; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--border) 80%, transparent); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.accountCard { break-inside: avoid; overflow: hidden; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--border) 80%, transparent); transition: border-color 150ms ease, box-shadow 150ms ease; }
 .accountCardDirty { border-color: color-mix(in oklab, var(--tone-warning-solid) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone-warning-solid) 20%, transparent); }
 .accountCard .accountCardHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent); background-color: color-mix(in oklab, var(--muted) 20%, transparent); padding: 14px 16px; transition: background-color 150ms ease, border-color 150ms ease; }
 .accountCard .accountCardHeaderDirty { border-bottom-color: color-mix(in oklab, var(--tone-warning-solid) 30%, transparent); background-color: color-mix(in oklab, var(--tone-warning-solid) 8%, transparent); }
@@ -386,7 +387,8 @@
 .queueItemLink .queueCountIdle { color: var(--muted-foreground); }
 .queueItemLink .queueChevron { width: 14px; height: 14px; flex-shrink: 0; color: color-mix(in oklab, var(--muted-foreground) 60%, transparent); transition: transform 150ms ease, color 150ms ease; }
 .queueItemLink:hover .queueChevron { transform: translateX(2px); color: var(--foreground); }
-.cardActionLink { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--primary); }
+.cardActionLink { position: relative; display: inline-flex; min-height: 28px; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--primary); }
+.cardActionLink::after { content: ""; position: absolute; inset: -8px -4px; }
 .cardActionLink:hover { text-decoration: underline; }
 .emptyLargeState { margin: 0; padding: 32px 0; text-align: center; font-size: 12px; color: var(--muted-foreground); }
 .lowStockRowLink { display: flex; min-height: 52px; align-items: center; gap: 12px; padding: 10px 16px; transition: background-color 150ms ease; }
@@ -424,6 +426,7 @@
 .recentOrderRight .orderTotalMono { min-width: 0; text-align: right; font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
 /* Section: Responsive Media Queries */
 @media (min-width: 640px) {
+  .backNavRow .backNavLink { min-height: auto; }
   .adminPanelMainCol .adminMainContent { padding: 24px; }
   .loginPage .loginFormColumn { padding: 32px; }
   .authCardBox { padding: 32px; }

@@ -1,5 +1,5 @@
 /* Section: FAQ Page Layout & Search Toolbar */
-.faqPageContainer { margin: 0 auto; width: 100%; max-width: 1024px; padding: 32px 16px 64px 16px; display: flex; flex-direction: column; gap: 24px; }
+.faqPageContainer { margin: 0 auto; width: 100%; max-width: 1024px; padding: 32px 16px 0 16px; display: flex; flex-direction: column; gap: 24px; }
 .faqPageContainer .faqToolbarCard { display: flex; flex-direction: column; gap: 16px; border-radius: var(--radiusCard); background-color: var(--card); padding: 18px; box-shadow: var(--store-elevation-sm); }
 .faqToolbarCard .faqSearchField { width: 100%; }
 /* Section: Accordion List & Cards */
@@ -18,7 +18,7 @@
 .faqChevronCircle .faqChevronSvg { width: 16px; height: 16px; }
 .faqAccordionCard .faqAnswerPanel { border-top: 1px solid var(--border); padding: 16px 20px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
 .faqAnswerPanel .faqAnswerText { margin: 0; font-size: 14.5px; line-height: 23px; color: color-mix(in oklab, var(--foreground) 86%, transparent); }
-.faqAnswerPanel .faqAnswerLink { display: inline-flex; width: fit-content; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--primary); text-underline-offset: 4px; }
+.faqAnswerPanel .faqAnswerLink { display: inline-flex; min-height: 44px; width: fit-content; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--primary); text-underline-offset: 4px; }
 .faqAnswerPanel .faqAnswerLink:hover { text-decoration: underline; }
 .faqInlineIcon { width: 14px; height: 14px; flex-shrink: 0; }
 /* Section: Empty Search State */
@@ -36,13 +36,14 @@
 .faqSupportActions .faqSecondaryCta { height: var(--controlHLg); border-radius: var(--radiusControl); padding: 0 18px; gap: 6px; font-weight: 600; }
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
-  .faqPageContainer { padding: 40px 24px 80px 24px; gap: 28px; }
+  .faqPageContainer { padding: 40px 24px 0 24px; gap: 28px; }
   .faqPageContainer .faqToolbarCard { padding: 22px; }
   .faqAccordionCard .faqTriggerBtn { padding: 20px 24px; }
   .faqTriggerLeft .faqQuestionTitle { font-size: 18px; line-height: 26px; }
   .faqAccordionCard .faqAnswerPanel { padding: 16px 24px 22px 24px; }
+  .faqAnswerPanel .faqAnswerLink { min-height: auto; }
   .faqPageContainer .faqSupportBanner { flex-direction: row; align-items: center; padding: 28px 32px; }
 }
 @media (min-width: 1024px) {
-  .faqPageContainer { padding: 48px 32px 96px 32px; }
+  .faqPageContainer { padding: 48px 32px 0 32px; }
 }

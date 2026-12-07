@@ -921,6 +921,13 @@ export function GoogleSignIn({
             }
           />
 
+          <p className={styles.trackOrderPrompt}>
+            Ordered as a guest?{" "}
+            <Link href="/track" className={styles.trackOrderLink}>
+              Track order by code →
+            </Link>
+          </p>
+
           <p className={styles.guestNoteMobile}>
             Signing in is optional —{" "}
             <Link href="/products" className={styles.guestLink}>

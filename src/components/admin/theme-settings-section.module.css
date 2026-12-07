@@ -68,3 +68,6 @@
 @media (min-width: 1180px) {
   .presetGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (pointer: coarse) {
+  .previewModeGroup .previewModeBtn { min-height: 44px; }
+}

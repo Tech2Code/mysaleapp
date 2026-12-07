@@ -25,19 +25,19 @@
 .icon16 { width: 16px; height: 16px; }
 @keyframes spinKeyframes { to { transform: rotate(360deg); } }
 .icon16Spin { width: 16px; height: 16px; animation: spinKeyframes 1s linear infinite; }
-.copyBtn { display: inline-flex; height: var(--controlHXs); align-items: center; justify-content: center; gap: 6px; border-radius: var(--radiusControlSm); border: 1px solid var(--input); background-color: var(--card); box-shadow: var(--store-elevation-sm); font-size: 12px; font-weight: 600; color: var(--foreground); transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.copyBtn { position: relative; display: inline-flex; height: var(--controlHXs); align-items: center; justify-content: center; gap: 6px; border-radius: var(--radiusControlSm); border: 1px solid var(--input); background-color: var(--card); box-shadow: var(--store-elevation-sm); font-size: 12px; font-weight: 600; color: var(--foreground); transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
 .copyBtn:hover { background-color: var(--card); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); color: var(--primary); transform: translateY(-1px); box-shadow: var(--store-elevation-md); }
 .copyBtn:active { transform: scale(0.98); }
 .copyBtnIcon { width: var(--controlHXs); }
 .copyBtnPill { padding: 0 10px; }
 .copyBtnCopied { color: var(--success); }
 .copyableRefWrap { display: inline-flex; max-width: 100%; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 4px; vertical-align: middle; }
-.copyableRefWrap .refMonoText { word-break: break-all; font-family: var(--font-mono); }
+.refMonoText { word-break: break-all; font-family: var(--font-mono); }
 .readMoreCollapsible { position: relative; overflow: hidden; transition: max-height 500ms ease-out; }
 .readMoreCollapsed { max-height: 152px; }
 .readMoreExpanded { max-height: 3200px; }
 .readMoreCollapsible .readMoreFade { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background-image: linear-gradient(0deg, var(--background) 0%, transparent 100%); }
-.readMoreToggleBtn { margin-top: 8px; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--primary); text-underline-offset: 4px; }
+.readMoreToggleBtn { margin-top: 8px; display: inline-flex; min-height: 44px; align-items: center; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--primary); text-underline-offset: 4px; }
 .readMoreToggleBtn:hover { text-decoration: underline; }
 /* Section: Horizontal Carousel */
 .carouselRegion { position: relative; display: flex; flex-direction: column; gap: 10px; }
@@ -150,16 +150,16 @@
 .shippingRow .shippingDd { margin: 0; min-width: 0; flex: 1 1 auto; font-weight: 500; overflow-wrap: anywhere; color: var(--foreground); }
 .shippingRow .trackingMonoDd { margin: 0; display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 4px; font-family: var(--font-mono); font-weight: 600; color: var(--foreground); }
 .trackingMonoDd .trackingBreak { min-width: 0; word-break: break-all; }
-.trackingMonoDd .compactCopyBtn { width: 22px; height: 22px; flex-shrink: 0; }
+.trackingMonoDd .compactCopyBtn { position: relative; width: 22px; height: 22px; flex-shrink: 0; }
 .shippingInfoCard .shippingActionCorner { position: absolute; top: 10px; right: 10px; }
-.shippingInfoCard .trackShipmentBtn { display: inline-flex; height: var(--controlHSm); align-self: flex-start; align-items: center; justify-content: center; text-align: center; gap: 6px; border-radius: var(--radiusControlSm); background-color: var(--tone-shipping-solid); padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--on-solid); box-shadow: 0 4px 10px -2px color-mix(in oklab, var(--tone-shipping-solid) 28%, transparent); transition: background-color 180ms ease, transform 160ms ease, box-shadow 180ms ease; }
+.shippingInfoCard .trackShipmentBtn { display: inline-flex; height: var(--controlHLg); align-self: flex-start; align-items: center; justify-content: center; text-align: center; gap: 6px; border-radius: var(--radiusControlSm); background-color: var(--tone-shipping-solid); padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--on-solid); box-shadow: 0 4px 10px -2px color-mix(in oklab, var(--tone-shipping-solid) 28%, transparent); transition: background-color 180ms ease, transform 160ms ease, box-shadow 180ms ease; }
 .shippingInfoCard .trackShipmentBtn:hover { background-color: color-mix(in oklab, var(--tone-shipping-solid) 86%, black); transform: translateY(-1px); box-shadow: 0 8px 16px -4px color-mix(in oklab, var(--tone-shipping-solid) 38%, transparent); }
 .shippingInfoCard .trackShipmentBtn:active { transform: scale(0.98); }
 /* Section: Cancellation Notice, Refund Summary & Returns List */
 .cancellationCard { display: flex; flex-direction: column; gap: 6px; border-radius: 16px; border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 5%, transparent); padding: 16px; }
 .cancellationCard .cancelHeadingRow { margin: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 4px; font-weight: 600; color: var(--destructive); }
 .cancelHeadingRow .cancelTimeSpan { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
-.cancellationCard .cancelReasonLine { display: flex;align-items: center;gap: 4px;margin: 0; font-size: 14px; color: var(--foreground); }
+.cancellationCard .cancelReasonLine { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; font-size: 14px; color: var(--foreground); }
 .cancelReasonLine .mutedLabel { color: var(--muted-foreground); }
 .cancellationCard .refundDoneBanner { margin: 0; display: flex; align-items: flex-start; gap: 8px; border-radius: 12px; background-color: color-mix(in oklab, var(--success) 10%, transparent); padding: 12px; font-size: 14px; color: var(--foreground); }
 .refundDoneBanner .successIcon { margin-top: 2px; width: 16px; height: 16px; flex-shrink: 0; color: var(--success); }
@@ -313,6 +313,8 @@
   .invoiceArticle .invoiceSummaryWrap { break-inside: avoid; }
 }
 @media (min-width: 640px) {
+  .readMoreToggleBtn { min-height: auto; }
+  .shippingInfoCard .trackShipmentBtn { height: var(--controlHSm); }
   .accordionBox { padding: 0 24px; }
   .carouselRegion .carouselTrack { margin: 0; padding: 8px 0; scroll-padding-left: 0; scroll-padding-right: 0; gap: 16px; }
   .orderSummaryCard { padding: 24px; }
@@ -330,4 +332,8 @@
 }
 @media (min-width: 768px) {
   .carouselRegion .carouselArrowBtn { display: grid; }
+}
+@media (pointer: coarse) {
+  .copyBtn::after { content: ""; position: absolute; inset: -8px; }
+  .trackingMonoDd .compactCopyBtn::after { content: ""; position: absolute; inset: -11px; }
 }

@@ -27,7 +27,7 @@ export function SwitchField({
 
   return (
     <div className={cn(styles.switchFieldRow, className)}>
-      <div>
+      <div className={styles.switchTextCol}>
         <p id={labelId} className={styles.switchTitle}>
           {label}
         </p>

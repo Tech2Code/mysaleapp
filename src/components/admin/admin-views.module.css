@@ -14,7 +14,7 @@
 .monoStrong { font-family: var(--font-mono); font-weight: 600; color: var(--foreground); }
 /* Products View Header & Switcher */
 .headerActions { display: flex; flex: 1 1 100%; align-items: center; justify-content: space-between; gap: 8px; }
-.headerActions .addProductBtn { height: var(--controlHSm); border-radius: var(--radiusControl); padding-left: 14px; padding-right: 14px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.headerActions .addProductBtn { min-height: 44px; border-radius: var(--radiusControl); padding-left: 14px; padding-right: 14px; font-size: 13px; line-height: 18px; font-weight: 600; }
 /* Products Filter Bar */
 .filterBar { margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 12px; border: 1px solid var(--border); padding: 12px; }
 .filterBar .searchWrap { width: 100%; }
@@ -169,7 +169,7 @@
 .dialogBodySpace4 { display: flex; flex-direction: column; gap: 16px; }
 .sortFieldContainer { width: 160px; }
 .topActionRow { margin-bottom: 16px; display: flex; justify-content: flex-end; }
-.topActionRow .addCategoryBtn { height: var(--controlHSm); border-radius: var(--radiusControl); padding-left: 14px; padding-right: 14px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.topActionRow .addCategoryBtn { min-height: 44px; border-radius: var(--radiusControl); padding-left: 14px; padding-right: 14px; font-size: 13px; line-height: 18px; font-weight: 600; }
 .categoryList { overflow: hidden; border-radius: 12px; border: 1px solid var(--border); list-style: none; padding: 0; margin: 0; }
 .categoryList .categoryEmpty { padding: 28px; text-align: center; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .categoryList .categoryItem { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); transition: background-color 150ms ease; }
@@ -225,7 +225,7 @@
 .settingsWorkspace .settingsPaneCol { display: none; min-width: 0; flex-direction: column; gap: 16px; }
 .settingsPaneCol .settingsUnsavedBanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 12px 14px; }
 .settingsUnsavedBanner .settingsUnsavedText { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tone-warning-fg-strong); }
-.settingsUnsavedBanner .settingsUnsavedBtn { min-height: 36px; border-radius: var(--radiusControl); }
+.settingsUnsavedBanner .settingsUnsavedBtn { min-height: 44px; border-radius: var(--radiusControl); }
 .settingsPaneCol .settingsSectionStack { display: flex; flex-direction: column; gap: 16px; animation: settingsFadeIn 180ms ease; }
 .settingsPaneCol .settingsSectionStack[hidden], .settingsPaneCol .settingsPanelHidden { display: none; }
 /* Section: Settings hub on a phone: ?section= open shows only the section (with a Back button), closed shows only the list */
@@ -238,7 +238,7 @@
 .settingsPaneHeader .settingsPaneTitle { margin: 0; font-family: var(--font-heading); font-size: 20px; line-height: 28px; font-weight: 600; color: var(--foreground); }
 .settingsNavCol .settingsHubUnsavedBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 12px 14px; }
 .settingsHubUnsavedBar .settingsUnsavedText { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tone-warning-fg-strong); }
-.settingsHubUnsavedBar .settingsUnsavedBtn { min-height: 40px; border-radius: var(--radiusControl); }
+.settingsHubUnsavedBar .settingsUnsavedBtn { min-height: 44px; border-radius: var(--radiusControl); }
 .twoColFields { display: grid; column-gap: 20px; row-gap: 4px; }
 .dialogTwoCol { display: grid; column-gap: 16px; row-gap: 4px; }
 .seoCardPreview { border-radius: 12px; border: 1px solid var(--border); background-color: var(--background); padding: 16px; }
@@ -249,7 +249,7 @@
 .deliveryPreviewBox { border-radius: 12px; background-color: color-mix(in oklab, var(--secondary) 70%, transparent); padding: 12px; font-size: 14px; line-height: 20px; }
 .ordersFieldsGrid { display: grid; gap: 16px; }
 .ordersFieldsGrid .returnWindowCol { width: 100%; }
-.promoSection { margin-bottom: 24px; display: flex; flex-direction: column; gap: 20px; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: var(--card); padding: 20px; }
+.promoSection { display: flex; flex-direction: column; gap: 20px; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: var(--card); padding: 20px; }
 .promoSection .promoHeader { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .promoHeader .promoTitle { display: flex; align-items: center; gap: 8px; font-family: var(--font-sans); font-size: 18px; line-height: 26px; font-weight: 600; }
 .promoTitle .promoTitleIcon { width: 20px; height: 20px; color: var(--primary); }
@@ -284,7 +284,8 @@
 .promoCardBottom .promoUsageMeta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 4px; }
 .promoUsageMeta .promoUsedCount { font-weight: 500; color: color-mix(in oklab, var(--foreground) 80%, transparent); }
 .promoCardBottom .promoActions { display: flex; align-items: center; gap: 8px; }
-.promoActions .togglePromoBtn { border-radius: var(--radiusControlSm); padding-left: 12px; padding-right: 12px; }
+.promoActions .togglePromoBtn { position: relative; min-height: 40px; border-radius: var(--radiusControlSm); padding-left: 12px; padding-right: 12px; }
+.promoActions .togglePromoBtn::after { content: ""; position: absolute; inset: -2px 0; }
 .createSubmitBtn { border-radius: var(--radiusControl); padding-left: 20px; padding-right: 20px; }
 /* Launch Panel */
 .launchCard { display: flex; flex-direction: column; gap: 16px; border-radius: 12px; border: 1px solid var(--border); padding: 16px; }
@@ -325,6 +326,10 @@
   .photoControls .photoMoveBtn::after, .photoControls .photoRemoveBtn::after { content: ""; position: absolute; inset: -5px; }
 }
 @media (min-width: 640px) {
+  .headerActions .addProductBtn { height: var(--controlHSm); min-height: auto; }
+  .topActionRow .addCategoryBtn { height: var(--controlHSm); min-height: auto; }
+  .settingsUnsavedBanner .settingsUnsavedBtn, .settingsHubUnsavedBar .settingsUnsavedBtn { min-height: 36px; }
+  .promoActions .togglePromoBtn { min-height: var(--controlHXs); }
   .uploaderRoot .photoGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .filterBar { flex-direction: row; align-items: center; justify-content: space-between; padding: 14px; }
   .filterBar .searchWrap { max-width: 320px; }
@@ -346,15 +351,16 @@
   .dialogSmMax { max-width: 448px; }
   .dialogLgMax { max-width: 512px; }
   .categoryList .categoryEmpty { padding: 40px; }
-  .uploaderRoot .photoGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .photoItem .photoControls { opacity: 0; }
-  .photoItem:hover .photoControls, .photoItem:focus-within .photoControls { opacity: 1; }
   .twoColFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dialogTwoCol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ordersFieldsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ordersFieldsGrid .returnWindowCol { grid-column: span 2 / span 2; }
   .promoSection { padding: 24px; }
   .launchCard { padding: 24px; }
+}
+@media (min-width: 640px) and (hover: hover) {
+  .photoItem .photoControls { opacity: 0; }
+  .photoItem:hover .photoControls, .photoItem:focus-within .photoControls { opacity: 1; }
 }
 @media (min-width: 768px) {
   .headerActions { flex: 0 0 auto; justify-content: flex-start; }

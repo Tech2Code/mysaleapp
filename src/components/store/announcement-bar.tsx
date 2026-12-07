@@ -5,7 +5,7 @@ import styles from "./announcement-bar.module.css"
 export function AnnouncementBar({ text }: { text: string | null }) {
   if (!text) return null
   return (
-    <div role="status" className={styles.announcementBanner}>
+    <div role="status" data-slot="announcement-bar" className={styles.announcementBanner}>
       <span className={styles.bannerContent}>
         <MegaphoneIcon className={styles.bannerIcon} aria-hidden />
         {text}

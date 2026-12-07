@@ -1689,3 +1689,59 @@ Chronological log of all features, UI redesigns, bug fixes, root-cause analyses,
 - **Files Modified**:
   - `src/components/store/account-menu.tsx`
   - `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-07 11:06 IST — Add Guest "Track order by code" Link on `/login` Page
+
+- **User Prompt**: `"1. 3 vala bhi kar hi do to 2. breadcrub ka use, ksis page pe sahi h karna or kis pe nahi ek baar iska audit bhi kar lete?"`
+- **Problem / Root Cause**:
+  - Guest shoppers arriving on `/login` to check an order status had no direct link to `/track` without signing in.
+- **Solution / Changes Made**:
+  - Added a `.trackOrderPrompt` (`Ordered as a guest? Track order by code →`) link at the bottom of `.formStack` in `src/components/store/google-sign-in.tsx` and styled it in `src/components/store/google-sign-in.module.css` with a `44px` touch target.
+- **Files Modified**:
+  - `src/components/store/google-sign-in.tsx`
+  - `src/components/store/google-sign-in.module.css`
+  - `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-07 11:11 IST — Move `/cart` Mobile Bar Clearance from `.cartLayoutGrid` to `[data-slot="store-footer"]`
+
+- **User Prompt**: `".cart-module__0lpTAW__cartLayoutGrid, badding bottom kue h mobile me?"` → `"haa"`
+- **Problem / Root Cause**:
+  - `.cartLayoutGrid` had `padding-bottom: 84px;` on mobile (`< 640px`), which combined with `StoreFooter`'s `margin-top: 48px;` created an unnecessary blank gap above the footer on `/cart`.
+- **Solution / Changes Made**:
+  - Removed `padding-bottom: 84px;` from `.cartLayoutGrid` in `src/components/store/cart.module.css` and moved the mobile sticky-bar clearance to `body:has([data-mobile-cart-bar]:not([data-skeleton] *)) [data-slot="store-footer"]` (`padding-bottom: calc(138px + env(safe-area-inset-bottom)) !important;`) in `src/app/globals.css`.
+- **Files Modified**:
+  - `src/components/store/cart.module.css`
+  - `src/app/globals.css`
+  - `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-07 11:44 IST — Full-App 360° Deep UI, Spacing, Responsive, Theme Contrast & CSS Hygiene Audit (55 Fixes)
+
+- **User Prompt**: `"/grill-me kaya ek baar app gaps and spacing, or bhi ui se related jitne points tum audit me check akr sakte ho sab ka ek deep audit karo."`
+- **Problem / Root Cause**:
+  - A 4-tier exhaustive audit across all 51 CSS files and paired TSX components uncovered 2 Critical, 11 High, 22 Medium, and 14+ Low issues:
+    - **Critical**: `globals.css` `:root` redeclared 7 storefront density tokens (`--radiusControl`, `--radiusCard`, `--btnDefaultH: 40px`, etc.) after `@import "../styles/theme.css"`, clobbering storefront `44px` buttons and `20px` card radii; mobile checkout's `> div[role="status"] { display: none; }` accidentally hid `BusyOverlayProvider` during order placement.
+    - **Spacing & Gaps**: Cumulative double bottom whitespace on `/faq` (176px desktop), `/products/[slug]/reviews` (128px desktop), `/order-placed` (176px desktop), Admin Orders list (`22px` gap from flex `gap: 12px` + `.listSummary margin-bottom: 10px`), Admin Settings cards (extra bottom margins on Promos/Email/Account), PDP "About this product" 72px dead gap, and PDP Row 1 `52px` vs `48px` CTA mismatch.
+    - **Orphaned Parent Scoping & Visual Bugs**: Unstyled Checkout Step 3 "Review" button (`.recapChangeBtn`), unstyled 24px icons in Step 3 gateway/delivery sidebar, broken disabled state on mobile Cart Checkout button (`.proceedCheckoutDisabled`), broken `.refMonoText` for customer cancellation notices, `.badgeTextSm` in Account Order Detail, `DateField` clear button overlapping `CalendarIcon`, `SearchField` coarse-pointer padding clipping text under buttons, tablet hover-only photo controls in Admin, and dark-mode pure-white hover line on Hero collage cards.
+    - **Mobile Overlays, Overflow, Z-Index & Contrast**: `InstallPrompt` colliding with `WhatsAppFab` and PDP sticky buy bar on mobile; `CookieBanner` desktop `/cart` specificity bug; `Pagination` `.pagesList`, Account Order Detail `.orderTwoColGrid`, Admin Order Detail `.sideCustomerCol`, Catalog `.resultsHeaderRow`, and `CancellationNotice` `.cancelReasonLine` horizontal overflow risks at `360px`/`390px`; WCAG AA contrast failures on dark `cobalt`/`vermilion`/`burgundy`/`indigo` presets and light `--tone-success-solid`; z-index ties on `DropdownMenu` (`50`→`70`), Store `.skipLink` (`50`→`60`), and Admin `.pinLockBackdrop` (`40`→`45`); plus `< 44px` mobile touch targets and dead/duplicate CSS rules across all tiers.
+- **Solution / Changes Made**:
+  - **Global, Theme, UI & Form**: Removed 7 duplicate `:root` token overrides and dead keyframes/utilities from `globals.css`; fixed WCAG AA contrast tokens in `theme.css`; scoped mobile checkout announcement hide to `data-slot="announcement-bar"`; fixed `DateField` clear button spacing and `.daysGrid` centering; fixed `SearchField` coarse right padding; added `Sheet` safe-area/close-button hit target/`type="button"` and `Switch` hit-area expansion; raised `DropdownMenu` z-index to `70` and Store `.skipLink` to `60`; fixed `Pagination` wrapping, `CookieBanner` mobile-only cart-bar rule, `CancellationNotice` wrap/mono, `SegmentedTabs` conflicting `@media` blocks, and `shared.module.css` touch targets.
+  - **Storefront & PDP**: Removed `.reviewsPageWrap` bottom padding, PDP `.aboutSection` dead top padding, and 3 dead variant price classes; aligned `.desktopAddToCartBtn` to `52px`; hid `InstallPrompt` on PDP and hid `WhatsAppFab` on mobile when `[data-install-banner]` is visible; fixed Hero dark-mode hover shadow, Catalog 360px header wrap, Category title 2-line clamp, Search dialog `min-width: 0`, Footer mobile centered text-align, and redundant no-op rules.
+  - **Cart, Checkout, Account & Auth**: Unscoped `.recapChangeBtn`, `.checkSvg`, `.recapPinSvg`, `.proceedCheckoutDisabled`, `.proceedArrow`, `.editBtn`, and `.addAddrPillBtn`; zeroed `/faq` bottom padding and trimmed `/order-placed` / normalized `/login` padding; added `min-width: 0` / `minmax(0, 1fr)` on Account Order Detail grid; fixed `.headerBadge .badgeTextSm`, Profile/Addresses heading-to-subtitle gap (`16px`→`4px`), missing `styles.triggerIcon` ref, dead `.termsCheckboxInput`, duplicate `.profileHubRow`, and mobile touch targets.
+  - **Admin Panel**: Scoped product photo hover-hide to `(hover: hover)`; added `min-width: 0` and `overflow-wrap: anywhere` on Order Detail sidebar; merged duplicate `.ordersTableRoot` and removed `.listSummary` bottom margin; removed extra bottom margins on Promos/Email/Account cards; raised `.pinLockBackdrop` z-index to `45`; bumped coarse/mobile touch targets across Admin nav, filters, return wizard, promo actions, theme preview toggle, top-products limit select, and global search; removed dead `.statusWarn` and duplicate rules.
+  - **Validation**: `npx tsc --noEmit` (0 errors), `npm run lint` (0 errors, 0 warnings), `npm test` (52 test files, 1,053 tests passed).
+- **Files Modified**:
+  - `src/app/globals.css`, `src/styles/theme.css`, `src/app/(store)/store-layout.module.css`, `src/app/admin/admin.css`
+  - `src/components/ui/ui.module.css`, `src/components/ui/sheet.tsx`
+  - `src/components/form/form.module.css`, `src/components/form/switch-field.tsx`
+  - `src/components/shared/pagination.module.css`, `src/components/shared/cookie-banner.module.css`, `src/components/shared/shared.module.css`, `src/components/shared/segmented-tabs.module.css`, `src/components/shared/pill-tabs.module.css`
+  - `src/components/store/announcement-bar.tsx`, `src/components/store/install-prompt.tsx`, `src/components/store/store-widgets.module.css`, `src/components/store/whatsapp-fab.module.css`, `src/components/store/product-actions.module.css`, `src/components/store/product-detail.module.css`, `src/components/store/product-browser.module.css`, `src/components/store/hero.module.css`, `src/components/store/section-heading.module.css`, `src/components/store/search-dialog.module.css`, `src/components/store/category-grid.module.css`, `src/components/store/footer.module.css`, `src/components/store/product-card.module.css`
+  - `src/components/store/checkout-form.module.css`, `src/components/store/cart.module.css`, `src/components/store/faq-view.module.css`, `src/components/store/page-views.module.css`, `src/components/store/order-status.module.css`, `src/components/store/request-return.module.css`, `src/components/store/request-return.tsx`, `src/components/store/google-sign-in.module.css`
+  - `src/components/account/account.module.css`, `src/components/account/account-views.tsx`, `src/components/account/address-book.tsx`
+  - `src/components/admin/admin-core.module.css`, `src/components/admin/admin-orders.module.css`, `src/components/admin/admin-views.module.css`, `src/components/admin/admin-global-search.module.css`, `src/components/admin/email-settings-card.module.css`, `src/components/admin/theme-settings-section.module.css`, `src/components/admin/dashboard/top-products-card.module.css`
+  - `DEVELOPMENT_LOG.md`
