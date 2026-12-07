@@ -33,7 +33,7 @@ import { shopWhatsappLink } from "@/features/orders/whatsapp"
 import { formatDateTime, formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { WhatsAppIcon } from "./brand-icons"
-import { describeHours, formatDeadline, paymentDeadline } from "@/features/orders/deadline"
+import { describeHours, formatDeadline, paymentDeadline, submittedDeadline } from "@/features/orders/deadline"
 import { useStoreSettings } from "./store-settings-provider"
 import { useBlockWhile } from "@/components/shared/busy-overlay"
 import { useToastAfter } from "@/hooks/use-toast-after"
@@ -210,6 +210,7 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
   }
 
   // ---- Submitted: waiting for the shop to verify ---------------------------
+  const verifyBy = submittedDeadline(payment.paymentSubmittedAt, shop.unpaidOrderExpiryHours)
   if (payment.paymentStatus === "submitted" && !changing) {
     return (
       <section aria-label="Payment" className={styles.verifyingBox}>
@@ -221,6 +222,15 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
           {payment.paymentSubmittedAt && <> · sent {formatDateTime(payment.paymentSubmittedAt)}</>}. Your order is
           confirmed as soon as we see the payment, usually within a few hours.
         </p>
+        {verifyBy && (
+          <p className={styles.verifyingSub}>
+            If we can&apos;t verify it by {formatDeadline(verifyBy)}, the order is cancelled automatically. Taking long?{" "}
+            <a href={shopWhatsappLink(shop, `Hi! I paid for order ${orderCode}. UTR: ${payment.paymentReference ?? ""}. Please verify.`)} target="_blank" rel="noopener noreferrer" className={styles.inlineAccentLink}>
+              Message us on WhatsApp
+            </a>
+            .
+          </p>
+        )}
         <button
           type="button"
           onClick={() => setChanging(true)}
@@ -251,12 +261,11 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
         if (outcome.status === "redirecting") {
           return
         }
-        if (outcome.status === "dismissed") {
-          toast.info("Payment window closed.")
-          return
-        }
-        if (outcome.status === "failed" || outcome.status === "unsupported") {
-          toast.error(outcome.error)
+        if (outcome.status === "dismissed" || outcome.status === "failed" || outcome.status === "unsupported") {
+          // A late UPI capture can land right after the popup closes: always show the real status.
+          if (outcome.status !== "unsupported") await done()
+          if (outcome.status === "dismissed") toast.info("Payment window closed.")
+          else toast.error(outcome.error)
           return
         }
         const verified = await verifyGatewayPayment({
@@ -266,14 +275,20 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
           paymentId: outcome.paymentId,
           signature: outcome.signature,
         })
+        // Paid in the popup: whatever verify says, refresh the real status so "Pay" never reappears for a paid order.
+        await done()
         if (!verified.ok) {
-          toast.error(verified.error)
+          toast.info("Payment received, confirming…")
           return
         }
-        await done()
         gwLater(() => toast.success("Payment received! Your order is confirmed."))
       } catch {
-        toast.error("Couldn't complete online payment. Please try again.")
+        try {
+          await done()
+        } catch {
+          /* status refresh is best effort */
+        }
+        toast.info("If you were charged, your order will confirm shortly. Check the status here.")
       }
     })
   }
@@ -345,9 +360,9 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
         </h3>
         <p className={styles.payPanelSub}>
           {rejected
-            ? "Enter the correct 12-digit UPI reference number (UTR) below, or pay by UPI and enter the new UTR."
+            ? "Enter the correct UPI reference number (UTR) below, or pay by UPI and enter the new UTR."
             : changing
-              ? "Enter your corrected 12-digit UPI reference number (UTR) below."
+              ? "Enter your corrected UPI reference number (UTR) below."
               : "Cash on delivery isn't available. Pay by UPI now, then enter the reference number below."}
         </p>
         {deadline && !changing && (
@@ -440,9 +455,9 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
           phoneLast4={phoneLast4}
           currentReference={changing ? payment.paymentReference : null}
           submitLabel={changing || rejected ? "Submit again" : "I've paid"}
-          onSubmitted={() => {
+          onSubmitted={async () => {
             setChanging(false)
-            done()
+            await done()
           }}
         />
       </div>

@@ -178,7 +178,7 @@ export const v = {
       .string()
       .trim()
       .toUpperCase()
-      .regex(PATTERNS.utr, "Enter the UTR from your payment app (12 digits)"),
+      .regex(PATTERNS.utr, "Enter the UTR from your payment app (usually 12 digits)"),
 
   /** Gateway payment/refund ID or UTR, 8 to 64 letters, digits, _ or - */
   gatewayRef: () =>

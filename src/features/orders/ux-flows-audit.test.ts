@@ -218,6 +218,12 @@ describe("6. Full-Repository Deep Audit Hardening (migration 0074 & Option 2 fix
     expect(placed).toContain("if (preview) return <OrderPlacedBody preview urlCode=\"\" />")
   })
 
+  it("/order-placed shows the headline as a skeleton while the payment state loads (no 'Order placed!' -> 'payment submitted!' flip)", () => {
+    const placed = readFileSync(join(SRC, "components/store/order-placed.tsx"), "utf8")
+    expect(placed).toContain("const headlineLoading = !preview && Boolean(order) && !activeState && !lookupFailed")
+    expect(placed).toContain("<Skeletonize>{headlineBlock}</Skeletonize>")
+  })
+
   it("#9 admin forgot-password passes server secret to is_admin_email RPC", () => {
     const code = readFileSync(join(SRC, "features/auth/account-actions.ts"), "utf8")
     expect(code).toContain("p_server_secret: getServerRpcSecret()")

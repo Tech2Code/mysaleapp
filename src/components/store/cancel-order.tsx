@@ -174,7 +174,9 @@ export function CancelOrder({
         <DialogHeader>
           <DialogTitle>Cancel order {orderCode}?</DialogTitle>
           <DialogDescription>
-            {paid
+            {paymentStatus === "submitted"
+              ? "Your payment is still being verified. If you cancel and the money reached us, we'll refund it to the account you paid from."
+              : paid
               ? "You've already paid for this order. If you cancel it, we'll refund the full amount to the account you paid from."
               : "No payment has been made, so you won't be charged."}{" "}
             This can&apos;t be undone.
@@ -233,7 +235,7 @@ export function CancelOrder({
                     </span>
                     <span className={styles.refundOptionTextCol}>
                       <span className={styles.refundOptionHeading}>Original UPI account (via payment UTR)</span>
-                      <span className={styles.refundOptionSub}>We trace your 12-digit UTR and refund the sender account</span>
+                      <span className={styles.refundOptionSub}>We trace your UTR and refund the sender account</span>
                     </span>
                   </button>
                   <button

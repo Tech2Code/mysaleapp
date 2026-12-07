@@ -36,6 +36,8 @@ const HEADLINE: Record<string, { title: string; text: string }> = {
   failed: { title: "Payment needs attention", text: "We couldn't verify your payment. Please check the details and submit it again." },
   submitted: { title: "Order placed & payment submitted!", text: "Thank you! We're verifying your UPI payment and will confirm your order shortly." },
   paid: { title: "Payment received", text: "Your order is confirmed. We'll start getting it ready." },
+  refunded: { title: "Payment refunded", text: "This order was refunded. Open it for the details." },
+  cancelled: { title: "Order cancelled", text: "This order was cancelled. Open it to see why and what happens to any payment." },
 }
 
 /**
@@ -68,7 +70,7 @@ function OrderPlacedBody({ preview, urlCode }: { preview: boolean; urlCode: stri
     }
   }, [raw])
 
-  const code = preview ? placeholderPlacedOrder().orderCode : (urlCode || parsedSession?.orderCode || "")
+  const code = preview ? placeholderPlacedOrder().orderCode : urlCode
   const myOrderHref = code ? `/account/orders/${encodeURIComponent(code)}` : "/account/orders"
   const trackHref = code ? `/track?code=${encodeURIComponent(code)}` : "/track"
 
@@ -135,12 +137,23 @@ function OrderPlacedBody({ preview, urlCode }: { preview: boolean; urlCode: stri
     }
   }, [order, preview, userId])
 
+  // The real payment state is still loading: show the headline as a skeleton instead of a generic
+  // "Order placed!" that then flips to "payment submitted!" a second later (also on every refresh).
+  const headlineLoading = !preview && Boolean(order) && !activeState && !lookupFailed
   const headline = activeState
-    ? (HEADLINE[activeState.paymentStatus] ?? HEADLINE.submitted)
-    : {
-        title: "Order placed!",
-        text: "Thanks for shopping with us — we've received your order.",
-      }
+    ? (activeState.status === "cancelled" ? HEADLINE.cancelled : (HEADLINE[activeState.paymentStatus] ?? HEADLINE.submitted))
+    : headlineLoading
+      ? HEADLINE.submitted
+      : {
+          title: "Order placed!",
+          text: "Thanks for shopping with us — we've received your order.",
+        }
+  const headlineBlock = (
+    <>
+      <h1 className={styles.placedHeadline}>{headline.title}</h1>
+      <p className={styles.placedSubtext}>{headline.text}</p>
+    </>
+  )
   const whatsappHref =
     order?.whatsappUrl && order.whatsappUrl.startsWith("https://wa.me/")
       ? order.whatsappUrl
@@ -158,8 +171,7 @@ function OrderPlacedBody({ preview, urlCode }: { preview: boolean; urlCode: stri
       </m.div>
 
       <m.div initial={{ y: 12 }} animate={{ y: 0 }} transition={{ duration: 0.25 }}>
-        <h1 className={styles.placedHeadline}>{headline.title}</h1>
-        <p className={styles.placedSubtext}>{headline.text}</p>
+        {headlineLoading ? <Skeletonize>{headlineBlock}</Skeletonize> : headlineBlock}
 
         {code && (
           <button

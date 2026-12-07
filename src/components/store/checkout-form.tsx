@@ -1052,12 +1052,17 @@ export function CheckoutForm({
               return
             }
           }
-          await cancelOrder({
+          const cancelled = await cancelOrder({
             code: res.data.orderCode,
             phoneLast4: res.data.phoneLast4,
             phone: customerPayload.phone,
             reason: outcome.status === "dismissed" ? "Payment cancelled at checkout" : "Payment could not be completed at checkout",
           })
+          if (!cancelled.ok) {
+            // Not cancelled (paid late, rate limit…): the order may still exist, so don't invite a duplicate.
+            toast.error("We couldn't cancel this attempt. Check your order in Track order before paying again.")
+            return
+          }
           if (outcome.status === "dismissed") {
             toast.info("Payment was cancelled. Your cart is still saved.")
           } else {
@@ -1066,13 +1071,15 @@ export function CheckoutForm({
           return
         }
 
+        // Money is already taken here: a thrown verify (network drop) must still go to /order-placed,
+        // which reads the real state, never back to a "Pay" button that would create a second order.
         const verified = await verifyGatewayPayment({
           code: res.data.orderCode,
           phoneLast4: res.data.phoneLast4,
           gatewayOrderId: outcome.gatewayOrderId,
           paymentId: outcome.paymentId,
           signature: outcome.signature,
-        })
+        }).catch(() => ({ ok: false as const, error: "verify failed" }))
 
         showBusySuccess(verified.ok ? "Payment confirmed!" : "Order placed!")
         setOneTimeAddress(null)
@@ -1158,7 +1165,7 @@ export function CheckoutForm({
     }
     const parsedRef = paymentReferenceSchema.safeParse(paymentRef)
     if (!parsedRef.success) {
-      setPaymentRefError(parsedRef.error.issues[0]?.message ?? "Please enter your 12-digit UTR / UPI reference number.")
+      setPaymentRefError(parsedRef.error.issues[0]?.message ?? "Please enter your UTR / UPI reference number.")
       focusUtrInput()
       return
     }
@@ -1232,7 +1239,7 @@ export function CheckoutForm({
 
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (pending || placeholder) return
+    if (pending || placeholder || redirecting) return
     if (step === 1) {
       void handleContinueFromStep1()
     } else if (step === 2) {
@@ -1971,7 +1978,7 @@ export function CheckoutForm({
                     <p className={styles.stepSubtext}>
                       {shop.paymentMode === "gateway"
                         ? "Your order total is finalized. Choose your payment method in the secure gateway."
-                        : "Your order total is finalized. Pay using any UPI app and enter your 12-digit UTR below."}
+                        : "Your order total is finalized. Pay using any UPI app and enter your UTR below."}
                     </p>
                   </div>
                   <div className={styles.lockedAmountBox}>
@@ -2097,7 +2104,7 @@ export function CheckoutForm({
                     <div ref={utrInputRef} className={styles.utrStepSection}>
                       <p className={styles.dialogStepHeading}>
                         <span className={styles.solidStepNum}>2</span>
-                        Enter your 12-digit UTR / UPI reference number
+                        Enter your UTR / UPI reference number
                       </p>
                       <TextField
                         label="UTR / UPI reference number"
@@ -2250,7 +2257,7 @@ export function CheckoutForm({
             <Button
               type="submit"
               size="lg"
-              disabled={pending || placeholder}
+              disabled={pending || placeholder || redirecting}
               className={styles.mobilePayBtn}
             >
               {pending ? (

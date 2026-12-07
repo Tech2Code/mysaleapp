@@ -20,7 +20,9 @@ export function CancellationNotice({
   audience: "customer" | "admin"
   showPrivateRefs?: boolean
 }) {
-  const paidOrSent = paymentStatus === "paid" || paymentStatus === "submitted"
+  const paid = paymentStatus === "paid"
+  const unverified = paymentStatus === "submitted"
+  const paidOrSent = paid || unverified
   const refunded = paymentStatus === "refunded"
   const { reason: cleanReason, refundUpiId } = splitCancelReason(cancellation.reason)
 
@@ -74,11 +76,15 @@ export function CancellationNotice({
         <p className={styles.refundPendingBanner}>
           <Clock3Icon className={styles.clockIcon} aria-hidden />
           <span>
-            {audience === "customer"
+            {audience === "customer" && unverified
+              ? "We hadn't verified your payment yet. If the money left your account, we'll check and refund it within a few working days. Message us on WhatsApp with your UTR if you paid."
+              : audience === "customer"
               ? refundUpiId && showPrivateRefs
                 ? `Your refund will be sent to ${refundUpiId} within a few working days. We'll message you once it's done.`
                 : "Your refund will be sent to the account you paid from within a few working days. We'll message you once it's done."
-              : "Payment was received. Send the refund and mark the payment as Refunded."}
+              : unverified
+                ? "The customer sent a UTR that was never verified. Check your bank: if the money arrived, mark it Paid and then Refunded; otherwise reject it."
+                : "Payment was received. Send the refund and mark the payment as Refunded."}
           </span>
         </p>
       ) : (

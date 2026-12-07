@@ -1294,7 +1294,7 @@ export function RequestReturn({
                                 Original UPI account (matched via payment UTR)
                               </span>
                               <span className={styles.radioSubText}>
-                                We trace your 12-digit UTR and send the refund back to the same UPI/bank account after pickup
+                                We trace your UTR and send the refund back to the same UPI/bank account after pickup
                               </span>
                             </span>
                           </button>
