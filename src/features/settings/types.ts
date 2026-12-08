@@ -92,6 +92,8 @@ export type StoreSettings = {
   brandLogoSrc: string | null
   /** The offline default logo (`/brand/logo.png`) when public/brand has one, else null: what shows when nothing is uploaded. */
   defaultLogoSrc: string | null
+  /** The offline default favicon (`/brand/favicon.png`) when public/brand has one, else null. */
+  defaultFaviconSrc: string | null
   /** True when `brandLogoSrc` is the finished-badge default (no extra frame around it). */
   brandLogoReady: boolean
 }

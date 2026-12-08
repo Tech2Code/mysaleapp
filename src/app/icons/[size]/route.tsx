@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import { ImageResponse } from "next/og"
 import { getStoreSettings } from "@/features/settings/queries"
 import { getBrandLogo, resolveOgLogo } from "@/features/settings/logo-default"
@@ -18,6 +19,7 @@ export function generateStaticParams() {
 
 /** PWA icons (synced to the active store theme). */
 export async function GET(_req: Request, { params }: RouteContext<"/icons/[size]">) {
+  await connection()
   const { size } = await params
   if (!Object.hasOwn(VARIANTS, size)) return new Response("Not found", { status: 404 })
   const v = VARIANTS[size]

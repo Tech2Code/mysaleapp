@@ -1,5 +1,6 @@
 import "server-only"
 import { readFileSync, statSync } from "node:fs"
+import { connection } from "next/server"
 import path from "node:path"
 import { pickBrandLogo, type BrandLogo } from "./logo"
 
@@ -48,6 +49,8 @@ const adminPngCache = new Map<string, string>()
  * Any failure (fetch error, oversize, sharp missing) returns null and the caller falls back to the default files / glyph.
  */
 async function adminLogoPng(url: string): Promise<string | null> {
+  // Fetching during build prerender fails and would bake the default icon in: render these routes per request instead.
+  await connection()
   const hit = adminPngCache.get(url)
   if (hit) return hit
   try {

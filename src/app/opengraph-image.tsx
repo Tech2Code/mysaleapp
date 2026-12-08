@@ -1,3 +1,4 @@
+import { connection } from "next/server"
 import { ImageResponse } from "next/og"
 import { getStoreSettings } from "@/features/settings/queries"
 import { getBrandLogo, resolveOgLogo } from "@/features/settings/logo-default"
@@ -9,6 +10,7 @@ export const contentType = "image/png"
 
 /** Default share image (WhatsApp / Instagram / Facebook previews). */
 export default async function OpengraphImage() {
+  await connection()
   const shop = await getStoreSettings()
   const og = await resolveOgLogo(getBrandLogo(shop.logoUrl))
   return new ImageResponse(

@@ -144,6 +144,10 @@ export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
   // The name, contact details etc. appear on every page, so refresh the whole site.
   updateTag(SETTINGS_TAG)
   revalidatePath("/", "layout")
+  // Generated image routes and manifest are cached on their own; `?v=` alone does not refresh them.
+  for (const p of ["/icon", "/apple-icon", "/opengraph-image", "/icons/[size]", "/manifest.webmanifest"]) {
+    revalidatePath(p, p.includes("[") ? "page" : undefined)
+  }
   return { ok: true }
 }
 

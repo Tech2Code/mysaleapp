@@ -87,6 +87,7 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     brandFileReachable(data.favicon_url && isBrandLogoUrl(data.favicon_url) ? data.favicon_url : null),
   ])
   const brandLogo = getBrandLogo(logoUrl)
+  const defaultBrand = getBrandLogo(null)
   const whatsappNumber = data.whatsapp_number ?? d.whatsappNumber
   const phoneSame = data.phone_same_as_whatsapp ?? true
 
@@ -134,7 +135,8 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     logoUrl,
     faviconUrl,
     brandLogoSrc: brandLogo.webSrc,
-    defaultLogoSrc: getBrandLogo(null).webSrc,
+    defaultLogoSrc: defaultBrand.webSrc,
+    defaultFaviconSrc: defaultBrand.hasFavicon ? "/brand/favicon.png" : null,
     brandLogoReady: brandLogo.ready,
   }
 }

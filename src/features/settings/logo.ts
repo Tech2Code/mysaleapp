@@ -53,6 +53,38 @@ export function faviconVersion(faviconUrl: string | null): string {
   return faviconUrl ? `f${faviconUrl.slice(-14, -5)}` : ""
 }
 
+export type ResolvedFaviconPreview = {
+  src: string | null
+  /** Exact source powering the browser tab icon (mirrors server resolveFavicon priority). */
+  source: "uploaded-favicon" | "auto-logo" | "local-favicon" | "local-logo" | "glyph"
+  /** True when an uploaded store logo is auto-framed on a white rounded badge for the tab icon. */
+  onWhiteBadge: boolean
+  /** True when `src` is a Supabase upload (eligible for Next.js image optimization). */
+  uploaded: boolean
+}
+
+/**
+ * Pure browser-tab favicon priority rule shared by the Admin live preview and tests:
+ * Uploaded favicon → Uploaded logo (auto-framed) → Local public/brand/favicon.png → Local public/brand/logo.png → Theme glyph.
+ */
+export function resolveFaviconPreview({
+  faviconUrl,
+  logoUrl,
+  defaultFaviconSrc,
+  defaultLogoSrc,
+}: {
+  faviconUrl: string | null
+  logoUrl: string | null
+  defaultFaviconSrc: string | null
+  defaultLogoSrc: string | null
+}): ResolvedFaviconPreview {
+  if (faviconUrl) return { src: faviconUrl, source: "uploaded-favicon", onWhiteBadge: false, uploaded: true }
+  if (logoUrl) return { src: logoUrl, source: "auto-logo", onWhiteBadge: true, uploaded: true }
+  if (defaultFaviconSrc) return { src: defaultFaviconSrc, source: "local-favicon", onWhiteBadge: false, uploaded: false }
+  if (defaultLogoSrc) return { src: defaultLogoSrc, source: "local-logo", onWhiteBadge: false, uploaded: false }
+  return { src: null, source: "glyph", onWhiteBadge: false, uploaded: false }
+}
+
 /** Pure priority rule: admin upload, then public/brand files, then the generated glyph. */
 export function pickBrandLogo(adminUrl: string | null, files: DefaultBrandFiles): BrandLogo {
   if (adminUrl) {
@@ -65,6 +97,15 @@ export function pickBrandLogo(adminUrl: string | null, files: DefaultBrandFiles)
       ready: true,
       hasFavicon: files.favicon !== null,
       version: `d${files.logo.toString(36)}${(files.favicon ?? 0).toString(36)}`,
+    }
+  }
+  if (files.favicon !== null) {
+    return {
+      source: "glyph",
+      webSrc: null,
+      ready: false,
+      hasFavicon: true,
+      version: `gf${files.favicon.toString(36)}`,
     }
   }
   return { source: "glyph", webSrc: null, ready: false, hasFavicon: false, version: "g" }

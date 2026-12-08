@@ -74,6 +74,8 @@ const csp = [
 ].join("; ")
 
 const nextConfig: NextConfig = {
+  // sharp is a native module (re-encodes the uploaded logo/favicon WebP to PNG for next/og); keep it out of the bundle.
+  serverExternalPackages: ["sharp"],
   poweredByHeader: false,
   // Lets a phone on the same Wi-Fi open the dev server (otherwise dev assets/HMR are blocked and the page doesn't hydrate).
   allowedDevOrigins: ["192.168.1.*"],

@@ -80,5 +80,6 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   faviconUrl: null,
   brandLogoSrc: null,
   defaultLogoSrc: null,
+  defaultFaviconSrc: null,
   brandLogoReady: false,
 }

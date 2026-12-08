@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { brandLogoStoragePath, faviconVersion, isBrandAssetPath, isBrandLogoUrl, pickBrandLogo } from "./logo"
+import { brandLogoStoragePath, faviconVersion, isBrandAssetPath, isBrandLogoUrl, pickBrandLogo, resolveFaviconPreview } from "./logo"
 
 const SB = "https://abc.supabase.co"
 const ID = "123e4567-e89b-12d3-a456-426614174000"
@@ -38,6 +38,11 @@ describe("pickBrandLogo", () => {
   it("works with logo.png only (no favicon.png)", () => {
     expect(pickBrandLogo(null, { logo: 1000, favicon: null })).toMatchObject({ source: "default", hasFavicon: false })
   })
+  it("works with favicon.png only (no logo.png) and still tracks favicon version", () => {
+    const r = pickBrandLogo(null, { logo: null, favicon: 2000 })
+    expect(r).toMatchObject({ source: "glyph", webSrc: null, hasFavicon: true })
+    expect(r.version).not.toBe(pickBrandLogo(null, { logo: null, favicon: 2001 }).version)
+  })
   it("falls back to the generated glyph when nothing exists", () => {
     expect(pickBrandLogo(null, { logo: null, favicon: null })).toMatchObject({ source: "glyph", webSrc: null })
   })
@@ -69,5 +74,59 @@ describe("faviconVersion", () => {
   it("is empty without a favicon and changes with every new upload", () => {
     expect(faviconVersion(null)).toBe("")
     expect(faviconVersion(good)).not.toBe(faviconVersion(good.replace("614174000", "614174999")))
+  })
+})
+
+describe("resolveFaviconPreview", () => {
+  const fav = good.replace("614174000", "614174111")
+  it("prefers uploaded custom favicon over everything else", () => {
+    expect(
+      resolveFaviconPreview({
+        faviconUrl: fav,
+        logoUrl: good,
+        defaultFaviconSrc: "/brand/favicon.png",
+        defaultLogoSrc: "/brand/logo.png",
+      })
+    ).toEqual({ src: fav, source: "uploaded-favicon", onWhiteBadge: false, uploaded: true })
+  })
+  it("auto-generates favicon from uploaded logo on a white badge when no custom favicon is set", () => {
+    expect(
+      resolveFaviconPreview({
+        faviconUrl: null,
+        logoUrl: good,
+        defaultFaviconSrc: "/brand/favicon.png",
+        defaultLogoSrc: "/brand/logo.png",
+      })
+    ).toEqual({ src: good, source: "auto-logo", onWhiteBadge: true, uploaded: true })
+  })
+  it("uses local public/brand/favicon.png when nothing is uploaded", () => {
+    expect(
+      resolveFaviconPreview({
+        faviconUrl: null,
+        logoUrl: null,
+        defaultFaviconSrc: "/brand/favicon.png",
+        defaultLogoSrc: "/brand/logo.png",
+      })
+    ).toEqual({ src: "/brand/favicon.png", source: "local-favicon", onWhiteBadge: false, uploaded: false })
+  })
+  it("falls back to local public/brand/logo.png when local favicon is absent", () => {
+    expect(
+      resolveFaviconPreview({
+        faviconUrl: null,
+        logoUrl: null,
+        defaultFaviconSrc: null,
+        defaultLogoSrc: "/brand/logo.png",
+      })
+    ).toEqual({ src: "/brand/logo.png", source: "local-logo", onWhiteBadge: false, uploaded: false })
+  })
+  it("falls back to built-in theme glyph when no uploads or local files exist", () => {
+    expect(
+      resolveFaviconPreview({
+        faviconUrl: null,
+        logoUrl: null,
+        defaultFaviconSrc: null,
+        defaultLogoSrc: null,
+      })
+    ).toEqual({ src: null, source: "glyph", onWhiteBadge: false, uploaded: false })
   })
 })

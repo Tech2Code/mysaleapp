@@ -1745,3 +1745,53 @@ Chronological log of all features, UI redesigns, bug fixes, root-cause analyses,
   - `src/components/account/account.module.css`, `src/components/account/account-views.tsx`, `src/components/account/address-book.tsx`
   - `src/components/admin/admin-core.module.css`, `src/components/admin/admin-orders.module.css`, `src/components/admin/admin-views.module.css`, `src/components/admin/admin-global-search.module.css`, `src/components/admin/email-settings-card.module.css`, `src/components/admin/theme-settings-section.module.css`, `src/components/admin/dashboard/top-products-card.module.css`
   - `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-08 13:45 IST — Modern Brand Assets Studio, Auto-Favicon Fallback Parity & Manifest Revalidation
+
+- **User Prompt**: `"/grill-me 1. jo installed app h web and mobile both me unka icon kese change hoga, agar admin icon ya favicon change karta h to. 2. agar admin sirf logo change karta h or favicon nahi change karta h to, favicon hamesha uploaded logo ke hisab se apne aap banana chahiye. and agar uploaded nahi h to local logo se bana chahiye. agar local me favicon h to vo use hona chahiye. 3. Logo, favicon & app icon upload or preview karne ka ui thoda, modern and user experience or acha bano. both web and mobile dono ka karna. mobile ka app ke hisab se banana."`
+- **Problem / Root Cause**:
+  - `BrandPreview` showed `defaultLogoSrc` (`/brand/logo.png`) in the browser-tab preview even when `public/brand/favicon.png` existed (mismatching server `resolveFavicon`), and `pickBrandLogo` ignored `files.favicon` when `files.logo` was absent.
+  - `saveStoreSettings()` revalidated `/icon`, `/apple-icon`, `/opengraph-image`, and `/icons/[size]`, but did not explicitly revalidate `/manifest.webmanifest`.
+  - Admin branding upload UI reused the product-gallery `ImageUploader` (requiring delete-before-replace, no drag-and-drop, and a cramped 3-item preview strip).
+- **Solution / Changes Made**:
+  - Added `defaultFaviconSrc` to `StoreSettings`, `DEFAULT_SETTINGS`, and `getStoreSettings()`, plus a shared pure `resolveFaviconPreview()` helper in `src/features/settings/logo.ts` enforcing the exact priority chain (`Uploaded Favicon → Uploaded Logo (auto) → Local public/brand/favicon.png → Local public/brand/logo.png → Theme glyph`) and fixed `pickBrandLogo()` favicon-only version tracking.
+  - Added `/manifest.webmanifest` to `saveStoreSettings()` revalidation paths so installed Android & Desktop PWAs pick up new versioned icon URLs on their next manifest check.
+  - Replaced the old logo uploaders + preview strip with `BrandAssetsStudio` (`src/components/admin/brand-preview.tsx` + `brand-preview.module.css`):
+    - **Desktop**: 2-column studio with drag-and-drop, 1-click Replace, checkerboard thumbnail + lightbox inspect, Undo-to-remove, a `"Use separate custom favicon"` toggle (off by default, auto-reverting cleanly to logo/local default), installed-app icon update guidance (Android/Desktop 24–72h auto-update vs iOS re-add), and a sticky Live Preview stage with Light/Dark surface toggle (Mobile & Desktop App Icon, Browser Tab, Storefront Header).
+    - **Mobile (`< 640px`)**: Native app feel with full-width `>= 44px` thumb-friendly controls, native switch row, and a segmented preview tab switcher (`App icon` · `Browser tab` · `Header`).
+  - Wired `BrandAssetsStudio` into `src/components/admin/store-settings-form.tsx`, removed unused imports and 4 dead CSS rules from `src/components/admin/admin-views.module.css`, and added 6 new unit tests in `src/features/settings/logo.test.ts`.
+- **Files Modified**:
+  - `src/features/settings/types.ts`
+  - `src/features/settings/defaults.ts`
+  - `src/features/settings/logo.ts`
+  - `src/features/settings/queries.ts`
+  - `src/features/settings/actions.ts`
+  - `src/features/settings/logo.test.ts`
+  - `src/components/admin/brand-preview.tsx`
+  - `src/components/admin/brand-preview.module.css`
+  - `src/components/admin/store-settings-form.tsx`
+  - `src/components/admin/admin-views.module.css`
+  - `DEVELOPMENT_LOG.md`
+
+---
+
+### 2026-12-08 14:30 IST — Favicon not updating on live: prerender baked in the default icon + instant studio previews
+
+- **User Prompt**: `"favicon live pe update kar raha hu par update ho hi nahi raha?"` then `"1. Live preview vale me logo etc upload karte h to preview instant nahi aata? isko fix karo 2. haan 2 fix kar do aur docs sync bhi"`
+- **Problem / Root Cause**:
+  - `/icon`, `/apple-icon`, `/icons/[size]`, `/opengraph-image` were prerendered at build; the uploaded logo/favicon `fetch()` rejects during prerender ("prerender complete"), `adminLogoPng` fell back to the default glyph and that output was cached regardless of `?v=`.
+  - `BrandAssetsStudio` previews rendered uploads through the `next/image` optimizer, which had to fetch the just-uploaded file before showing anything.
+  - `BrandAssetSlot` removed a finished upload from storage when unmounted mid-upload, against the "brand files are never deleted from the browser" rule.
+- **Solution / Changes Made**:
+  - `adminLogoPng` now awaits `connection()` so these image routes render per request; `saveStoreSettings` also revalidates the image routes; `sharp` added as a direct dependency and listed in `serverExternalPackages`.
+  - Studio previews (`Mark`, inspect dialog) always use `unoptimized`, so a fresh upload shows instantly; dropped the now-unused `uploaded` props.
+  - Removed the browser-side storage delete on unmount (server prunes orphans after 10 min).
+  - Docs synced: CLAUDE.md (upload exceptions, brand-file rule, 1095 tests), README test count; added `next/server` mock to `logo-default.test.ts`.
+- **Files Modified**:
+  - `src/features/settings/logo-default.ts`, `src/features/settings/logo-default.test.ts`, `src/features/settings/actions.ts`
+  - `src/app/icon.tsx`, `src/app/apple-icon.tsx`, `src/app/opengraph-image.tsx`, `src/app/icons/[size]/route.tsx` (each awaits `connection()` first so they are never prerendered at build)
+  - `src/components/admin/brand-preview.tsx`
+  - `next.config.ts`, `package.json`, `package-lock.json`
+  - `CLAUDE.md`, `README.md`, `DEVELOPMENT_LOG.md`

@@ -2,6 +2,7 @@ import sharp from "sharp"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("server-only", () => ({}))
+vi.mock("next/server", () => ({ connection: async () => {} }))
 
 import { brandFileReachable, getBrandLogo, resolveFavicon, resolveOgLogo } from "./logo-default"
 
