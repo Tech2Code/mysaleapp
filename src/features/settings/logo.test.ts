@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { brandLogoStoragePath, isBrandAssetPath, isBrandLogoUrl, pickBrandLogo } from "./logo"
+import { brandLogoStoragePath, faviconVersion, isBrandAssetPath, isBrandLogoUrl, pickBrandLogo } from "./logo"
 
 const SB = "https://abc.supabase.co"
 const ID = "123e4567-e89b-12d3-a456-426614174000"
@@ -62,5 +62,12 @@ describe("storage helpers", () => {
     expect(isBrandAssetPath(`brand/${ID}.webp`)).toBe(true)
     expect(isBrandAssetPath(`products/${ID}.webp`)).toBe(false)
     expect(isBrandAssetPath("brandy/x.webp")).toBe(false)
+  })
+})
+
+describe("faviconVersion", () => {
+  it("is empty without a favicon and changes with every new upload", () => {
+    expect(faviconVersion(null)).toBe("")
+    expect(faviconVersion(good)).not.toBe(faviconVersion(good.replace("614174000", "614174999")))
   })
 })

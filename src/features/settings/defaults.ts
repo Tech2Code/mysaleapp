@@ -77,6 +77,8 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   themePreset: DEFAULT_THEME_PRESET,
   themeCustom: DEFAULT_CUSTOM_THEME,
   logoUrl: null,
+  faviconUrl: null,
   brandLogoSrc: null,
+  defaultLogoSrc: null,
   brandLogoReady: false,
 }

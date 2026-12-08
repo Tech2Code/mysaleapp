@@ -66,15 +66,19 @@ function ActionChip({ order, now }: { order: Order; now: number | null }) {
   const Icon = action.urgency === "urgent" ? AlertTriangleIcon : action.urgency === "warn" ? ClockIcon : ZapIcon
   const waiting = action.ageHours !== null && action.ageHours >= 1 ? formatWaiting(action.ageHours) : null
   return (
-    <span
-      className={cn(styles.actionChip, action.urgency === "warn" && styles.actionChipWarn, action.urgency === "urgent" && styles.actionChipUrgent)}
-      title={waiting ? `${action.hint} (No action for ${waiting}${action.urgency === "urgent" ? ", overdue" : ""}.)` : action.hint}
-    >
-      <Icon aria-hidden className={styles.actionChipIcon} />
-      {action.label}
-      {waiting && <span aria-hidden> · {waiting}</span>}
-      {waiting && <span className={styles.srOnly}>, no action for {waiting}{action.urgency === "urgent" ? ", overdue" : ""}</span>}
-    </span>
+    <>
+      <span
+        className={cn(styles.actionChip, action.urgency === "warn" && styles.actionChipWarn, action.urgency === "urgent" && styles.actionChipUrgent)}
+        title={waiting ? `${action.hint} (No action for ${waiting}${action.urgency === "urgent" ? ", overdue" : ""}.)` : action.hint}
+      >
+        <Icon aria-hidden className={styles.actionChipIcon} />
+        {action.label}
+        {waiting && <span aria-hidden> · {waiting}</span>}
+        {waiting && <span className={styles.srOnly}>, no action for {waiting}{action.urgency === "urgent" ? ", overdue" : ""}</span>}
+      </span>
+      {/* Touch screens have no hover tooltip, so the hint is shown as a line under the chip there (CSS) */}
+      <span className={styles.actionChipHint}>{action.hint}</span>
+    </>
   )
 }
 

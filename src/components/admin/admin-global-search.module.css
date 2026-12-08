@@ -17,6 +17,7 @@
 .searchFieldWrap .micBtn:hover { background-color: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }
 .searchFieldWrap .micBtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .searchFieldWrap .micBtnActive { background-color: color-mix(in oklab, var(--destructive) 14%, transparent); color: var(--destructive); }
+.searchFieldWrap .micBtnActive:hover { background-color: color-mix(in oklab, var(--destructive) 14%, transparent); color: var(--destructive); }
 .searchFieldWrap .searchInput::-webkit-search-cancel-button, .searchFieldWrap .searchInput::-webkit-search-decoration, .searchFieldWrap .searchInput::-webkit-search-results-button, .searchFieldWrap .searchInput::-webkit-search-results-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .searchFieldWrap .clearTextBtn { position: relative; display: inline-flex; min-height: 28px; min-width: 0; flex-shrink: 0; align-items: center; justify-content: center; border: 0; border-radius: 8px; background-color: transparent; padding: 4px 10px; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .searchFieldWrap .clearTextBtn::after { content: ""; position: absolute; inset: -8px; }

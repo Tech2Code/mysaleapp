@@ -5,7 +5,6 @@
  * Active preset is applied on `<html data-theme="...">` from Admin → Settings.
  * Default preset: Artisanal Terracotta (`terracotta`).
  * ============================================================================ */
-
 :root {
   /* Motion */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -13,7 +12,6 @@
   --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
   --ease-spring-fallback: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-spring-physics: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
-
   /* Default Storefront Radii & Button Sizing */
   --radiusControl: 12px;
   --radiusControlSm: 10px;
@@ -22,7 +20,6 @@
   --radiusModal: 20px;
   --btnDefaultH: 44px;
   --btnDefaultPx: 20px;
-
   /* Preset 1 (Default): Artisanal Terracotta — Light */
   --background: #fdfcfa;
   --foreground: #231b17;
@@ -41,7 +38,6 @@
   --border: rgba(35, 27, 23, 0.1);
   --input: rgba(35, 27, 23, 0.16);
   --ring: #b84a27;
-
   /* Unified Extended Surfaces & Elevation (Light) */
   --store-calm-bg: var(--background);
   --store-calm-card: var(--card);
@@ -55,11 +51,8 @@
   --store-accent: var(--primary);
   --store-accent-hover: #9e3d1e;
   --store-accent-fg: var(--primary-foreground);
-  --store-glass-bg: color-mix(in oklab, var(--background) 84%, transparent);
-  --store-glass-border: var(--border);
   --store-elevation-sm: 0 2px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.035), 0 0 0 1px var(--border);
   --store-elevation-md: 0 12px 30px -8px rgba(15, 23, 42, 0.11), 0 4px 10px -2px rgba(15, 23, 42, 0.05), 0 0 0 1px var(--border);
-
   /* Unified Admin Surface & Sidebar Tokens (derived from active theme) */
   --admin-surface: var(--background);
   --admin-card: var(--card);
@@ -69,7 +62,6 @@
   --admin-border-strong: var(--border);
   --admin-shadow-xs: var(--store-elevation-sm);
   --admin-shadow-sm: var(--store-elevation-md);
-  --admin-shadow-md: var(--store-elevation-md);
   --admin-highlight-bg: color-mix(in oklab, var(--primary) 6%, var(--card));
   --admin-highlight-border: color-mix(in oklab, var(--primary) 26%, transparent);
   --admin-highlight-fg: var(--foreground);
@@ -83,9 +75,7 @@
   --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: var(--accent);
   --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-
   /* Brand Logo & Hero Ambient Blobs (derived from active theme primary) */
   --logo-grad-start: color-mix(in oklab, var(--primary) 82%, white);
   --logo-grad-mid: var(--primary);
@@ -95,7 +85,6 @@
   --hero-b: rgba(142, 41, 54, 0.08);
   --hero-c: rgba(217, 107, 56, 0.1);
   --text-gradient-mid: #8e2936;
-
   /* Brand Actions (Success / Destructive / WhatsApp) */
   --destructive: oklch(0.58 0.22 27);
   --destructive-solid: oklch(0.53 0.2 25);
@@ -104,7 +93,6 @@
   --whatsapp: oklch(0.66 0.17 150);
   --whatsapp-solid: oklch(0.5 0.13 152);
   --on-solid: #ffffff;
-
   /* Semantic Status & Tone Tokens — Success (Emerald) */
   --tone-success-bg: rgba(236, 253, 245, 0.78);
   --tone-success-bg-soft: rgba(16, 185, 129, 0.1);
@@ -121,18 +109,16 @@
   --tone-success-pill-bg: #d1fae5;
   --tone-success-pill-fg: #064e3b;
   --tone-success-grad: linear-gradient(135deg, #34d399 0%, #10b981 52%, #059669 100%);
-
   /* Semantic Status & Tone Tokens — Warning (Amber) */
   --tone-warning-bg: #fef3c7;
   --tone-warning-bg-soft: rgba(255, 251, 235, 0.75);
   --tone-warning-border: rgba(245, 158, 11, 0.38);
   --tone-warning-fg: #78350f;
   --tone-warning-fg-strong: #451a03;
-  --tone-warning-icon: #d97706;
+  --tone-warning-icon: #b45309;
   --tone-warning-solid: #f59e0b;
   --tone-warning-pill-bg: #fef3c7;
   --tone-warning-pill-fg: #78350f;
-
   /* Semantic Status & Tone Tokens — Info (Sky) */
   --tone-info-bg: rgba(240, 249, 255, 0.75);
   --tone-info-bg-soft: rgba(14, 165, 233, 0.12);
@@ -143,7 +129,6 @@
   --tone-info-pill-bg: #e0f2fe;
   --tone-info-pill-fg: #0c4a6e;
   --tone-seo-link: #1a0dab;
-
   /* Semantic Status & Tone Tokens — Exchange (Indigo) */
   --tone-exchange-bg: rgba(99, 102, 241, 0.08);
   --tone-exchange-border: rgba(99, 102, 241, 0.25);
@@ -152,7 +137,6 @@
   --tone-exchange-icon: #4f46e5;
   --tone-exchange-pill-bg: rgba(99, 102, 241, 0.12);
   --tone-exchange-pill-fg: #4338ca;
-
   /* Semantic Status & Tone Tokens — Shipping / Progress (Violet) */
   --tone-shipping-bg: rgba(245, 243, 255, 0.65);
   --tone-shipping-bg-soft: rgba(139, 92, 246, 0.12);
@@ -162,14 +146,12 @@
   --tone-shipping-solid: #7c3aed;
   --tone-shipping-pill-bg: #ede9fe;
   --tone-shipping-pill-fg: #4c1d95;
-
   /* Semantic Status & Tone Tokens — Refund Due (Orange) */
   --tone-refund-bg: rgba(255, 247, 237, 0.7);
   --tone-refund-border: #fed7aa;
   --tone-refund-fg: #7c2d12;
   --tone-refund-pill-bg: #ffedd5;
   --tone-refund-pill-fg: #7c2d12;
-
   /* Semantic Status & Tone Tokens — Danger (Rose) */
   --tone-danger-bg: #fee2e2;
   --tone-danger-bg-soft: rgba(244, 63, 94, 0.12);
@@ -180,13 +162,11 @@
   --tone-danger-solid-soft: #fb7185;
   --tone-danger-pill-bg: #fee2e2;
   --tone-danger-pill-fg: #7f1d1d;
-
   /* Semantic Status & Tone Tokens — Neutral Slate */
   --tone-slate-bg: #e2e8f0;
   --tone-slate-fg: #0f172a;
   --tone-slate-soft-bg: #f1f5f9;
   --tone-slate-soft-fg: #334155;
-
   /* Rating Stars & Overlays */
   --tone-star: #f59e0b;
   --tone-star-soft: #fbbf24;
@@ -200,7 +180,6 @@
   --highlight-color-soft: rgba(255, 255, 255, 0.5);
   --highlight-solid: #ffffff;
   --shade-solid: #000000;
-
   /* Toast Notifications (Sonner) */
   --toast-normal-bg: oklch(0.21 0.02 45 / 96%);
   --toast-normal-text: oklch(0.98 0.005 80);
@@ -218,7 +197,6 @@
   --toast-info-text: oklch(0.98 0.01 240);
   --toast-info-border: oklch(0.7 0.14 240 / 50%);
 }
-
 /* Admin Panel Density Only (Same Colors, Tighter Operational Geometry) */
 :root:has([data-slot="admin-layout"]) {
   --app-header-h: var(--admin-topbar-h);
@@ -231,7 +209,6 @@
   --btnDefaultH: 40px;
   --btnDefaultPx: 16px;
 }
-
 /* ============================================================================
  * BASE DARK MODE (Default Preset 1: Artisanal Terracotta — Dark)
  * ============================================================================ */
@@ -254,40 +231,33 @@
   --border: rgba(255, 245, 235, 0.11);
   --input: rgba(255, 245, 235, 0.17);
   --ring: #e06d47;
-
   --store-section-tint: #191512;
   --store-sky-surface: #1c1714;
   --store-sky-soft: #221c18;
   --store-support: #27201c;
   --store-support-fg: #f6f1eb;
   --store-accent-hover: #eb805c;
-  --store-glass-bg: color-mix(in oklab, var(--background) 84%, transparent);
   --store-elevation-sm: 0 6px 20px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 0 0 1px var(--border);
   --store-elevation-md: 0 16px 36px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 0 0 1px var(--border);
-
   --admin-surface: var(--background);
   --admin-card: var(--card);
   --admin-card-hover: var(--secondary);
   --admin-well: color-mix(in oklab, var(--secondary) 90%, #ffffff 5%);
   --admin-shadow-xs: var(--store-elevation-sm);
   --admin-shadow-sm: var(--store-elevation-md);
-  --admin-shadow-md: var(--store-elevation-md);
   --admin-highlight-bg: color-mix(in oklab, var(--primary) 10%, var(--card));
   --admin-highlight-border: color-mix(in oklab, var(--primary) 28%, transparent);
   --admin-highlight-shadow: var(--store-elevation-sm);
   --admin-showcase-bg: var(--card);
   --sidebar: color-mix(in oklab, var(--background) 60%, var(--card));
-
   --hero-a: rgba(224, 109, 71, 0.16);
   --hero-b: rgba(217, 107, 56, 0.1);
   --hero-c: rgba(142, 41, 54, 0.12);
   --text-gradient-mid: #f59c7d;
-
   /* Brand Actions (Dark) */
   --destructive: oklch(0.7 0.19 22);
   --success: oklch(0.72 0.14 155);
   --whatsapp: oklch(0.72 0.17 150);
-
   /* Semantic Status & Tone Tokens — Dark */
   --tone-success-bg: rgba(6, 78, 59, 0.26);
   --tone-success-bg-soft: rgba(16, 185, 129, 0.15);
@@ -303,7 +273,6 @@
   --tone-success-solid-fg: #022c22;
   --tone-success-pill-bg: rgba(6, 78, 59, 0.4);
   --tone-success-pill-fg: #a7f3d0;
-
   --tone-warning-bg: rgba(120, 53, 15, 0.38);
   --tone-warning-bg-soft: rgba(69, 26, 3, 0.28);
   --tone-warning-border: rgba(146, 64, 14, 0.55);
@@ -312,7 +281,6 @@
   --tone-warning-icon: #fbbf24;
   --tone-warning-pill-bg: rgba(120, 53, 15, 0.4);
   --tone-warning-pill-fg: #fde68a;
-
   --tone-info-bg: rgba(8, 47, 73, 0.26);
   --tone-info-bg-soft: rgba(14, 165, 233, 0.18);
   --tone-info-border: rgba(12, 74, 110, 0.5);
@@ -322,7 +290,6 @@
   --tone-info-pill-bg: rgba(12, 74, 110, 0.4);
   --tone-info-pill-fg: #bae6fd;
   --tone-seo-link: #8ab4f8;
-
   --tone-exchange-bg: rgba(99, 102, 241, 0.14);
   --tone-exchange-border: rgba(99, 102, 241, 0.3);
   --tone-exchange-fg: #c7d2fe;
@@ -330,7 +297,6 @@
   --tone-exchange-icon: #a5b4fc;
   --tone-exchange-pill-bg: rgba(99, 102, 241, 0.22);
   --tone-exchange-pill-fg: #c7d2fe;
-
   --tone-shipping-bg: rgba(46, 16, 101, 0.22);
   --tone-shipping-bg-soft: rgba(167, 139, 250, 0.15);
   --tone-shipping-border: rgba(76, 29, 149, 0.5);
@@ -338,13 +304,11 @@
   --tone-shipping-icon: #c4b5fd;
   --tone-shipping-pill-bg: rgba(76, 29, 149, 0.4);
   --tone-shipping-pill-fg: #ddd6fe;
-
   --tone-refund-bg: rgba(67, 20, 7, 0.24);
   --tone-refund-border: rgba(124, 45, 18, 0.5);
   --tone-refund-fg: #fed7aa;
   --tone-refund-pill-bg: rgba(124, 45, 18, 0.4);
   --tone-refund-pill-fg: #fed7aa;
-
   --tone-danger-bg: rgba(127, 29, 29, 0.35);
   --tone-danger-bg-soft: rgba(251, 113, 133, 0.15);
   --tone-danger-border: rgba(185, 28, 28, 0.5);
@@ -354,12 +318,10 @@
   --tone-danger-solid-soft: #fda4af;
   --tone-danger-pill-bg: rgba(127, 29, 29, 0.4);
   --tone-danger-pill-fg: #fecaca;
-
   --tone-slate-bg: #1e293b;
   --tone-slate-fg: #e2e8f0;
   --tone-slate-soft-bg: #1e293b;
   --tone-slate-soft-fg: #cbd5e1;
-
   --tone-star: #fbbf24;
   --tone-star-soft: #fcd34d;
   --backdrop-scrim: rgba(0, 0, 0, 0.52);
@@ -373,7 +335,6 @@
   --highlight-solid: #ffffff;
   --shade-solid: #000000;
 }
-
 /* ============================================================================
  * PRESET 2: OBSIDIAN & VERMILION (Modern Editorial D2C)
  * ============================================================================ */
@@ -433,7 +394,6 @@
   --hero-b: rgba(56, 189, 248, 0.1);
   --hero-c: rgba(230, 79, 67, 0.08);
 }
-
 /* ============================================================================
  * PRESET 3: FOREST EMERALD (Organic Luxury)
  * ============================================================================ */
@@ -493,7 +453,6 @@
   --hero-b: rgba(16, 185, 129, 0.09);
   --hero-c: rgba(46, 168, 118, 0.07);
 }
-
 /* ============================================================================
  * PRESET 4: ROYAL INDIGO (Stripe-Grade Clarity)
  * ============================================================================ */
@@ -553,7 +512,6 @@
   --hero-b: rgba(56, 189, 248, 0.1);
   --hero-c: rgba(129, 140, 248, 0.09);
 }
-
 /* ============================================================================
  * PRESET 5: DEEP TEAL & SAND (Coastal Studio)
  * ============================================================================ */
@@ -613,7 +571,6 @@
   --hero-b: rgba(56, 189, 248, 0.09);
   --hero-c: rgba(34, 166, 179, 0.08);
 }
-
 /* ============================================================================
  * PRESET 6: BURGUNDY & CREAM (Heritage Boutique)
  * ============================================================================ */
@@ -673,7 +630,6 @@
   --hero-b: rgba(217, 107, 56, 0.09);
   --hero-c: rgba(217, 78, 103, 0.08);
 }
-
 /* ============================================================================
  * PRESET 7: MIDNIGHT COBALT (Crisp High-Trust Commerce)
  * ============================================================================ */
@@ -733,7 +689,6 @@
   --hero-b: rgba(56, 189, 248, 0.11);
   --hero-c: rgba(59, 130, 246, 0.08);
 }
-
 /* ============================================================================
  * PRESET 8: CHARCOAL GALLERY (Minimalist Luxury Monochrome)
  * ============================================================================ */

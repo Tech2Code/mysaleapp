@@ -30,7 +30,7 @@ async function AdminOrderDetails({ params }: Pick<PageProps<"/admin/orders/[id]"
   const autoCancelAt = isAwaitingPayment(order)
     ? paymentDeadline(order.createdAt, shop.unpaidOrderExpiryHours, order.updatedAt)
     : order.status === "pending" && order.paymentStatus === "submitted"
-      ? submittedDeadline(order.paymentSubmittedAt, shop.unpaidOrderExpiryHours)
+      ? submittedDeadline(order.paymentWindowStartedAt ?? order.paymentSubmittedAt, shop.unpaidOrderExpiryHours)
       : null
 
   return <AdminOrderView order={order} autoCancelAt={autoCancelAt} addressChanges={addressChanges} reverts={reverts} />

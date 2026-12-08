@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { REFERENCE_CHANGE_LIMIT } from "./types"
 import { SUBMITTED_EXPIRY_HOURS, describeHours, formatDeadline, paymentDeadline, submittedDeadline } from "./deadline"
 
 describe("submittedDeadline", () => {
@@ -11,7 +12,7 @@ describe("submittedDeadline", () => {
     expect(submittedDeadline("not a date", 24)).toBeNull()
   })
   it("stays in step with the SQL constant in expire_unpaid_orders (the source of truth)", () => {
-    const sql = readFileSync(join(process.cwd(), "supabase/migrations/0093_payment_flow_audit_fixes.sql"), "utf8")
+    const sql = readFileSync(join(process.cwd(), "supabase/migrations/0096_payment_reference_changes.sql"), "utf8")
     expect(sql).toContain(`v_submitted_hours  constant int := ${SUBMITTED_EXPIRY_HOURS};`)
   })
 })
@@ -44,5 +45,12 @@ describe("describeHours", () => {
 describe("formatDeadline", () => {
   it("renders in India time regardless of machine zone", () => {
     expect(formatDeadline(new Date("2026-11-06T11:11:00Z"))).toMatch(/6 Nov.*4:41\s?pm/i)
+  })
+})
+
+describe("REFERENCE_CHANGE_LIMIT", () => {
+  it("matches the limit enforced in SQL (submit_payment, migration 0096)", () => {
+    const sql = readFileSync(join(process.cwd(), "supabase/migrations/0096_payment_reference_changes.sql"), "utf8")
+    expect(sql).toContain(`jsonb_array_length(v_hist) >= ${REFERENCE_CHANGE_LIMIT}`)
   })
 })

@@ -1,19 +1,14 @@
 /* Section: Scrollable Segmented Shell & Arrows */
 .segmentedScrollShell { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; }
-.segmentedScrollShell .scrollArrowBtn { display: none; flex: none; width: 34px; height: 34px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); color: var(--foreground); place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: var(--store-elevation-sm); transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease, transform 160ms ease; }
-.segmentedScrollShell .scrollArrowBtn:hover:not(:disabled) { background-color: var(--secondary); border-color: color-mix(in oklab, var(--primary) 35%, var(--border)); color: var(--primary); }
-.segmentedScrollShell .scrollArrowBtn:active:not(:disabled) { transform: scale(0.95); }
-.segmentedScrollShell .scrollArrowBtn:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
-.segmentedScrollShell .scrollArrowBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.scrollArrowBtn { composes: scrollArrowBase from "./shared.module.css"; display: none; }
 .scrollArrowBtn .scrollArrowIcon { width: 16px; height: 16px; }
 /* Section: Segmented Tray Layouts */
 .segmentedTray { display: grid; gap: 2px; border-radius: var(--radiusControl); background-color: var(--card); border: 1px solid var(--border); padding: 3px; min-width: 0; }
 .segmentedTrayEqual { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
 .segmentedTrayScroll { display: flex; flex-wrap: nowrap; flex: 1 1 auto; width: 100%; align-items: center; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .segmentedTrayScroll::-webkit-scrollbar { display: none; }
-.segmentedTrayInline { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: auto; align-items: stretch; border-radius: var(--radiusControl); }
+.segmentedTrayInline { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: auto; align-items: stretch; }
 .segmentedTrayPill { border-radius: 9999px; }
-.segmentedTraySm { border-radius: var(--radiusControl); }
 /* Section: Segment Buttons */
 .segmentedTray .segmentBtn { display: inline-flex; height: 44px; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; border-radius: calc(var(--radiusControl) - 2px); border: 0; background: transparent; padding: 0 16px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
 .segmentedTray .segmentBtnScroll { flex: none; min-height: 44px; padding: 0 12px; font-size: 12px; line-height: 16px; gap: 6px; }
@@ -23,12 +18,10 @@
 .segmentedTray .segmentBtn:hover { background-color: var(--muted); color: var(--foreground); }
 .segmentedTray .segmentBtn:active { opacity: 0.9; }
 .segmentedTray .segmentBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.segmentedTray .segmentBtnCardActive, .segmentedTray .segmentBtnCardActive:hover { background-color: var(--primary); box-shadow: 0 2px 6px -1px color-mix(in oklab, var(--primary) 45%, transparent); font-weight: 700; color: var(--primary-foreground); }
-.segmentedTray .segmentBtnPrimaryActive, .segmentedTray .segmentBtnPrimaryActive:hover { background-color: var(--primary); box-shadow: 0 2px 6px -1px color-mix(in oklab, var(--primary) 45%, transparent); font-weight: 700; color: var(--primary-foreground); }
+.segmentedTray .segmentBtnCardActive, .segmentedTray .segmentBtnCardActive:hover, .segmentedTray .segmentBtnPrimaryActive, .segmentedTray .segmentBtnPrimaryActive:hover { background-color: var(--primary); box-shadow: 0 2px 6px -1px color-mix(in oklab, var(--primary) 45%, transparent); font-weight: 700; color: var(--primary-foreground); }
 .segmentBtn .segmentIcon { width: 14px; height: 14px; flex-shrink: 0; }
 .segmentBtn .segmentCount { display: inline-flex; height: 20px; min-width: 20px; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; padding: 0 6px; font-size: 11px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
-.segmentBtn .segmentCountPrimaryActive { background-color: var(--primary-foreground); color: var(--primary); box-shadow: 0 1px 2px var(--shadow-color-soft); }
-.segmentBtn .segmentCountCardActive { background-color: var(--primary-foreground); color: var(--primary); box-shadow: 0 1px 2px var(--shadow-color-soft); }
+.segmentBtn .segmentCountPrimaryActive, .segmentBtn .segmentCountCardActive { background-color: var(--primary-foreground); color: var(--primary); box-shadow: 0 1px 2px var(--shadow-color-soft); }
 .segmentBtn .segmentCountAttention { background-color: color-mix(in oklab, var(--tone-warning-solid) 20%, transparent); color: var(--tone-warning-fg-strong); box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone-warning-solid) 40%, transparent); }
 .segmentBtn .segmentCountDefault { background-color: var(--background); color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color-soft), 0 0 0 1px color-mix(in oklab, var(--border) 80%, transparent); }
 .segmentCount .attentionDot { width: 6px; height: 6px; border-radius: 9999px; background-color: var(--tone-warning-solid); }
@@ -50,7 +43,7 @@
 .underlineBtn .tabCountAttention { background-color: color-mix(in oklab, var(--tone-warning-solid) 20%, transparent); color: var(--tone-warning-fg-strong); }
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
-  .segmentedScrollShell .scrollArrowBtn { display: grid; }
+  .scrollArrowBtn { display: grid; }
   .segmentedTray .segmentBtn { height: 34px; }
   .segmentedTray .segmentBtnScroll { min-height: 0; height: 34px; padding: 0 13px; }
   .segmentedTray .segmentBtnSm { height: 30px; }

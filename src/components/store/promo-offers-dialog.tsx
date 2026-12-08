@@ -130,10 +130,10 @@ export function PromoOffersDialog({
                       </div>
                       <div className={styles.ticketDivider} aria-hidden />
                       <ul className={styles.termList}>
-                        <li>{offerMinimum(offer)}</li>
-                        {offer.description && <li>{offer.description}</li>}
+                        <li className={styles.termItem}>{offerMinimum(offer)}</li>
+                        {offer.description && <li className={styles.termItem}>{offer.description}</li>}
                         {validity && (
-                          <li className={styles.termValidity}>
+                          <li className={cn(styles.termItem, styles.termValidity)}>
                             <ClockIcon className={styles.termIcon} aria-hidden /> {validity}
                           </li>
                         )}

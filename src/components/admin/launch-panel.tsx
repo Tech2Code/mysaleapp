@@ -7,7 +7,7 @@ import { useCallback, useLayoutEffect, useState, useTransition } from "react"
 import { toast } from "sonner"
 import { TextField } from "@/components/form"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { CheckboxField } from "@/components/form"
 import { resetStoreData } from "@/features/settings/launch-actions"
 import { RESET_CONFIRM_WORD, RESET_SCOPE_INFO, RESET_SCOPES, type LaunchCounts, type ResetScope } from "@/features/settings/launch"
 import type { ChecklistItem } from "@/features/settings/launch-queries"
@@ -178,24 +178,21 @@ export function LaunchPanel({ counts, checklist, initialSection }: { counts: Lau
         <fieldset className={styles.scopeFieldset}>
           <legend className={styles.srOnly}>What to clear</legend>
           {RESET_SCOPES.map((s) => (
-            <label
+            <CheckboxField
               key={s}
-              className={cn(styles.scopeLabel, scopes.includes(s) && styles.scopeLabelSelected)}
-            >
-              <Checkbox
-                tone="destructive"
-                checked={scopes.includes(s)}
-                onChange={() => toggle(s)}
-                className={styles.scopeCheckbox}
-              />
-              <span className={styles.scopeContent}>
+              tone="destructive"
+              checked={scopes.includes(s)}
+              onChange={() => toggle(s)}
+              containerClassName={cn(styles.scopeCard, scopes.includes(s) && styles.scopeCardSelected)}
+              labelClassName={styles.scopeCardLabel}
+              label={
                 <span className={styles.scopeTop}>
                   <span className={styles.scopeName}>{RESET_SCOPE_INFO[s].label}</span>
                   <span className={styles.scopeCount}>Now: {COUNT_LABEL[s](counts)}</span>
                 </span>
-                <span className={styles.scopeDesc}>{RESET_SCOPE_INFO[s].description}</span>
-              </span>
-            </label>
+              }
+              description={RESET_SCOPE_INFO[s].description}
+            />
           ))}
         </fieldset>
 

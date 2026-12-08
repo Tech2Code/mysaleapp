@@ -48,7 +48,7 @@ export function FieldShell({
   children: ReactNode
 }) {
   return (
-    <div className={cn(styles.fieldShell, !hint && !noErrorSpace && styles.fieldShellWithSpace, className)}>
+    <div className={cn(styles.fieldShell, !hint && !noErrorSpace && styles.fieldShellWithSpace, hint && !noErrorSpace && styles.fieldShellWithHint, className)}>
       <Label htmlFor={id} className={cn(styles.fieldLabel, hideLabel && styles.srOnly)}>
         {label}
       </Label>

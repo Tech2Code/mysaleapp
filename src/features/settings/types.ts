@@ -86,8 +86,12 @@ export type StoreSettings = {
   themeCustom: CustomThemeColors | null
   /** Owner-uploaded logo (public storage URL) used for the favicon, app icons, share image and header mark. null = built-in glyph. */
   logoUrl: string | null
+  /** Optional owner-uploaded browser-tab icon. null = the tab icon is made from the logo / default files. */
+  faviconUrl: string | null
   /** Logo actually shown in the header etc.: the admin upload, else the offline default `/brand/logo.png`, else null (generated glyph). Read-only, not a form field. */
   brandLogoSrc: string | null
+  /** The offline default logo (`/brand/logo.png`) when public/brand has one, else null: what shows when nothing is uploaded. */
+  defaultLogoSrc: string | null
   /** True when `brandLogoSrc` is the finished-badge default (no extra frame around it). */
   brandLogoReady: boolean
 }

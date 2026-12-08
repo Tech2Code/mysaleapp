@@ -1,6 +1,6 @@
 "use client"
 
-import { BanIcon, CheckIcon, Loader2Icon, PencilIcon, RotateCcwIcon, SmartphoneIcon, WalletIcon, XIcon } from "lucide-react"
+import { BanIcon, CheckIcon, HistoryIcon, Loader2Icon, PencilIcon, RotateCcwIcon, SmartphoneIcon, WalletIcon, XIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 import { useForm, useWatch } from "react-hook-form"
@@ -105,6 +105,7 @@ export function PaymentControl({ order }: { order: PaymentOrder }) {
   // Paid and the order is closed: the amount / UTR / method are locked and the only thing left is a refund,
   // so the manual form turns into a small "Refund this payment" form (nothing to edit is shown).
   const refundOnly = isPaymentMoneyLocked(order) && order.paymentStatus === "paid"
+  const refChanges = order.paymentReferenceHistory ?? []
   const remainingToRefund = Math.max(0, Math.round(((order.paymentAmount ?? order.total) - Number(order.refundedAmount ?? 0)) * 100) / 100)
   const initialNoteParts = splitOtherPaymentNote(order.paymentMethod, order.paymentNote)
   const defaultFormValues: PaymentValues = {
@@ -321,9 +322,24 @@ export function PaymentControl({ order }: { order: PaymentOrder }) {
         <Fact label="UTR / reference">
           {order.paymentReference ? <CopyableReference value={order.paymentReference} /> : "—"}
         </Fact>
-        {order.paymentSubmittedAt && <Fact label="Customer submitted">{formatDateTime(order.paymentSubmittedAt)}</Fact>}
+        {order.paymentSubmittedAt && <Fact label={refChanges.length > 0 ? "Latest reference sent" : "Customer submitted"}>{formatDateTime(order.paymentSubmittedAt)}</Fact>}
         {order.paymentPaidAt && <Fact label="Marked paid">{formatDateTime(order.paymentPaidAt)}</Fact>}
       </dl>
+
+      {refChanges.length > 0 && (
+        <div role="note" className={styles.refChangeBox}>
+          <p className={styles.refChangeTitle}>
+            <HistoryIcon className={styles.iconMd} aria-hidden="true" /> Customer changed the reference {refChanges.length} time{refChanges.length === 1 ? "" : "s"} — verify the latest one
+          </p>
+          <ul className={styles.refChangeList}>
+            {refChanges.map((c) => (
+              <li key={c.changedAt}>
+                <CopyableReference value={c.reference} /> <span className={styles.refChangeMeta}>sent {c.submittedAt ? formatDateTime(c.submittedAt) : "earlier"} · replaced {formatDateTime(c.changedAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {order.status === "cancelled" && order.paymentStatus === "paid" && owedBack && (
         <div className={styles.owedRefundBox}>

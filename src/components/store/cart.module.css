@@ -61,9 +61,6 @@
 .drawerFooter .checkoutBtnDisabled { pointer-events: none; opacity: 0.5; }
 .checkoutBtn .checkoutArrow { width: 16px; height: 16px; transition: transform 180ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); }
 .drawerFooter .checkoutBtn:hover .checkoutArrow { transform: translateX(5px); }
-@media (prefers-reduced-motion: no-preference) {
-  .drawerFooter .checkoutBtn:hover .checkoutArrow { animation: arrowAnticipate 320ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards; }
-}
 .drawerFooter .viewFullCartLink { display: flex; min-height: 44px; align-items: center; justify-content: center; text-align: center; font-size: 14px; font-weight: 500; color: var(--muted-foreground); text-underline-offset: 4px; transition: color 150ms ease; }
 .drawerFooter .viewFullCartLink:hover { color: var(--foreground); text-decoration: underline; }
 /* Section: Full Cart Page View */
@@ -72,6 +69,15 @@
 .emptyIconCircle .emptyCartBagIcon { width: 32px; height: 32px; color: var(--primary); }
 .cartEmptyBox .emptyCartTitle { margin: 0; font-family: var(--font-heading); font-size: 24px; line-height: 30px; }
 .cartEmptyBox .emptyCartBtn { border-radius: var(--radiusControl); padding: 0 24px; }
+.cartEmptyBox .emptyPicks { width: 100%; max-width: 720px; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 20px; text-align: left; }
+.emptyPicks .emptyPicksTitle { margin: 0 0 12px 0; font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--foreground); }
+.emptyPicks .emptyPicksGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.emptyPicksGrid .emptyPickLink { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; color: var(--foreground); text-decoration: none; transition: transform 160ms ease; }
+.emptyPicksGrid .emptyPickLink:active { transform: scale(0.98); }
+.emptyPicksGrid .emptyPickLink:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.emptyPickLink .emptyPickThumb { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background-color: var(--muted); }
+.emptyPickLink .emptyPickName { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; line-height: 18px; font-weight: 500; }
+.emptyPickLink .emptyPickPrice { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--primary); }
 .cartLayoutGrid { display: grid; gap: 24px; }
 .cartLayoutGrid .cartItemsPanel { display: flex; flex-direction: column; gap: 12px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 12px; }
 .cartItemsPanel .panelHeaderRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -114,11 +120,9 @@
 .mobileCartTotalCol .mobileCartTotalLabel { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
 .mobileCartTotalCol .mobileCartTotalVal { font-family: var(--font-heading); font-size: 18px; line-height: 22px; font-weight: 700; color: var(--foreground); font-variant-numeric: tabular-nums; }
 .mobileCartBar .mobileCartCheckoutBtn { height: 44px; flex-shrink: 0; border-radius: var(--radiusControl); padding: 0 20px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 20px -6px color-mix(in oklab, var(--primary) 35%, transparent); }
-@media (prefers-reduced-motion: no-preference) {
-  .summarySidebar .proceedCheckoutBtn:hover .proceedArrow { animation: arrowAnticipate 320ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards; }
-}
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
+  .emptyPicks .emptyPicksGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mobileCartBar { display: none; }
   .cartLayoutGrid .summarySidebar { padding: 24px; }
   .summarySidebar .proceedCheckoutBtn { display: inline-flex; }
@@ -139,4 +143,8 @@
 @media (min-width: 1024px) {
   .cartLayoutGrid { grid-template-columns: 1fr 380px; gap: 32px; }
   .cartLayoutGrid .summarySidebar { position: sticky; top: calc(var(--store-header-h) + 20px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawerFooter .checkoutBtn:hover .checkoutArrow { animation: arrowAnticipate 320ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards; }
+  .summarySidebar .proceedCheckoutBtn:hover .proceedArrow { animation: arrowAnticipate 320ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards; }
 }

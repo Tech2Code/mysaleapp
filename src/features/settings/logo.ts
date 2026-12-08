@@ -48,6 +48,11 @@ export type BrandLogo = {
   version: string
 }
 
+/** Cache-busting token for the tab-icon URL: changes when a favicon is uploaded, replaced or removed. */
+export function faviconVersion(faviconUrl: string | null): string {
+  return faviconUrl ? `f${faviconUrl.slice(-14, -5)}` : ""
+}
+
 /** Pure priority rule: admin upload, then public/brand files, then the generated glyph. */
 export function pickBrandLogo(adminUrl: string | null, files: DefaultBrandFiles): BrandLogo {
   if (adminUrl) {

@@ -24,6 +24,7 @@
 .authBadgeSuccess { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--success) 24%, transparent); background-color: color-mix(in oklab, var(--success) 12%, transparent); padding: 4px 12px; font-size: 11px; font-weight: 600; color: var(--success); }
 .authCardBox .loginHeading { margin: 16px 0 0 0; font-family: var(--font-heading); font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.5px; color: var(--foreground); }
 .authCardBox .authDescription { margin: 6px 0 0 0; font-size: 14px; line-height: 21px; color: var(--muted-foreground); }
+.authCardBox .authTitle + .authDescription { margin-bottom: 20px; }
 .loginFormColumn .loginFooterNote { margin: 0 auto; width: 100%; max-width: 448px; text-align: center; font-size: 12px; color: var(--muted-foreground); }
 .loginPage .loginShowcaseAside { position: relative; display: none; overflow: hidden; border-right: 1px solid var(--border); padding: 44px 48px; }
 .loginShowcaseAside .showcaseTopBar { margin: 0 auto; display: flex; width: 100%; max-width: 520px; align-items: center; justify-content: space-between; gap: 12px; }
@@ -43,9 +44,9 @@
 .showcaseFeatureCard .featureTextCol { min-width: 0; flex: 1 1 0%; }
 .featureTextCol .featureTitleRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .featureTitleRow .featureCardTitle { margin: 0; font-size: 14px; font-weight: 600; color: var(--foreground); }
-.featureTitleRow .featureTagSky { border-radius: 9999px; background-color: var(--tone-info-bg-soft); padding: 2px 8px; font-size: 10px; font-weight: 600; color: var(--tone-info-icon); }
-.featureTitleRow .featureTagEmerald { border-radius: 9999px; background-color: var(--tone-success-bg-soft); padding: 2px 8px; font-size: 10px; font-weight: 600; color: var(--tone-success-fg-strong); }
-.featureTitleRow .featureTagAmber { border-radius: 9999px; background-color: color-mix(in oklab, var(--tone-warning-solid) 14%, transparent); padding: 2px 8px; font-size: 10px; font-weight: 600; color: var(--tone-warning-icon); }
+.featureTitleRow .featureTagSky { border-radius: 9999px; background-color: var(--tone-info-bg-soft); padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--tone-info-icon); }
+.featureTitleRow .featureTagEmerald { border-radius: 9999px; background-color: var(--tone-success-bg-soft); padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--tone-success-fg-strong); }
+.featureTitleRow .featureTagAmber { border-radius: 9999px; background-color: color-mix(in oklab, var(--tone-warning-solid) 14%, transparent); padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--tone-warning-icon); }
 .featureTextCol .featureCardBody { margin: 4px 0 0 0; font-size: 12.5px; line-height: 19px; color: var(--muted-foreground); }
 .loginShowcaseAside .showcaseFooterBar { margin: 0 auto; display: flex; width: 100%; max-width: 520px; flex-wrap: wrap; align-items: center; gap: 20px; border-top: 1px solid color-mix(in oklab, var(--border) 75%, transparent); padding-top: 18px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
 .showcaseFooterBar .showcaseTrustItem { display: inline-flex; align-items: center; gap: 6px; }
@@ -57,7 +58,7 @@
 .authCardBox .authTitle { margin: 24px 0 0 0; font-family: var(--font-heading); font-size: 24px; font-weight: 600; letter-spacing: -0.4px; color: var(--foreground); }
 .authCardBox .backSignInLink { margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 14px; font-weight: 500; color: var(--muted-foreground); transition: color 150ms ease; }
 .authCardBox .backSignInLink:hover { color: var(--foreground); }
-.authFormSkeleton { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+.authFormSkeleton { display: flex; flex-direction: column; gap: 16px; }
 .authFormSkeleton .authFormSkeletonField { height: 44px; border-radius: 12px; }
 /* Section: Auth & Password Reset Forms */
 .authFormStack { display: flex; flex-direction: column; gap: 8px; }
@@ -85,10 +86,6 @@
 .navGroupBlock .navGroupTitle { margin: 0; padding: 0 10px 4px 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: color-mix(in oklab, var(--muted-foreground) 75%, transparent); text-transform: uppercase; }
 .navGroupBlock .navGroupDivider { margin: 8px auto; height: 1px; width: 24px; background-color: var(--border); }
 .navGroupBlock .navItemLink { position: relative; display: flex; height: 38px; align-items: center; border-radius: 8px; font-size: 13px; line-height: 1; transition: background-color 150ms ease, color 150ms ease; }
-@media (pointer: coarse) {
-  .navGroupBlock .navItemLink { height: 44px; }
-  .sidebarFooter .footerStoreLink, .sidebarFooter .footerSignOutBtn { height: 44px; }
-}
 .navGroupBlock .navItemExpanded { gap: 10px; padding: 0 10px; }
 .navGroupBlock .navItemCollapsed { justify-content: center; padding: 0; }
 .navGroupBlock .navItemActive { background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent), 0 2px 4px -1px var(--shadow-color); font-weight: 600; color: var(--foreground); }
@@ -101,10 +98,9 @@
 .navItemLink .navItemLabel { flex: 1 1 0%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
 @keyframes ordersBadgePop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .ordersBadgePulse { animation: ordersBadgePop 600ms cubic-bezier(0.22, 1, 0.36, 1) 2; }
-@media (prefers-reduced-motion: reduce) { .ordersBadgePulse { animation: none; } }
 .navItemLink .navBadgeCollapsed { position: absolute; top: -4px; right: -4px; transform: scale(0.75); }
 .topbarBreadcrumb { display: none; align-items: center; gap: 8px; font-size: 14px; }
-.topbarBreadcrumb .breadcrumbGroup { font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
+.topbarBreadcrumb .breadcrumbGroup, .pinVerifyHeaderRow .verifyMutedLabel { font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
 .topbarBreadcrumb .breadcrumbSlash { color: color-mix(in oklab, var(--muted-foreground) 40%, transparent); }
 .topbarBreadcrumb .breadcrumbPage { font-size: 13px; font-weight: 600; color: var(--foreground); }
 .sidebarBody { display: flex; height: 100%; flex-direction: column; gap: 16px; overflow-y: auto; }
@@ -126,9 +122,9 @@
 .sidebarBody .quickJumpTrigger:hover { background-color: var(--muted); color: var(--foreground); }
 .sidebarBody .quickJumpExpanded { justify-content: space-between; gap: 8px; padding: 0 10px; }
 .sidebarBody .quickJumpCollapsed { justify-content: center; padding: 0; }
-.quickJumpTrigger .quickJumpLeft { display: flex; align-items: center; gap: 8px; }
+.quickJumpTrigger .quickJumpLeft, .pinStatusBar .pinStatusLeft, .chartHeaderRow .chartControlsRow { display: flex; align-items: center; gap: 8px; }
 .quickJumpTrigger .quickJumpKbd { display: inline-flex; align-items: center; gap: 2px; border-radius: 4px; border: 1px solid var(--border); background-color: var(--background); padding: 2px 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--muted-foreground); }
-.sidebarBody .sidebarNav { display: flex; flex-direction: column; gap: 16px; }
+.sidebarBody .sidebarNav, .formStack4, .rangeShell { display: flex; flex-direction: column; gap: 16px; }
 .sidebarBody .sidebarFooter { margin-top: auto; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); padding-top: 12px; }
 .sidebarFooter .footerStoreLink { display: flex; height: 36px; align-items: center; border-radius: 8px; font-size: 13px; line-height: 1; font-weight: 500; color: var(--muted-foreground); transition: background-color 150ms ease, color 150ms ease; }
 .sidebarFooter .footerStoreLink:hover { background-color: color-mix(in oklab, var(--muted) 60%, transparent); color: var(--foreground); }
@@ -145,10 +141,9 @@
 .mobileDrawerSheet { width: 272px; background-color: var(--card); padding: 0; }
 .adminTopbar .mobileLogoWrap { min-width: 0; flex: 1 1 0%; }
 .adminTopbar .topbarRightActions { margin-left: auto; display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
-.topbarRightActions .topbarSearchBtn { position: relative; width: 40px; height: 40px; border-radius: var(--radiusControl); color: var(--muted-foreground); }
+.topbarRightActions .topbarSearchBtn, .topbarRightActions .topbarLockBtn { position: relative; width: 40px; height: 40px; border-radius: var(--radiusControl); color: var(--muted-foreground); }
 .topbarRightActions .topbarSearchBtn::after { content: ""; position: absolute; inset: -4px; }
 .topbarRightActions .topbarSearchBtn:hover { color: var(--foreground); }
-.topbarRightActions .topbarLockBtn { position: relative; width: 40px; height: 40px; border-radius: var(--radiusControl); color: var(--muted-foreground); }
 .topbarRightActions .topbarLockBtn::after { content: ""; position: absolute; inset: -4px; }
 .topbarRightActions .topbarLockBtn:hover { color: var(--foreground); }
 .topbarRightActions .topbarThemeToggle { display: none; }
@@ -184,7 +179,7 @@
 .pinDialogForm { display: flex; flex-direction: column; }
 .pinDialogForm .pinHeaderRow { display: flex; align-items: center; gap: 8px; color: var(--primary); }
 .pinDialogForm .twoColGrid3 { display: grid; gap: 12px; }
-.pinDialogForm .emailHighlight { font-weight: 500; color: var(--foreground); }
+.pinDialogForm .emailHighlight, .pinStatusLeft .fontMedium, .disableConfirmText .confirmHighlight { font-weight: 500; color: var(--foreground); }
 .pinDialogForm .forgotPinRow { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
 .pinDialogForm .pinFieldset { display: flex; flex-direction: column; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .pinDialogForm .pinFieldset:disabled { opacity: 0.7; }
@@ -199,7 +194,7 @@
 .headerTextCol .headerEyebrow { margin: 0 0 2px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: var(--primary); text-transform: uppercase; }
 .headerTextCol .headerTitle { margin: 0; font-family: var(--font-heading); font-size: 24px; font-weight: 600; letter-spacing: -0.4px; text-wrap: balance; color: var(--foreground); }
 .headerTextCol .headerDesc { margin: 4px 0 0 0; font-size: 12px; color: var(--muted-foreground); text-wrap: pretty; }
-.pageHeader .headerActionsRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pageHeader .headerActionsRow, .flexWrapGap2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .backNavRow { margin-bottom: 12px; }
 .backNavRow .backNavLink { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); transition: color 150ms ease; }
 .backNavRow .backNavLink:hover { color: var(--foreground); }
@@ -216,7 +211,6 @@
 .accountCard .accountCardBody { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
 .formStack2 { display: flex; flex-direction: column; gap: 8px; }
 .formStack3 { display: flex; flex-direction: column; gap: 12px; }
-.formStack4 { display: flex; flex-direction: column; gap: 16px; }
 .twoColFormGrid { display: grid; column-gap: 16px; row-gap: 8px; }
 .signedInLine { margin: 0; font-size: 14px; overflow-wrap: anywhere; color: var(--foreground); }
 .signedInLine .fontSemibold { font-weight: 600; }
@@ -228,16 +222,11 @@
 .statusBanner .bannerIconError { color: var(--destructive); }
 .statusBanner .fontSemibold { font-weight: 600; }
 .pinStatusBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-radius: 12px; background-color: color-mix(in oklab, var(--muted) 50%, transparent); padding: 10px 14px; font-size: 14px; }
-.pinStatusBar .pinStatusLeft { display: flex; align-items: center; gap: 8px; }
 .pinStatusLeft .iconPrimary16 { width: 16px; height: 16px; flex-shrink: 0; color: var(--primary); }
 .pinStatusLeft .iconMuted16 { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-foreground); }
-.pinStatusLeft .fontMedium { font-weight: 500; color: var(--foreground); }
-.flexWrapGap2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pinVerifyHeaderRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.pinVerifyHeaderRow .verifyMutedLabel { font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
 .disableConfirmBox { display: flex; flex-direction: column; gap: 12px; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 5%, transparent); padding: 14px; }
 .disableConfirmBox .disableConfirmText { margin: 0; font-size: 12px; color: var(--muted-foreground); }
-.disableConfirmText .confirmHighlight { font-weight: 500; color: var(--foreground); }
 /* Section: Sticky Save Bar */
 .stickySaveBar { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--border); padding: 10px 12px; box-shadow: 0 10px 15px -3px var(--shadow-color); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .stickySaveBar .saveStatusText { margin: 0; display: flex; flex: 1 1 160px; min-width: 0; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
@@ -256,10 +245,9 @@
 .chartSummaryDl .metricTotalDd { margin: 0; font-family: var(--font-heading); font-size: 20px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
 .chartSummaryDl .metricSubDd { margin: 0; font-size: 16px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
 .metricSubDd .peakLabelSpan { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
-.chartHeaderRow .chartControlsRow { display: flex; align-items: center; gap: 8px; }
 .salesChartWrap .emptyChartBox { display: grid; flex: 1 1 0%; min-height: 224px; place-items: center; border-radius: 12px; border: 1px dashed var(--border); font-size: 12px; color: var(--muted-foreground); }
 .salesChartWrap .chartPlotFlex { display: flex; flex: 1 1 0%; gap: 8px; }
-.chartPlotFlex .yAxisCol { position: relative; margin-bottom: 24px; min-height: 224px; width: 44px; flex-shrink: 0; text-align: right; font-family: var(--font-mono); font-size: 10px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.chartPlotFlex .yAxisCol { position: relative; margin-bottom: 24px; min-height: 224px; width: 44px; flex-shrink: 0; text-align: right; font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .yAxisCol .yAxisTick { position: absolute; right: 0; transform: translateY(-50%); line-height: 1; }
 .chartPlotFlex .plotMainCol { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; }
 .plotMainCol .plotCanvas { position: relative; flex: 1 1 0%; min-height: 224px; border-radius: 8px; outline: none; }
@@ -282,13 +270,12 @@
 .chartTooltip .tooltipLabel { margin: 0; font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
 .chartTooltip .tooltipValue { margin: 0; font-family: var(--font-mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--foreground); }
 .chartTooltip .tooltipSub { margin: 0; font-size: 11px; color: var(--muted-foreground); }
-.plotMainCol .xAxisRow { margin-top: 8px; display: flex; height: 16px; flex-shrink: 0; gap: 4px; font-size: 10px; color: var(--muted-foreground); }
+.plotMainCol .xAxisRow { margin-top: 8px; display: flex; height: 16px; flex-shrink: 0; gap: 4px; font-size: 11px; color: var(--muted-foreground); }
 .xAxisRow .xAxisCell { position: relative; min-width: 0; flex: 1 1 0%; }
 .xAxisCell .xAxisLabel { position: absolute; left: 0; white-space: nowrap; }
-.plotMainCol .xAxisAreaRow { position: relative; margin-top: 8px; height: 16px; flex-shrink: 0; font-size: 10px; color: var(--muted-foreground); }
+.plotMainCol .xAxisAreaRow { position: relative; margin-top: 8px; height: 16px; flex-shrink: 0; font-size: 11px; color: var(--muted-foreground); }
 .xAxisAreaRow .xAxisAreaLabel { position: absolute; top: 0; white-space: nowrap; line-height: 16px; }
 /* Section: Dashboard Range Picker */
-.rangeShell { display: flex; flex-direction: column; gap: 16px; }
 .rangeShell .rangeControlsCard { display: flex; flex-direction: column; gap: 12px; border-radius: 12px; border: 1px solid var(--border); padding: 12px; }
 .rangeControlsCard .showingText { margin: 0; display: flex; min-width: 0; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; }
 .showingText .calendarIcon { width: 16px; height: 16px; flex-shrink: 0; color: var(--primary); }
@@ -437,7 +424,7 @@
   .accountDropdown .mobileOnlySep { display: none; }
   .accountDropdown .mobileThemeSection { display: none; }
   .pinDialogContent { max-width: 448px; }
-  .pinDialogForm .twoColGrid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pinDialogForm .twoColGrid3, .twoColFormGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pinDialogFooter { justify-content: space-between; }
   .pageHeader { flex-direction: row; align-items: flex-end; justify-content: space-between; }
   .headerTextCol .headerTitle { font-size: 26px; }
@@ -447,7 +434,6 @@
   .cardHeaderTitleCol .cardTitle { font-size: 17px; }
   .cardHeaderTitleCol .cardDesc { font-size: 14px; }
   .accountCard .accountCardBody { gap: 20px; padding: 24px; }
-  .twoColFormGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stickySaveBar { flex-wrap: nowrap; padding-left: 16px; padding-right: 16px; }
   .stickySaveBar .saveStatusText { font-size: 14px; }
   .saveActionsGroup .cancelBtn, .saveActionsGroup .saveBtn { min-height: var(--controlHSm); height: var(--controlHSm); }
@@ -463,14 +449,11 @@
   .headerCtaRow .addProductBtn { width: auto; height: var(--controlHSm); padding: 0 16px; }
   .greetingCol .greetingHeading { font-size: 30px; }
   .dashboardHeader .headerCtaRow { flex-shrink: 0; }
-  .dashboardCard .dashboardCardHeader { padding-left: 20px; padding-right: 20px; }
+  .dashboardCard .dashboardCardHeader, .queueGroupSection .queueGroupHeading, .queueGroupUl .queueItemLink, .lowStockRowLink { padding-left: 20px; padding-right: 20px; }
   .dashboardCard .dashboardCardBody { padding: 20px; }
   .kpiCard .kpiBody { padding: 20px 20px 4px 20px; }
   .kpiBody .kpiValueText { font-size: 28px; }
   .bleedListWrap { margin: -20px; }
-  .queueGroupSection .queueGroupHeading { padding-left: 20px; padding-right: 20px; }
-  .queueGroupUl .queueItemLink { padding-left: 20px; padding-right: 20px; }
-  .lowStockRowLink { padding-left: 20px; padding-right: 20px; }
   .kpiStaggerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .kpiStaggerGrid .kpiHeroItem { grid-column: span 1 / span 1; }
   .recentOrderLink { grid-template-columns: auto 1fr auto; padding-left: 20px; padding-right: 20px; }
@@ -504,3 +487,11 @@
   .bentoCol5 { grid-column: span 5 / span 5; }
   .bentoCol7 { grid-column: span 7 / span 7; }
 }
+@media (pointer: coarse) {
+  .navGroupBlock .navItemLink { height: 44px; }
+  .sidebarFooter .footerStoreLink, .sidebarFooter .footerSignOutBtn { height: 44px; }
+  .sidebarBody .quickJumpTrigger { height: 44px; }
+  .textPrimaryLinkBtn { display: inline-flex; min-height: 44px; align-items: center; }
+  .sidebarHeaderBar .collapseRailBtn, .sidebarBody .expandRailBtn { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .ordersBadgePulse { animation: none; } }

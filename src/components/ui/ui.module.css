@@ -7,13 +7,13 @@
 @keyframes uiSheetInLeft { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @keyframes uiSheetInBottom { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes uiSheetInTop { from { transform: translateY(-100%); } to { transform: translateY(0); } }
-:where(.btnBase) { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: var(--radiusControl, 10px); border: 1px solid transparent; background-clip: padding-box; font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; outline: none; user-select: none; transition: background-color 150ms var(--ease-snappy, cubic-bezier(0.2, 0, 0, 1)), color 150ms var(--ease-snappy, cubic-bezier(0.2, 0, 0, 1)), border-color 150ms var(--ease-snappy, cubic-bezier(0.2, 0, 0, 1)), box-shadow 180ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), transform 140ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); }
+:where(.btnBase) { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: var(--radiusControl, 10px); border: 1px solid transparent; background-clip: padding-box; font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; outline: none; user-select: none; transition: background-color 150ms var(--ease-snappy, cubic-bezier(0.2, 0, 0, 1)), color 150ms var(--ease-snappy, cubic-bezier(0.2, 0, 0, 1)), border-color 150ms var(--ease-snappy, cubic-bezier(0.2, 0, 0, 1)), box-shadow 180ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), transform 140ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); }
 .btnBase:focus-visible { border-color: var(--ring); box-shadow: var(--focusRing, 0 0 0 3px color-mix(in oklab, var(--ring) 32%, transparent)); }
 .btnBase:active:not(:disabled):not([aria-haspopup]) { transform: scale(0.97, 0.94); }
 .btnBase:disabled, .btnBase[data-disabled] { pointer-events: none; opacity: 0.5; }
 :where(.btnBase) svg { pointer-events: none; flex-shrink: 0; width: 16px; height: 16px; }
 :where(.btnPrimary) { background-color: var(--primary); color: var(--primary-foreground); box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--primary) 38%, transparent); }
-:where(.btnPrimary):hover:not(:disabled) { background-color: var(--store-accent-hover, color-mix(in oklab, var(--primary) 88%, black)); transform: translateY(-1px); box-shadow: 0 8px 20px -4px color-mix(in oklab, var(--primary) 48%, transparent); }
+:where(.btnPrimary):hover:not(:disabled) { background-color: var(--store-accent-hover, color-mix(in oklab, var(--primary) 88%, var(--shade-solid))); transform: translateY(-1px); box-shadow: 0 8px 20px -4px color-mix(in oklab, var(--primary) 48%, transparent); }
 :where(.btnOutline) { border-color: var(--input); background-color: var(--card); color: var(--foreground); box-shadow: var(--store-elevation-sm); }
 :where(.btnOutline):hover:not(:disabled), :where(.btnOutline)[aria-expanded="true"] { background-color: var(--card); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); color: var(--foreground); transform: translateY(-1px); box-shadow: var(--store-elevation-md); }
 :global(.dark) :where(.btnOutline) { border-color: var(--input); background-color: color-mix(in oklab, var(--secondary) 72%, transparent); }
@@ -25,13 +25,13 @@
 :where(.btnSoft) { background-color: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--primary); border-color: color-mix(in oklab, var(--primary) 22%, transparent); }
 :where(.btnSoft):hover:not(:disabled) { background-color: color-mix(in oklab, var(--primary) 18%, transparent); border-color: color-mix(in oklab, var(--primary) 36%, transparent); transform: translateY(-1px); }
 :where(.btnDestructive) { background-color: var(--destructive-solid); color: var(--on-solid); box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--destructive) 36%, transparent); }
-:where(.btnDestructive):hover:not(:disabled) { background-color: color-mix(in oklab, var(--destructive-solid) 86%, black); transform: translateY(-1px); box-shadow: 0 8px 18px -4px color-mix(in oklab, var(--destructive) 46%, transparent); }
+:where(.btnDestructive):hover:not(:disabled) { background-color: color-mix(in oklab, var(--destructive-solid) 86%, var(--shade-solid)); transform: translateY(-1px); box-shadow: 0 8px 18px -4px color-mix(in oklab, var(--destructive) 46%, transparent); }
 :where(.btnDestructiveOutline) { border-color: color-mix(in oklab, var(--destructive) 42%, transparent); background-color: transparent; color: var(--destructive); }
 :where(.btnDestructiveOutline):hover:not(:disabled) { border-color: color-mix(in oklab, var(--destructive) 65%, transparent); background-color: color-mix(in oklab, var(--destructive) 10%, transparent); transform: translateY(-1px); }
 :where(.btnSuccess) { background-color: var(--btn-success); color: var(--btn-success-fg); box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--btn-success) 34%, transparent); }
 :where(.btnSuccess):hover:not(:disabled) { background-color: var(--btn-success-hover); transform: translateY(-1px); box-shadow: 0 8px 18px -4px color-mix(in oklab, var(--btn-success) 44%, transparent); }
 :where(.btnWhatsapp) { background-color: var(--whatsapp-solid); color: var(--on-solid); box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--whatsapp) 34%, transparent); }
-:where(.btnWhatsapp):hover:not(:disabled) { background-color: color-mix(in oklab, var(--whatsapp-solid) 88%, black); transform: translateY(-1px); box-shadow: 0 10px 22px -4px color-mix(in oklab, var(--whatsapp) 44%, transparent); }
+:where(.btnWhatsapp):hover:not(:disabled) { background-color: color-mix(in oklab, var(--whatsapp-solid) 88%, var(--shade-solid)); transform: translateY(-1px); box-shadow: 0 10px 22px -4px color-mix(in oklab, var(--whatsapp) 44%, transparent); }
 :where(.btnLink) { height: auto; padding: 0; border-radius: 4px; background-color: transparent; color: var(--primary); font-weight: 600; text-underline-offset: 4px; }
 :where(.btnLink):hover:not(:disabled) { text-decoration: underline; }
 :where(.btnSizeDefault) { height: var(--btnDefaultH, 40px); gap: 8px; padding-left: var(--btnDefaultPx, 16px); padding-right: var(--btnDefaultPx, 16px); }
@@ -49,8 +49,7 @@
 :where(.btnSizeIconSm) { width: var(--controlHSm, 36px); height: var(--controlHSm, 36px); border-radius: var(--radiusControlSm, 8px); padding: 0; }
 :where(.btnSizeIconLg) { width: var(--controlHLg, 44px); height: var(--controlHLg, 44px); border-radius: var(--radiusControl, 12px); padding: 0; }
 .btnFull { width: 100%; }
-.btnPill { border-radius: var(--radiusPill, 9999px); }
-.btnCircle { border-radius: var(--radiusPill, 9999px); }
+.btnPill, .btnCircle { border-radius: var(--radiusPill, 9999px); }
 /* Section: Input, Textarea, Label, Separator & Switch (Crisp White Control Surface) */
 :where(.inputField) { height: var(--btnDefaultH, 40px); width: 100%; min-width: 0; border-radius: var(--radiusControl, 10px); border: 1px solid var(--input); background-color: var(--card); padding: 6px 12px; font-size: 16px; color: var(--foreground); text-overflow: ellipsis; box-shadow: 0 1px 2px var(--shadow-color-soft); outline: none; transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
 :where(.inputField):hover:not(:disabled):not(:focus-visible) { border-color: color-mix(in oklab, var(--foreground) 24%, transparent); }
@@ -110,7 +109,7 @@
 .dialogPopup .cornerCloseBtn { position: absolute; top: 8px; right: 8px; }
 .dialogPopup .cornerCloseBtn::after { content: ""; position: absolute; inset: -4px; }
 :where(.dialogHeader) { display: flex; flex-shrink: 0; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--border); background-color: var(--card); padding: 14px 16px; box-shadow: 0 1px 2px var(--shadow-color-soft); }
-:where(.dialogHeaderMobileFull) { background-color: var(--card); padding: max(14px, env(safe-area-inset-top)) 16px 14px 16px; }
+:where(.dialogHeaderMobileFull) { padding: max(14px, env(safe-area-inset-top)) 16px 14px 16px; }
 .dialogHeader .dialogHeaderTopRow { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; }
 .dialogHeaderTopRow .mobileBackBtn { position: relative; display: inline-grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border-radius: var(--radiusPill, 9999px); border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); }
 .dialogHeaderTopRow .mobileBackBtn::after { content: ""; position: absolute; inset: -4px; }
@@ -204,7 +203,7 @@
   :where(.dialogPopupMobileFull) { inset: auto; top: 50%; left: 50%; translate: -50% -50%; width: calc(100% - 32px); height: auto; max-height: min(90dvh, 850px); max-width: 384px; border-radius: var(--radiusModal, 20px); box-shadow: 0 28px 60px -12px var(--shadow-color-strong), 0 0 0 1px var(--border); animation: uiDialogZoomIn 240ms cubic-bezier(0.22, 1, 0.36, 1); }
   .dialogPopupMobileFull[data-starting-style], .dialogPopupMobileFull[data-ending-style] { opacity: 0; transform: scale(0.95) translateY(8px); }
   :where(.dialogHeader) { padding: 16px 20px; }
-  :where(.dialogHeaderMobileFull) { background-color: var(--card); padding: 16px 20px; }
+  :where(.dialogHeaderMobileFull) { padding: 16px 20px; }
   .dialogHeaderTopRow .mobileBackBtn { display: none; }
   .dialogHeaderTopRow .headerCloseHiddenMobile { display: inline-grid; }
   :where(.dialogBodyMobileFull) { padding: 16px 20px; }
@@ -214,13 +213,15 @@
   :where(.dialogTitle) { font-size: 18px; line-height: 24px; }
   :where(.dialogDescription) { font-size: 13.5px; line-height: 19px; }
   :where(.sheetPopup[data-side="right"]), :where(.sheetPopup[data-side="left"]) { max-width: 384px; }
-}
-@media (min-width: 640px) {
   /* Section: Right-docked drawer (filter panels), placed after the centered-dialog rules so it wins */
   .dialogPopupDrawer { inset: 0 0 0 auto; translate: none; width: 440px; max-width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; border-left: 1px solid var(--border); box-shadow: -24px 0 48px -12px var(--shadow-color-strong); animation: uiSheetInRight 280ms cubic-bezier(0.22, 1, 0.36, 1); transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
   .dialogPopupDrawer[data-starting-style], .dialogPopupDrawer[data-ending-style] { opacity: 1; transform: translateX(100%); }
 }
 @media (pointer: coarse) {
+  /* Section: 44px touch targets for compact buttons (visual size unchanged) */
+  :where(.btnSizeIcon, .btnSizeIconSm, .btnSizeSm)::after { content: ""; position: absolute; inset: -4px; }
+  :where(.btnSizeIconXs, .btnSizeXs)::after { content: ""; position: absolute; inset: -8px; }
+  :where(.btnSizeIcon)::after { inset: -2px; }
   .menuItem { min-height: 44px; padding: 8px 10px; }
 }
 @media (min-width: 768px) {

@@ -120,7 +120,7 @@
 .reviewSummaryRow .reviewSummaryVal { margin: 0; font-weight: 600; color: var(--foreground); }
 .pickupSummarySection .pickupSummaryTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .pickupSummaryTop .pickupSummaryHeading { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--foreground); }
-.pickupSummaryHeading .pinSvg { width: 16px; height: 16px; color: var(--primary); }
+.pickupSummaryHeading .pinSvg, .refundDestHeading .pinSvg { width: 16px; height: 16px; color: var(--primary); }
 .pickupSummaryTop .pickupActionBtns { display: flex; align-items: center; gap: 8px; }
 .pickupActionBtns .pencilSvg { width: 12px; height: 12px; }
 .pickupSummarySection .pickupSummaryInnerCard { border-radius: 12px; border: 1px solid var(--border); background-color: var(--card); padding: 12px; font-size: 12px; }

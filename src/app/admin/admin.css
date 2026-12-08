@@ -1,113 +1,22 @@
-/* Kalakriti Admin Design System — Borderless Tonal Layering & Specular Elevation
- * All Admin color variables live in `src/styles/theme.css`. */
-
-[data-slot="admin-layout"] {
-  background-color: var(--admin-surface);
-}
-
-[data-slot="admin-layout"] .adminCard {
-  background-color: var(--admin-card);
-  border-color: var(--admin-border);
-  border-radius: var(--radiusCard);
-  box-shadow: var(--admin-shadow-xs);
-}
-
-[data-slot="admin-layout"] .adminCardInteractive {
-  background-color: var(--admin-card);
-  border-color: var(--admin-border);
-  border-radius: var(--radiusCard);
-  box-shadow: var(--admin-shadow-xs);
-  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease, border-color 160ms ease;
-}
-
-[data-slot="admin-layout"] .adminCardInteractive:hover {
-  border-color: var(--admin-border-strong);
-  box-shadow: var(--admin-shadow-sm);
-}
-
-/* Single scroll container for admin tables so sticky <thead> stays pinned and scrollbars stay ultra-minimalistic. */
-[data-slot="admin-layout"] [data-slot="table-container"] {
-  max-height: min(70vh, 720px);
-  overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--admin-scrollbar) transparent;
-}
-
-[data-slot="admin-layout"] [data-slot="table-container"]::-webkit-scrollbar {
-  width: 3px;
-  height: 3px;
-}
-
-[data-slot="admin-layout"] [data-slot="table-container"]::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-[data-slot="admin-layout"] [data-slot="table-container"]::-webkit-scrollbar-thumb {
-  background-color: var(--admin-scrollbar);
-  border-radius: 9999px;
-}
-
-[data-slot="admin-layout"] [data-slot="table-container"]::-webkit-scrollbar-thumb:hover {
-  background-color: var(--admin-scrollbar-hover);
-}
-
-[data-slot="admin-layout"] .adminHighlightCard {
-  background: var(--admin-highlight-bg);
-  border-color: var(--admin-highlight-border);
-  color: var(--admin-highlight-fg);
-  box-shadow: var(--admin-highlight-shadow);
-}
-
-[data-slot="admin-layout"] .adminAuthShowcase {
-  background: var(--admin-showcase-bg);
-}
-
-@keyframes adminBarGrow {
-  from {
-    transform: scaleY(0);
-    opacity: 0.35;
-  }
-  to {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-}
-
-@keyframes adminArcDraw {
-  from {
-    stroke-dashoffset: 170;
-  }
-}
-
-@keyframes adminLineDraw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-[data-slot="admin-layout"] .adminBarGrow {
-  transform-origin: bottom;
-  animation: adminBarGrow 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-[data-slot="admin-layout"] .adminArcDraw {
-  animation: adminArcDraw 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-[data-slot="admin-layout"] .adminLineDraw {
-  animation: adminLineDraw 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="admin-layout"] .adminCardInteractive {
-    transition: none;
-  }
-  [data-slot="admin-layout"] .adminBarGrow,
-  [data-slot="admin-layout"] .adminArcDraw,
-  [data-slot="admin-layout"] .adminLineDraw {
-    animation: none;
-  }
-}
+/* Kalakriti Admin Design System — Borderless Tonal Layering & Specular Elevation. All Admin color variables live in `src/styles/theme.css`. */
+/* Section: Surfaces & cards */
+[data-slot="admin-layout"] { background-color: var(--admin-surface); }
+[data-slot="admin-layout"] .adminCard, [data-slot="admin-layout"] .adminCardInteractive { background-color: var(--admin-card); border-color: var(--admin-border); border-radius: var(--radiusCard); box-shadow: var(--admin-shadow-xs); }
+[data-slot="admin-layout"] .adminCardInteractive { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease, border-color 160ms ease; }
+[data-slot="admin-layout"] .adminCardInteractive:hover { border-color: var(--admin-border-strong); box-shadow: var(--admin-shadow-sm); }
+[data-slot="admin-layout"] .adminHighlightCard { background: var(--admin-highlight-bg); border-color: var(--admin-highlight-border); color: var(--admin-highlight-fg); box-shadow: var(--admin-highlight-shadow); }
+[data-slot="admin-layout"] .adminAuthShowcase { background: var(--admin-showcase-bg); }
+/* Section: Admin tables (single scroll container so sticky <thead> stays pinned; ultra-minimalistic scrollbar) */
+[data-slot="admin-layout"] [data-slot="table-container"] { max-height: min(70vh, 720px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--admin-scrollbar) transparent; }
+[data-slot="admin-layout"] [data-slot="table-container"]::-webkit-scrollbar { width: 3px; height: 3px; }
+[data-slot="admin-layout"] [data-slot="table-container"]::-webkit-scrollbar-track { background: transparent; }
+[data-slot="admin-layout"] [data-slot="table-container"]::-webkit-scrollbar-thumb { background-color: var(--admin-scrollbar); border-radius: 9999px; }
+[data-slot="admin-layout"] [data-slot="table-container"]::-webkit-scrollbar-thumb:hover { background-color: var(--admin-scrollbar-hover); }
+/* Section: Chart animations */
+@keyframes adminBarGrow { from { transform: scaleY(0); opacity: 0.35; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes adminArcDraw { from { stroke-dashoffset: 170; } }
+@keyframes adminLineDraw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+[data-slot="admin-layout"] .adminBarGrow { transform-origin: bottom; animation: adminBarGrow 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+[data-slot="admin-layout"] .adminArcDraw { animation: adminArcDraw 720ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+[data-slot="admin-layout"] .adminLineDraw { animation: adminLineDraw 750ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { [data-slot="admin-layout"] .adminCardInteractive { transition: none; } [data-slot="admin-layout"] .adminBarGrow, [data-slot="admin-layout"] .adminArcDraw, [data-slot="admin-layout"] .adminLineDraw { animation: none; } }

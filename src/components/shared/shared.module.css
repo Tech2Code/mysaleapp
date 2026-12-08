@@ -157,7 +157,7 @@
 .trackingMonoDd .compactCopyBtn { position: relative; width: 22px; height: 22px; flex-shrink: 0; }
 .shippingInfoCard .shippingActionCorner { position: absolute; top: 10px; right: 10px; }
 .shippingInfoCard .trackShipmentBtn { display: inline-flex; height: var(--controlHLg); align-self: flex-start; align-items: center; justify-content: center; text-align: center; gap: 6px; border-radius: var(--radiusControlSm); background-color: var(--tone-shipping-solid); padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--on-solid); box-shadow: 0 4px 10px -2px color-mix(in oklab, var(--tone-shipping-solid) 28%, transparent); transition: background-color 180ms ease, transform 160ms ease, box-shadow 180ms ease; }
-.shippingInfoCard .trackShipmentBtn:hover { background-color: color-mix(in oklab, var(--tone-shipping-solid) 86%, black); transform: translateY(-1px); box-shadow: 0 8px 16px -4px color-mix(in oklab, var(--tone-shipping-solid) 38%, transparent); }
+.shippingInfoCard .trackShipmentBtn:hover { background-color: color-mix(in oklab, var(--tone-shipping-solid) 86%, var(--shade-solid)); transform: translateY(-1px); box-shadow: 0 8px 16px -4px color-mix(in oklab, var(--tone-shipping-solid) 38%, transparent); }
 .shippingInfoCard .trackShipmentBtn:active { transform: scale(0.98); }
 /* Section: Cancellation Notice, Refund Summary & Returns List */
 .cancellationCard { display: flex; flex-direction: column; gap: 6px; border-radius: 16px; border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 5%, transparent); padding: 16px; }
@@ -176,15 +176,15 @@
 .panelHeading .primaryIcon { width: 16px; height: 16px; color: var(--primary); }
 .panelSubheading { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
 .refundRow { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; }
-.refundRow .mutedSpan { color: var(--muted-foreground); }
+.mutedSpan { color: var(--muted-foreground); }
 .refundRow .mediumSpan { font-weight: 500; color: var(--foreground); }
 .refundSectionBlock { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); padding-top: 12px; }
 .refundSectionBlock .kickerLabel { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; color: var(--muted-foreground); text-transform: uppercase; }
 .refundSectionBlock .refundLinesUl { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-.refundLinesUl .refundLineLi { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.refundLinesUl .refundLineMutedLi { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--muted-foreground); }
-.refundLineLi .minW0 { min-width: 0; }
-.refundLineLi .shrink0Medium { flex-shrink: 0; font-weight: 500; }
+.refundLinesUl .refundLineLi, .refundLinesUl .refundLineMutedLi { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.refundLinesUl .refundLineMutedLi { color: var(--muted-foreground); }
+.minW0 { min-width: 0; }
+.shrink0Medium { flex-shrink: 0; font-weight: 500; }
 .refundLineMutedLi .shrink0 { flex-shrink: 0; }
 .promoShareRow { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding-top: 12px; font-size: 14px; color: var(--muted-foreground); }
 .refundableTotalRow { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding-top: 12px; font-size: 16px; font-weight: 600; color: var(--foreground); }
@@ -245,13 +245,13 @@
 .invoiceTable .tdRightNum { padding: 12px 0 12px 8px; text-align: right; font-variant-numeric: tabular-nums; }
 .invoiceArticle .invoiceSummaryWrap { margin-top: 20px; display: flex; justify-content: flex-end; }
 .invoiceSummaryWrap .invoiceSummaryBox { margin: 0; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 8px; border: 0; border-radius: 0; padding: 0; box-shadow: none; font-size: 14px; }
-.invoiceSummaryBox .summaryRow { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; color: var(--foreground); }
-.invoiceSummaryBox .summaryRowPromo { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; color: var(--tone-success-fg-strong); }
-.invoiceSummaryBox .summaryRowMuted { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 13px; color: var(--muted-foreground); }
+.invoiceSummaryBox .summaryRow, .invoiceSummaryBox .summaryRowPromo, .invoiceSummaryBox .summaryRowMuted { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; color: var(--foreground); }
+.invoiceSummaryBox .summaryRowPromo { color: var(--tone-success-fg-strong); }
+.invoiceSummaryBox .summaryRowMuted { font-size: 13px; color: var(--muted-foreground); }
 .invoiceSummaryBox .summaryTaxBlock { margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 6px; }
 .invoiceSummaryBox .summaryGrandTotalRow { margin-top: 4px; padding-top: 12px; border-top: 2px solid var(--border); display: flex; align-items: baseline; justify-content: space-between; gap: 16px; color: var(--foreground); }
-.summaryRow .summaryLabel, .summaryRowPromo .summaryLabel, .summaryRowMuted .summaryLabel { margin: 0; font-weight: 500; }
-.summaryRow .summaryValue, .summaryRowMuted .summaryValue { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.summaryLabel { margin: 0; font-weight: 500; }
+.summaryValue { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .summaryRowPromo .summaryValueBold { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .summaryGrandTotalRow .summaryGrandTotalLabel { margin: 0; font-size: 15px; font-weight: 700; }
 .summaryGrandTotalRow .summaryGrandTotalValue { margin: 0; text-align: right; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -307,6 +307,12 @@
 .pincodeHintMatched { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--tone-success-icon); }
 .pincodeHintMatched .pincodeCheckSvg { width: 14px; height: 14px; flex-shrink: 0; }
 /* Section: Print & Responsive Breakpoints */
+/* Section: Shared scroll-arrow button (composed by pill-tabs and segmented-tabs) */
+.scrollArrowBase { flex: none; width: 34px; height: 34px; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--card); color: var(--foreground); place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: var(--store-elevation-sm); transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease, transform 160ms ease; }
+.scrollArrowBase:hover:not(:disabled) { background-color: var(--secondary); border-color: color-mix(in oklab, var(--primary) 35%, var(--border)); color: var(--primary); }
+.scrollArrowBase:active:not(:disabled) { transform: scale(0.95); }
+.scrollArrowBase:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
+.scrollArrowBase:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 @media print {
   .invoiceHeader .headerSellerCol { text-align: right; }
   .headerSellerCol .sellerAddrText { margin-left: auto; }

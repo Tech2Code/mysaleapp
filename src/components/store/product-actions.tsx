@@ -582,7 +582,7 @@ function swatchHexForOption(groupName: string, value: string): string | null {
           <span className={styles.buyBtnTopText}>Buy now</span>
           <span className={styles.buyBtnPriceLg}>{formatPrice(activePrice * qty)}</span>
         </Button>
-        <WishlistButton productId={product.id} productName={product.name} productImage={product.images[0] ?? null} size="lg" className={styles.wishlistBtn56} />
+        <WishlistButton productId={product.id} productName={product.name} productImage={product.images[0] ?? null} size="lg" className={styles.wishlistBtnDesktop} />
       </div>
 
       {/* Native Android e-commerce sticky bottom buy bar on phones */}

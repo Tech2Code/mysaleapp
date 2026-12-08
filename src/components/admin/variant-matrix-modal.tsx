@@ -1,8 +1,8 @@
 "use client"
 
-import { PlusIcon, SparklesIcon, Trash2Icon, XIcon } from "lucide-react"
+import { PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
-import { SelectField, TextField } from "@/components/form"
+import { SelectField, TagInputField, TextField } from "@/components/form"
 import { Button } from "@/components/ui/button"
 import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import {
@@ -458,40 +458,15 @@ function serializeVariantsForDiff(list: VariantFormRow[]): string {
                       <Trash2Icon className={styles.icon14} />
                     </Button>
                   </div>
-                  <div className={styles.valuesWrap}>
-                    {g.values.map((val) => (
-                      <span key={val} className={styles.valueChip}>
-                        <span>{val}</span>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${val}`}
-                          onClick={() => removeGroupValue(g.id, val)}
-                          className={styles.valueChipRemoveBtn}
-                        >
-                          <XIcon className={styles.icon12} />
-                        </button>
-                      </span>
-                    ))}
-                    <input
-                      type="text"
-                      value={g.draftInput}
-                      placeholder={g.values.length === 0 ? "Type value & press Enter (e.g. Red, Blue)" : "Add value…"}
-                      aria-label={`Add value to ${g.name || "option"}`}
-                      onChange={(e) =>
-                        setGroups((prev) => prev.map((x) => (x.id === g.id ? { ...x, draftInput: e.target.value } : x)))
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === ",") {
-                          e.preventDefault()
-                          commitGroupValues(g.id, g.draftInput)
-                        }
-                      }}
-                      onBlur={() => {
-                        if (g.draftInput.trim()) commitGroupValues(g.id, g.draftInput)
-                      }}
-                      className={styles.valueAddInput}
-                    />
-                  </div>
+                  <TagInputField
+                    label={`Add value to ${g.name || "option"}`}
+                    values={g.values}
+                    draft={g.draftInput}
+                    placeholder={g.values.length === 0 ? "Type value & press Enter (e.g. Red, Blue)" : "Add value…"}
+                    onDraftChange={(value) => setGroups((prev) => prev.map((x) => (x.id === g.id ? { ...x, draftInput: value } : x)))}
+                    onCommit={(raw) => commitGroupValues(g.id, raw)}
+                    onRemove={(val) => removeGroupValue(g.id, val)}
+                  />
                   <p className={styles.groupHint}>Press Enter or comma after each value.</p>
                 </div>
               ))}

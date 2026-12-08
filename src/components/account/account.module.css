@@ -10,7 +10,7 @@
 .accountNav .navLink:active { transform: scale(0.95); }
 .accountNav .navLinkActive { background-color: var(--primary); color: var(--primary-foreground); box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--primary) 38%, transparent); }
 .accountNav .navLinkActive:hover { background-color: var(--store-accent-hover, var(--primary)); }
-.navLink .navIcon { width: 16px; height: 16px; flex-shrink: 0; }
+.navLink .navIcon, .subNavLink .navIcon { width: 16px; height: 16px; flex-shrink: 0; }
 .navLink .mobileLabelText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .navLink .desktopLabelText { display: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .signOutCard { display: flex; flex-direction: column; gap: 12px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 20px; box-shadow: var(--store-elevation-sm); }
@@ -26,11 +26,9 @@
 .ordersHeading { margin: 0 0 16px 0; font-family: var(--font-heading); font-size: 30px; font-weight: 600; color: var(--foreground); }
 .ordersSkeletonList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .myOrderCard { display: flex; flex-direction: column; gap: 12px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 14px; box-shadow: var(--store-elevation-sm); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1); }
-.myOrderCard:active { background-color: color-mix(in oklab, var(--muted) 55%, var(--card)); transform: scale(0.99); }
 .orderCardFoot .viewDetailsHint { display: inline-flex; align-items: center; gap: 2px; width: fit-content; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--primary); }
 .viewDetailsHint .viewDetailsIcon { width: 14px; height: 14px; transition: transform 150ms ease; }
-.myOrderCard:hover { transform: translateY(-2px); box-shadow: var(--store-elevation-md); }
-.myOrderCard:hover .viewDetailsIcon { transform: translateX(3px); }
+.myOrderCard:active { background-color: color-mix(in oklab, var(--muted) 55%, var(--card)); transform: scale(0.99); }
 .myOrderCard .orderCardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .orderCardHead .orderCardId { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .orderCardId .orderCodeMono { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 15px; line-height: 20px; font-weight: 600; color: var(--foreground); }
@@ -46,17 +44,17 @@
 .emptyOrdersBox .emptyHeading { margin: 0; font-family: var(--font-heading); font-size: 24px; color: var(--foreground); }
 .emptyOrdersBox .emptyCopy { margin: 0; max-width: 384px; font-size: 14px; color: var(--muted-foreground); }
 .emptyOrdersBox .emptyActionsRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.pillBtnPx20 { border-radius: var(--radiusControl); padding-left: 20px; padding-right: 20px; }
+.pillBtnPx20 { padding-left: 20px; padding-right: 20px; }
 /* Section: Single Order Detail View & Invoice View */
 .singleOrderSection { display: flex; flex-direction: column; gap: 24px; }
 .backNavLink { display: inline-flex; min-height: 44px; align-self: flex-start; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); transition: color 150ms ease; }
 .backNavLink:hover { color: var(--foreground); }
 .orderDetailStack { display: flex; flex-direction: column; gap: 24px; }
-.orderDetailStack .orderHeaderCard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 16px; box-shadow: var(--store-elevation-sm); }
+.orderDetailStack .orderHeaderCard { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 16px; box-shadow: var(--store-elevation-sm); }
 .orderHeaderCard .headerMain { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.orderHeaderCard .headerBadge { display: flex; align-items: center; justify-content: flex-end; }
+.orderHeaderCard .headerBadge { display: flex; align-items: center; justify-content: flex-start; }
 .orderHeaderCard .codeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.codeRow .codeHeading { margin: 0; font-family: var(--font-mono); font-size: 20px; font-weight: 600; color: var(--foreground); }
+.codeRow .codeHeading { margin: 0; font-family: var(--font-mono); font-size: 20px; font-weight: 600; white-space: nowrap; color: var(--foreground); }
 .placedSubtext { margin: 0; font-size: 14px; color: var(--muted-foreground); }
 .orderHeaderCard .headerActionsGroup { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
 .orderHeaderCard .headerActionsGroup > * { width: 100%; height: 44px; justify-content: center; }
@@ -81,12 +79,12 @@
 .dialogFormFlex { display: flex; min-height: 0; flex: 1 1 0%; flex-direction: column; overflow: hidden; }
 .dialogBodyStack { display: flex; flex-direction: column; gap: 8px; }
 .twoColFieldsGrid { display: grid; column-gap: 16px; row-gap: 4px; }
-.pillBtnGap { gap: 6px; border-radius: var(--radiusControl); }
+.pillBtnGap, .addAddrPillBtn, .pillBtnPx20, .savePillBtn { border-radius: var(--radiusControl); }
+.pillBtnGap { gap: 6px; }
 @keyframes spinKeyframes { to { transform: rotate(360deg); } }
 .spinSvg { width: 16px; height: 16px; animation: spinKeyframes 1s linear infinite; }
 .addressBookSection { display: flex; flex-direction: column; gap: 16px; }
 .addressBookSection .addressHeaderRow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.addAddrPillBtn { border-radius: var(--radiusControl); }
 .addressBookSection .emptyAddrBox { display: flex; flex-direction: column; align-items: center; gap: 12px; border-radius: var(--radiusCard); border: 1px dashed var(--border); padding: 56px 16px; text-align: center; }
 .emptyAddrBox .pinIcon36 { width: 36px; height: 36px; color: var(--muted-foreground); }
 .emptyAddrBox .emptyAddrTitle { margin: 0; font-family: var(--font-heading); font-size: 20px; color: var(--foreground); }
@@ -111,13 +109,15 @@
 .profileCardForm .statusAlertRow { margin: 0; display: flex; align-items: flex-start; gap: 8px; border-radius: var(--radiusPanel); padding: 12px; font-size: 14px; }
 .profileCardForm .statusAlertSuccess { background-color: color-mix(in oklab, var(--success) 10%, transparent); color: var(--foreground); }
 .profileCardForm .statusAlertError { background-color: color-mix(in oklab, var(--destructive) 10%, transparent); color: var(--destructive); }
-.statusAlertRow .alertIconSuccess { margin-top: 2px; width: 16px; height: 16px; flex-shrink: 0; color: var(--success); }
-.statusAlertRow .alertIconError { margin-top: 2px; width: 16px; height: 16px; flex-shrink: 0; color: var(--destructive); }
+.statusAlertRow .alertIconSuccess, .statusAlertRow .alertIconError { margin-top: 2px; width: 16px; height: 16px; flex-shrink: 0; }
+.statusAlertRow .alertIconSuccess { color: var(--success); }
+.statusAlertRow .alertIconError { color: var(--destructive); }
 .statusAlertRow .boldInline { font-weight: 600; }
-.savePillBtn { height: var(--controlHLg); align-self: flex-start; border-radius: var(--radiusControl); padding-left: 20px; padding-right: 20px; }
+.savePillBtn { height: var(--controlHLg); align-self: flex-start; padding-left: 20px; padding-right: 20px; }
 .formCardHeading { margin: 0; display: flex; align-items: center; gap: 8px; font-family: var(--font-sans); font-size: 18px; font-weight: 600; color: var(--foreground); }
-.formCardHeading .primaryIcon16 { width: 16px; height: 16px; color: var(--primary); }
-.formCardHeading .destructiveIcon16 { width: 16px; height: 16px; color: var(--destructive); }
+.formCardHeading .primaryIcon16, .formCardHeading .destructiveIcon16 { width: 16px; height: 16px; }
+.formCardHeading .primaryIcon16 { color: var(--primary); }
+.formCardHeading .destructiveIcon16 { color: var(--destructive); }
 .formCardSubtext { margin: 2px 0 0 0; font-size: 14px; color: var(--muted-foreground); }
 .dataPrivacySection { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 24px; box-shadow: var(--store-elevation-sm); }
 .dataPrivacySection .privacyTextCol { display: flex; flex-direction: column; gap: 4px; }
@@ -133,12 +133,36 @@
 .recoveryInfoBox .recoveryTitle { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--primary); }
 .recoveryTitle .shieldSvg { width: 14px; height: 14px; flex-shrink: 0; }
 .recoveryInfoBox .recoveryText { margin: 4px 0 0 0; color: var(--muted-foreground); }
-/* Section: Print & Responsive Breakpoints */
+/* Section: Save-as field */
 .saveAsFieldGroup { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
 .saveAsFieldGroup .saveAsFieldLabel { font-size: 13px; font-weight: 500; color: var(--foreground); }
-@media print {
-  .invoicePageStack .invoiceTopBar { display: none; }
-}
+/* Section: Profile hub (list of section links) and section pages */
+.profileHub { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: var(--card); box-shadow: var(--store-elevation-sm); }
+.profileHub .profileHubRow { display: flex; width: 100%; min-height: 64px; cursor: pointer; align-items: center; gap: 12px; border: 0; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); background-color: transparent; padding: 12px 14px; text-align: left; color: inherit; text-decoration: none; transition: background-color 150ms ease; }
+.profileHub .profileHubRow:first-child { border-top: 0; }
+.profileHub .profileHubRow:hover { background-color: color-mix(in oklab, var(--muted) 45%, transparent); }
+.profileHub .profileHubRow:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.profileHubRow .profileHubIcon { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: var(--radiusControlSm); background-color: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--primary); }
+.profileHubRow .profileHubIconDanger { background-color: color-mix(in oklab, var(--destructive) 12%, transparent); color: var(--destructive); }
+.profileHubRow .profileHubText { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
+.profileHubText .profileHubTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--foreground); }
+.profileHubRowDanger .profileHubTitle { color: var(--destructive); }
+.profileHubText .profileHubMeta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.profileHubRow .profileHubChevron { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-foreground); }
+.icon18 { width: 18px; height: 18px; flex-shrink: 0; }
+/* Section: Profile section pages: a full-screen app screen on phones (like the old dialog), a normal page with tabs from 768px */
+.profileSectionPage { position: fixed; inset: 0; z-index: 45; overflow-y: auto; overscroll-behavior: contain; background-color: var(--background); }
+.profileSectionPage .profileAppBar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 12px 16px; border-bottom: 1px solid var(--border); background-color: var(--card); box-shadow: 0 1px 2px var(--shadow-color-soft); }
+.profileAppBar .profileBackBtn { position: relative; display: inline-grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); text-decoration: none; }
+.profileAppBar .profileBackBtn::after { content: ""; position: absolute; inset: -4px; }
+.profileAppBar .profileBackBtn:hover { background-color: var(--muted); }
+.profileAppBar .profileSectionTitle { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-heading); font-size: 18px; line-height: 26px; font-weight: 600; color: var(--foreground); }
+.profileSectionPage .profileSectionBody { display: flex; flex-direction: column; gap: 16px; padding: 16px 16px max(24px, env(safe-area-inset-bottom)) 16px; }
+.profileTabsDesktopOnly { display: none; }
+.accountNav .subNavLink { display: none; }
+.profileHubMobileOnly { display: block; }
+.profileDesktopDefault { display: none; }
+/* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
   .backNavLink { min-height: auto; }
   .accountLayoutGrid { gap: 32px; padding-top: 32px; }
@@ -173,52 +197,6 @@
 }
 @media (min-width: 768px) {
   .addressBookSection .addressesGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .accountLayoutGrid { grid-template-columns: 240px minmax(0, 1fr); }
-  .accountLayoutGrid .accountSidebar { position: sticky; top: calc(var(--store-header-h, 64px) + 16px); }
-  .accountSidebar .accountMainHeading { position: static; width: auto; height: auto; padding: 0; margin: 0 0 16px 0; overflow: visible; clip: auto; white-space: normal; }
-  .accountNav { flex-direction: column; }
-  .accountNav .navLink { border: 0; background-color: transparent; }
-  .accountNav .navLink:hover { background-color: var(--muted); }
-  .accountNav .navLinkActive { background-color: var(--primary); color: var(--primary-foreground); }
-  .accountNav .navLinkActive:hover { background-color: var(--store-accent-hover, var(--primary)); }
-  .profileCardForm .threeColFieldsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (min-width: 1280px) {
-  .dataPrivacySection { flex-direction: row; align-items: center; }
-  .dataPrivacySection .downloadControls { flex-wrap: nowrap; flex-shrink: 0; }
-  .downloadControls .downloadSelect { width: 300px; flex: none; }
-  .orderDetailStack .orderTwoColGrid { grid-template-columns: minmax(0, 1fr) 400px; }
-  .orderTwoColGrid .rightSidebarCol { position: sticky; top: calc(var(--store-header-h, 64px) + 16px); align-self: start; }
-}
-/* Section: Profile hub (list of section links) and section pages */
-.profileHub { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: var(--card); box-shadow: var(--store-elevation-sm); }
-.profileHub .profileHubRow { display: flex; width: 100%; min-height: 64px; cursor: pointer; align-items: center; gap: 12px; border: 0; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); background-color: transparent; padding: 12px 14px; text-align: left; color: inherit; text-decoration: none; transition: background-color 150ms ease; }
-.profileHub .profileHubRow:first-child { border-top: 0; }
-.profileHub .profileHubRow:hover { background-color: color-mix(in oklab, var(--muted) 45%, transparent); }
-.profileHub .profileHubRow:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
-.profileHubRow .profileHubIcon { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: var(--radiusControlSm); background-color: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--primary); }
-.profileHubRow .profileHubIconDanger { background-color: color-mix(in oklab, var(--destructive) 12%, transparent); color: var(--destructive); }
-.profileHubRow .profileHubText { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 2px; }
-.profileHubText .profileHubTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--foreground); }
-.profileHubRowDanger .profileHubTitle { color: var(--destructive); }
-.profileHubText .profileHubMeta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
-.profileHubRow .profileHubChevron { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-foreground); }
-.icon18 { width: 18px; height: 18px; flex-shrink: 0; }
-/* Section: Profile section pages: a full-screen app screen on phones (like the old dialog), a normal page with tabs from 768px */
-.profileSectionPage { position: fixed; inset: 0; z-index: 45; overflow-y: auto; overscroll-behavior: contain; background-color: var(--background); }
-.profileSectionPage .profileAppBar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 12px 16px; border-bottom: 1px solid var(--border); background-color: var(--card); box-shadow: 0 1px 2px var(--shadow-color-soft); }
-.profileAppBar .profileBackBtn { position: relative; display: inline-grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); text-decoration: none; }
-.profileAppBar .profileBackBtn::after { content: ""; position: absolute; inset: -4px; }
-.profileAppBar .profileBackBtn:hover { background-color: var(--muted); }
-.profileAppBar .profileSectionTitle { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-heading); font-size: 18px; line-height: 26px; font-weight: 600; color: var(--foreground); }
-.profileSectionPage .profileSectionBody { display: flex; flex-direction: column; gap: 16px; padding: 16px 16px max(24px, env(safe-area-inset-bottom)) 16px; }
-.profileTabsDesktopOnly { display: none; }
-.accountNav .subNavLink { display: none; }
-.profileHubMobileOnly { display: block; }
-.profileDesktopDefault { display: none; }
-@media (min-width: 768px) {
   .profileHubMobileOnly { display: none; }
   .profileTabsDesktopOnly { display: block; }
   .profileDesktopDefault { display: flex; flex-direction: column; gap: 16px; }
@@ -229,11 +207,31 @@
   .profileAppBar .profileSectionTitle { font-size: 20px; line-height: 28px; }
   .profileSectionPage .profileSectionBody { padding: 0; }
 }
-/* Section: from 1024px the sidebar nav lists the profile sections, so the tab row is hidden */
 @media (min-width: 1024px) {
+  .accountLayoutGrid { grid-template-columns: 240px minmax(0, 1fr); }
+  .accountLayoutGrid .accountSidebar { position: sticky; top: calc(var(--store-header-h, 64px) + 16px); }
+  .accountSidebar .accountMainHeading { position: static; width: auto; height: auto; padding: 0; margin: 0 0 16px 0; overflow: visible; clip: auto; white-space: normal; }
+  .accountNav { flex-direction: column; }
+  .accountNav .navLink { border: 0; background-color: transparent; }
+  .accountNav .navLinkActive { background-color: var(--primary); color: var(--primary-foreground); }
+  .profileCardForm .threeColFieldsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .profileTabsDesktopOnly { display: none; }
   .accountNav .subNavLink { display: flex; min-height: 40px; align-items: center; gap: 10px; margin-left: 16px; border-radius: 12px; padding: 8px 14px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted-foreground); transition: background-color 150ms ease, color 150ms ease; }
   .accountNav .subNavLink:hover { background-color: var(--muted); color: var(--foreground); }
   .accountNav .subNavLinkActive { background-color: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--primary); }
   .accountNav .subNavLinkDanger { color: var(--destructive); }
+}
+@media (min-width: 1280px) {
+  .dataPrivacySection { flex-direction: row; align-items: center; }
+  .dataPrivacySection .downloadControls { flex-wrap: nowrap; flex-shrink: 0; }
+  .downloadControls .downloadSelect { width: 300px; flex: none; }
+  .orderDetailStack .orderTwoColGrid { grid-template-columns: minmax(0, 1fr) 400px; }
+  .orderTwoColGrid .rightSidebarCol { position: sticky; top: calc(var(--store-header-h, 64px) + 16px); align-self: start; }
+}
+@media print {
+  .invoicePageStack .invoiceTopBar { display: none; }
+}
+@media (hover: hover) {
+  .myOrderCard:hover:not(:active) { transform: translateY(-2px); box-shadow: var(--store-elevation-md); }
+  .myOrderCard:hover .viewDetailsIcon { transform: translateX(3px); }
 }

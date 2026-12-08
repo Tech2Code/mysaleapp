@@ -27,6 +27,20 @@ export function brandFileDataUri(file: "logo.png" | "favicon.png"): string | nul
   }
 }
 
+/**
+ * An uploaded logo whose file is gone from storage (404/400) must not be shown: the header would render a broken image and the
+ * icon routes would fall back silently. Network errors count as reachable so a blip never hides a good logo.
+ */
+export async function brandFileReachable(url: string | null): Promise<string | null> {
+  if (!url) return null
+  try {
+    const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(3000) })
+    return res.status >= 400 && res.status < 500 ? null : url
+  } catch {
+    return url
+  }
+}
+
 const adminPngCache = new Map<string, string>()
 
 /**
@@ -51,6 +65,18 @@ async function adminLogoPng(url: string): Promise<string | null> {
     console.warn("[brand-logo] could not prepare the uploaded logo for icons, using the default instead:", err instanceof Error ? err.message : err)
     return null
   }
+}
+
+/**
+ * Browser tab icon. Order: uploaded favicon (drawn as-is, it is already a finished icon), then everything resolveOgLogo
+ * does with `tab`: uploaded logo on a white badge, public/brand/favicon.png, public/brand/logo.png, generated glyph.
+ */
+export async function resolveFavicon(faviconUrl: string | null, logo: BrandLogo): Promise<{ src: string | null; ready: boolean }> {
+  if (faviconUrl) {
+    const png = await adminLogoPng(faviconUrl)
+    if (png) return { src: png, ready: true }
+  }
+  return resolveOgLogo(logo, true)
 }
 
 /**

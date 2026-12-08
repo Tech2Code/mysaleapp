@@ -123,6 +123,11 @@ export const storeSettingsSchema = z.object({
     (x) => (typeof x === "string" && x.trim() === "" ? null : x),
     z.string().refine(isBrandLogoUrl, "Upload the logo with the uploader").nullable()
   ).default(null),
+  /** Empty = the tab icon is made from the logo. */
+  faviconUrl: z.preprocess(
+    (x) => (typeof x === "string" && x.trim() === "" ? null : x),
+    z.string().refine(isBrandLogoUrl, "Upload the favicon with the uploader").nullable()
+  ).default(null),
 }).superRefine((s, ctx) => {
   if (s.themePreset === "custom") {
     const custom = s.themeCustom

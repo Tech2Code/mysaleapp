@@ -7,27 +7,27 @@
 .crumbItem .crumbLink { display: inline-block; max-width: 144px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 0; transition: color 150ms ease; }
 .crumbItem .crumbLink:hover { color: var(--foreground); }
 .crumbItemCurrent .crumbCurrentText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 0; font-weight: 500; color: var(--foreground); }
-/* Section:Page Header Banner (Borderless Gradient Fade into Crisp White Canvas) */
+/* Section: Page Header Banner (Borderless Gradient Fade into Crisp White Canvas) */
 .pageHeaderSection { position: relative; overflow: hidden; border: 0; background: radial-gradient(60% 70% at 15% 15%, var(--hero-a), transparent 70%), radial-gradient(50% 60% at 85% 10%, var(--hero-b), transparent 70%), linear-gradient(180deg, var(--store-section-tint, var(--muted)) 0%, var(--background) 100%); }
 .pageHeaderSection .headerContainer { margin: 0 auto; width: 100%; max-width: 1280px; padding: 32px 16px 24px 16px; }
 .headerContainer .pageTitle { margin: 16px 0 0 0; font-size: 32px; line-height: 38px; font-weight: 600; color: var(--foreground); }
 .headerContainer .pageDescription { margin: 12px 0 0 0; max-width: 672px; font-size: 16px; line-height: 26px; color: var(--muted-foreground); }
+/* Section: Compact variant (cart, checkout) */
+.pageHeaderCompact .headerContainer { padding: 16px 16px 4px 16px; }
+.pageHeaderCompact .pageTitle { margin: 0; font-size: 24px; line-height: 30px; }
+/* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
   .crumbItem .crumbLink { max-width: none; }
   .pageHeaderSection .headerContainer { padding: 48px 24px 32px 24px; }
   .headerContainer .pageTitle { font-size: 44px; line-height: 50px; }
   .headerContainer .pageDescription { font-size: 18px; line-height: 28px; }
-}
-@media (min-width: 1024px) {
-  .pageHeaderSection .headerContainer { padding: 48px 32px 32px 32px; }
-}
-/* Section: Compact variant (cart, checkout) */
-.pageHeaderCompact .headerContainer { padding: 16px 16px 4px 16px; }
-.pageHeaderCompact .pageTitle { margin: 0; font-size: 24px; line-height: 30px; }
-@media (min-width: 640px) {
   .pageHeaderCompact .headerContainer { padding: 20px 24px 4px 24px; }
   .pageHeaderCompact .pageTitle { font-size: 28px; line-height: 34px; }
 }
+@media (pointer: coarse) {
+  .crumbItem .crumbLink, .crumbItemCurrent .crumbCurrentText { padding: 11px 0; }
+}
 @media (min-width: 1024px) {
+  .pageHeaderSection .headerContainer { padding: 48px 32px 32px 32px; }
   .pageHeaderCompact .headerContainer { padding: 24px 32px 4px 32px; }
 }

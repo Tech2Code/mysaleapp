@@ -5,10 +5,14 @@ import {
   AlertCircleIcon,
   BadgeCheckIcon,
   ClockIcon,
+  ChevronRightIcon,
   CopyIcon,
   HourglassIcon,
   Loader2Icon,
+  PencilIcon,
   QrCodeIcon,
+  RefreshCwIcon,
+  XIcon,
   SmartphoneIcon,
 } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
@@ -19,6 +23,7 @@ import { toast } from "sonner"
 import { z } from "zod"
 import { TextField } from "@/components/form"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { createGatewayRetrySession, submitPayment, verifyGatewayPayment } from "@/features/orders/actions"
 import { openGatewayCheckout } from "@/features/orders/gateway-client"
 import { CopyableReference } from "@/components/shared/copyable-reference"
@@ -26,6 +31,7 @@ import { paymentReferenceSchema } from "@/features/orders/schema"
 import { buildUpiUrl } from "@/features/orders/upi"
 import {
   PAYMENT_METHOD_LABEL,
+  REFERENCE_CHANGE_LIMIT,
   type OrderPayment,
   type OrderStatus,
 } from "@/features/orders/types"
@@ -81,6 +87,66 @@ function CopyRow({ label, value }: { label: string; value: string }) {
           <CopyIcon className={styles.copyMiniSvg} />
         </button>
       </span>
+    </div>
+  )
+}
+
+function UpiPayBlock({ orderCode, total }: { orderCode: string; total: number }) {
+  const { upiId, upiPayeeName } = useStoreSettings()
+  const [showMobileQr, setShowMobileQr] = useState(false)
+  const upiUrl = upiId ? buildUpiUrl({ upiId, payeeName: upiPayeeName, amount: total, orderCode }) : null
+  if (!upiUrl || !upiId) {
+    return (
+      <p className={styles.noUpiFallback}>
+        Payment details aren&apos;t set up on the website yet. Please message us on WhatsApp and we&apos;ll share them.
+      </p>
+    )
+  }
+  return (
+    <div className={styles.upiStepStack}>
+      <p className={styles.stepLabelRow}>
+        <span className={styles.stepNumCircle}>1</span>
+        Pay with any UPI app
+      </p>
+
+      {/* On a phone: open the UPI app or toggle QR code. On desktop: scan the QR with your phone. */}
+      <a
+        href={upiUrl}
+        className={cn(buttonVariants({ variant: "primary", size: "xl", fullWidth: true }), styles.upiAppBtn)}
+      >
+        <SmartphoneIcon className={styles.phoneSvg} /> Pay {formatPrice(total)} with UPI app
+      </a>
+      <Button
+        type="button"
+        variant="outline"
+        fullWidth
+        onClick={() => setShowMobileQr((v) => !v)}
+        aria-expanded={showMobileQr}
+        className={styles.toggleQrBtn}
+      >
+        <QrCodeIcon className={styles.qrSvg} />
+        {showMobileQr ? "Hide QR code" : "Show QR code (scan from another device)"}
+      </Button>
+      <div
+
+        className={cn(styles.qrCardBox, showMobileQr && styles.qrCardVisible)}
+      >
+        <div className={styles.qrWhitePad}>
+          <QRCodeSVG value={upiUrl} size={132} marginSize={1} title={`UPI QR code to pay ${formatPrice(total)}`} />
+        </div>
+        <div className={styles.qrTextCol}>
+          <p className={styles.qrTitleRow}>
+            <QrCodeIcon className={styles.qrIcon} /> Scan with any UPI app
+          </p>
+          <p className={styles.qrSubNote}>Amount {formatPrice(total)} is filled in for you.</p>
+        </div>
+      </div>
+
+      <div className={styles.copyRowsStack}>
+        <CopyRow label="UPI ID" value={upiId} />
+        {upiPayeeName && <CopyRow label="Name" value={upiPayeeName} />}
+        <CopyRow label="Amount" value={total.toFixed(2)} />
+      </div>
     </div>
   )
 }
@@ -161,9 +227,8 @@ function ReferenceForm({
 export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, payment, onSubmitted, createdAt, updatedAt }: PaymentPanelProps) {
   const router = useRouter()
   const shop = useStoreSettings()
-  const { upiId, upiPayeeName } = shop
-  const [changing, setChanging] = useState(false)
-  const [showMobileQr, setShowMobileQr] = useState(false)
+  const [changeOpen, setChangeOpen] = useState(false)
+  const [payAgainOpen, setPayAgainOpen] = useState(false)
   const [gwPending, startGwTransition] = useTransition()
   useBlockWhile(gwPending)
   const gwLater = useToastAfter(gwPending)
@@ -210,8 +275,9 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
   }
 
   // ---- Submitted: waiting for the shop to verify ---------------------------
-  const verifyBy = submittedDeadline(payment.paymentSubmittedAt, shop.unpaidOrderExpiryHours)
-  if (payment.paymentStatus === "submitted" && !changing) {
+  const changesLeft = payment.paymentReferenceHistory ? Math.max(0, REFERENCE_CHANGE_LIMIT - payment.paymentReferenceHistory.length) : null
+  const verifyBy = submittedDeadline(payment.paymentWindowStartedAt ?? payment.paymentSubmittedAt, shop.unpaidOrderExpiryHours)
+  if (payment.paymentStatus === "submitted") {
     return (
       <section aria-label="Payment" className={styles.verifyingBox}>
         <h3 className={styles.verifyingHeading}>
@@ -224,26 +290,123 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
         </p>
         {verifyBy && (
           <p className={styles.verifyingSub}>
-            If we can&apos;t verify it by {formatDeadline(verifyBy)}, the order is cancelled automatically. Taking long?{" "}
-            <a href={shopWhatsappLink(shop, `Hi! I paid for order ${orderCode}. UTR: ${payment.paymentReference ?? ""}. Please verify.`)} target="_blank" rel="noopener noreferrer" className={styles.inlineAccentLink}>
-              Message us on WhatsApp
-            </a>
-            .
+            If we can&apos;t verify it by {formatDeadline(verifyBy)}, the order is cancelled automatically.
           </p>
         )}
-        <button
-          type="button"
-          onClick={() => setChanging(true)}
-          className={styles.changeRefBtn}
-        >
-          Entered the wrong reference? Change it
-        </button>
+        {changesLeft === 0 ? (
+          <p className={styles.verifyingSub}>
+            You&apos;ve changed the reference the maximum number of times.{" "}
+            <a href={shopWhatsappLink(shop, `Hi! My payment reference for order ${orderCode} is wrong. The correct UTR is: `)} target="_blank" rel="noopener noreferrer" className={styles.inlineAccentLink}>
+              Message us on WhatsApp
+            </a>{" "}
+            to correct it.
+          </p>
+        ) : (
+          <div role="group" aria-labelledby="fix-actions-label" className={styles.fixActions}>
+            <p id="fix-actions-label" className={styles.fixActionsLabel}>Need to fix something?</p>
+            <button type="button" onClick={() => setChangeOpen(true)} className={styles.fixActionBtn}>
+              <span className={styles.fixActionIcon}><PencilIcon className={styles.fixActionSvg} aria-hidden="true" /></span>
+              <span className={styles.fixActionText}>
+                <span className={styles.fixActionTitle}>Change reference number</span>
+                <span className={styles.fixActionHint}>I entered the wrong UTR</span>
+              </span>
+              <ChevronRightIcon className={styles.fixActionChevron} aria-hidden="true" />
+            </button>
+            {shop.paymentMode !== "gateway" && (
+              <button type="button" onClick={() => setPayAgainOpen(true)} className={styles.fixActionBtn}>
+                <span className={styles.fixActionIcon}><RefreshCwIcon className={styles.fixActionSvg} aria-hidden="true" /></span>
+                <span className={styles.fixActionText}>
+                  <span className={styles.fixActionTitle}>Pay again</span>
+                  <span className={styles.fixActionHint}>Wrong amount, or the payment didn&apos;t go through</span>
+                </span>
+                <ChevronRightIcon className={styles.fixActionChevron} aria-hidden="true" />
+              </button>
+            )}
+            <a href={shopWhatsappLink(shop, `Hi! I paid for order ${orderCode}. UTR: ${payment.paymentReference ?? ""}. Please verify.`)} target="_blank" rel="noopener noreferrer" className={cn(styles.fixActionBtn, styles.fixActionWa)}>
+              <span className={styles.fixActionIcon}><WhatsAppIcon className={styles.fixActionSvg} aria-hidden="true" /></span>
+              <span className={styles.fixActionText}>
+                <span className={styles.fixActionTitle}>Taking long? Message us</span>
+                <span className={styles.fixActionHint}>We&apos;ll check your payment on WhatsApp</span>
+              </span>
+              <ChevronRightIcon className={styles.fixActionChevron} aria-hidden="true" />
+            </a>
+          </div>
+        )}
+        <Dialog open={changeOpen} onOpenChange={setChangeOpen}>
+          <DialogContent mobileFullScreen className={styles.changeRefDialogMax}>
+            <DialogHeader>
+              <DialogTitle>Change payment reference</DialogTitle>
+              <DialogDescription>
+                Order {orderCode} · {formatPrice(total)}. Enter the correct UPI reference number (UTR) from your payment app.
+                {changesLeft !== null && " You can change it " + changesLeft + " more time" + (changesLeft === 1 ? "" : "s") + "."}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogBody>
+              <ReferenceForm
+                orderCode={orderCode}
+                phoneLast4={phoneLast4}
+                currentReference={payment.paymentReference}
+                submitLabel="Update reference"
+                onSubmitted={async () => {
+                  setChangeOpen(false)
+                  await done()
+                }}
+              />
+            </DialogBody>
+            <DialogFooter>
+              <DialogClose render={<Button type="button" variant="outline" className={styles.changeRefCloseBtn} />}>
+                <XIcon className={styles.changeRefCloseIcon} aria-hidden="true" /> Keep my earlier reference
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={payAgainOpen} onOpenChange={setPayAgainOpen}>
+          <DialogContent mobileFullScreen className={styles.changeRefDialogMax}>
+            <DialogHeader>
+              <DialogTitle>Pay again</DialogTitle>
+              <DialogDescription>
+                Order {orderCode} · {formatPrice(total)}. Your new payment replaces the reference you sent earlier.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogBody>
+              <div className={styles.payAgainStack}>
+                <p role="alert" className={styles.payAgainWarn}>
+                  <AlertCircleIcon className={styles.alertCircleIcon} aria-hidden="true" />
+                  <span>
+                    First check your bank or UPI app. If the money was already debited, don&apos;t pay twice: close this and change the reference, or message us on WhatsApp.
+                  </span>
+                </p>
+                <UpiPayBlock orderCode={orderCode} total={total} />
+                <div className={styles.utrStepStack}>
+                  <p className={styles.stepLabelRow}>
+                    <span className={styles.stepNumCircle}>2</span>
+                    After paying, enter the new reference number
+                  </p>
+                  <ReferenceForm
+                    orderCode={orderCode}
+                    phoneLast4={phoneLast4}
+                    currentReference={payment.paymentReference}
+                    submitLabel="I've paid again"
+                    onSubmitted={async () => {
+                      setPayAgainOpen(false)
+                      await done()
+                    }}
+                  />
+                </div>
+              </div>
+            </DialogBody>
+            <DialogFooter>
+              <DialogClose render={<Button type="button" variant="outline" className={styles.changeRefCloseBtn} />}>
+                <XIcon className={styles.changeRefCloseIcon} aria-hidden="true" /> Cancel
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </section>
     )
   }
 
   // ---- Pending / rejected / changing: pay now ------------------------------
-  const upiUrl = upiId ? buildUpiUrl({ upiId, payeeName: upiPayeeName, amount: total, orderCode }) : null
   const rejected = payment.paymentStatus === "failed"
   const expiryHours = shop.unpaidOrderExpiryHours
   const at = createdAt ? paymentDeadline(createdAt, expiryHours, updatedAt) : null
@@ -293,7 +456,7 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
     })
   }
 
-  if (shop.paymentMode === "gateway" && !changing) {
+  if (shop.paymentMode === "gateway") {
     return (
       <section aria-label="Pay for your order" className={styles.payNowPanel}>
         <div>
@@ -356,16 +519,14 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
     <section aria-label="Pay for your order" className={styles.payNowPanel}>
       <div>
         <h3 className={styles.payPanelTitle}>
-          {rejected ? `Update payment reference (${formatPrice(total)})` : changing ? `Change payment reference (${formatPrice(total)})` : `Pay ${formatPrice(total)} to confirm your order`}
+          {rejected ? `Update payment reference (${formatPrice(total)})` : `Pay ${formatPrice(total)} to confirm your order`}
         </h3>
         <p className={styles.payPanelSub}>
           {rejected
             ? "Enter the correct UPI reference number (UTR) below, or pay by UPI and enter the new UTR."
-            : changing
-              ? "Enter your corrected UPI reference number (UTR) below."
-              : "Cash on delivery isn't available. Pay by UPI now, then enter the reference number below."}
+            : "Cash on delivery isn't available. Pay by UPI now, then enter the reference number below."}
         </p>
-        {deadline && !changing && (
+        {deadline && (
           <p className={styles.deadlineNotice}>
             <ClockIcon className={styles.clockIcon} aria-hidden />
             <span>
@@ -393,57 +554,7 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
         </p>
       )}
 
-      {upiUrl && upiId ? (
-        <div className={styles.upiStepStack}>
-          <p className={styles.stepLabelRow}>
-            <span className={styles.stepNumCircle}>1</span>
-            Pay with any UPI app
-          </p>
-
-          {/* On a phone: open the UPI app or toggle QR code. On desktop: scan the QR with your phone. */}
-          <a
-            href={upiUrl}
-            className={cn(buttonVariants({ variant: "primary", size: "xl", fullWidth: true }), styles.upiAppBtn)}
-          >
-            <SmartphoneIcon className={styles.phoneSvg} /> Pay {formatPrice(total)} with UPI app
-          </a>
-          <Button
-            type="button"
-            variant="outline"
-            fullWidth
-            onClick={() => setShowMobileQr((v) => !v)}
-            aria-expanded={showMobileQr}
-            className={styles.toggleQrBtn}
-          >
-            <QrCodeIcon className={styles.qrSvg} />
-            {showMobileQr ? "Hide QR code" : "Show QR code (scan from another device)"}
-          </Button>
-          <div
-
-            className={cn(styles.qrCardBox, showMobileQr && styles.qrCardVisible)}
-          >
-            <div className={styles.qrWhitePad}>
-              <QRCodeSVG value={upiUrl} size={132} marginSize={1} title={`UPI QR code to pay ${formatPrice(total)}`} />
-            </div>
-            <div className={styles.qrTextCol}>
-              <p className={styles.qrTitleRow}>
-                <QrCodeIcon className={styles.qrIcon} /> Scan with any UPI app
-              </p>
-              <p className={styles.qrSubNote}>Amount {formatPrice(total)} is filled in for you.</p>
-            </div>
-          </div>
-
-          <div className={styles.copyRowsStack}>
-            <CopyRow label="UPI ID" value={upiId} />
-            {upiPayeeName && <CopyRow label="Name" value={upiPayeeName} />}
-            <CopyRow label="Amount" value={total.toFixed(2)} />
-          </div>
-        </div>
-      ) : (
-        <p className={styles.noUpiFallback}>
-          Payment details aren&apos;t set up on the website yet. Please message us on WhatsApp and we&apos;ll share them.
-        </p>
-      )}
+      <UpiPayBlock orderCode={orderCode} total={total} />
 
       <div className={styles.utrStepStack}>
         <p className={styles.stepLabelRow}>
@@ -453,24 +564,10 @@ export function PaymentPanel({ orderCode, phoneLast4, total, orderStatus, paymen
         <ReferenceForm
           orderCode={orderCode}
           phoneLast4={phoneLast4}
-          currentReference={changing ? payment.paymentReference : null}
-          submitLabel={changing || rejected ? "Submit again" : "I've paid"}
-          onSubmitted={async () => {
-            setChanging(false)
-            await done()
-          }}
+          submitLabel={rejected ? "Submit again" : "I've paid"}
+          onSubmitted={done}
         />
       </div>
-
-      {changing && (
-        <button
-          type="button"
-          onClick={() => setChanging(false)}
-          className={styles.keepPrevRefBtn}
-        >
-          Keep my earlier reference
-        </button>
-      )}
 
       <a
         href={shopWhatsappLink(shop, `Hi! I paid for order ${orderCode}. Sending the payment screenshot.`)}

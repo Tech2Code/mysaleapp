@@ -7,7 +7,7 @@
 .headingRow .viewAllLink::after { content: ""; position: absolute; inset: -8px -4px; }
 .headingRow .viewAllLink:hover { background-color: var(--primary); color: var(--primary-foreground); box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--primary) 40%, transparent); transform: translateY(-1px); }
 .viewAllLink .linkArrow { width: 14px; height: 14px; transition: transform 150ms ease; }
-.headingRow .viewAllLink:hover .linkArrow { transform: translateX(2px); }
+.viewAllLink:hover .linkArrow { transform: translateX(2px); }
 @media (min-width: 640px) {
   .headingRow { margin-bottom: 32px; }
   .titleGroup .eyebrowText { font-size: 14px; }

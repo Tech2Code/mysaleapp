@@ -14,7 +14,7 @@
 .miniTopBar .miniBrandGroup { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
 .miniBrandGroup .miniLogoBadge { display: inline-grid; width: 20px; height: 20px; place-items: center; border-radius: 6px; font-size: 11px; font-weight: 700; }
 .miniBrandGroup .miniStatusDot { width: 8px; height: 8px; border-radius: 9999px; }
-.miniTopBar .miniPillBadge { border-radius: 9999px; padding: 2px 8px; font-size: 10px; font-weight: 700; }
+.miniPillBadge { border-radius: 9999px; padding: 2px 8px; font-size: 10px; font-weight: 700; }
 .miniSurfaceCard .miniStoreRow { display: flex; align-items: stretch; gap: 10px; }
 .miniStoreRow .miniProductThumb { display: flex; width: 62px; flex-shrink: 0; flex-direction: column; justify-content: space-between; border-radius: var(--radiusPanel); padding: 6px; }
 .miniProductThumb .miniOffTag { align-self: flex-start; border-radius: 9999px; padding: 2px 6px; font-size: 9px; font-weight: 700; }
@@ -40,14 +40,15 @@
 .presetGrid .presetCardBtn { position: relative; display: flex; min-height: 92px; flex-direction: column; justify-content: space-between; gap: 10px; border-radius: var(--radiusCard); border: 1.5px solid var(--border); background-color: var(--card); padding: 12px 14px; text-align: left; cursor: pointer; transition: border-color 160ms ease, box-shadow 180ms ease, transform 160ms ease, background-color 160ms ease; }
 .presetGrid .presetCardBtn:hover { border-color: color-mix(in oklab, var(--primary) 50%, var(--border)); box-shadow: var(--admin-shadow-xs); }
 .presetGrid .presetCardActive { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 5%, var(--card)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent); }
+.presetGrid .presetCardActive:hover { border-color: var(--primary); }
 .presetCardBtn .presetTopRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .presetTopRow .swatchDotsRow { display: inline-flex; align-items: center; gap: 4px; }
 .swatchDotsRow .swatchDot { width: 16px; height: 16px; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent); }
 .presetTopRow .activeCheckCircle { display: inline-grid; width: 20px; height: 20px; flex-shrink: 0; place-items: center; border-radius: 9999px; background-color: var(--primary); color: var(--primary-foreground); }
-.presetTopRow .contrastMicroPill { border-radius: 9999px; background-color: var(--muted); padding: 2px 7px; font-size: 10px; font-weight: 600; color: var(--muted-foreground); }
+.presetTopRow .contrastMicroPill { border-radius: 9999px; background-color: var(--muted); padding: 2px 7px; font-size: 11px; font-weight: 600; color: var(--muted-foreground); }
 .presetCardBtn .presetTextCol { display: flex; flex-direction: column; gap: 2px; }
 .presetTextCol .presetNameRow { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--foreground); }
-.presetNameRow .recommendedPill { border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 12%, transparent); padding: 1px 7px; font-size: 10px; font-weight: 700; color: var(--primary); }
+.presetNameRow .recommendedPill { border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 12%, transparent); padding: 1px 7px; font-size: 11px; font-weight: 700; color: var(--primary); }
 .presetTextCol .presetTagline { margin: 0; font-size: 11.5px; line-height: 16px; color: var(--muted-foreground); }
 /* Section: Custom 3-Color Theme Builder */
 .customBuilderPanel { display: flex; flex-direction: column; gap: 14px; border-radius: var(--radiusCard); border: 1px solid color-mix(in oklab, var(--primary) 30%, var(--border)); background-color: color-mix(in oklab, var(--primary) 4%, var(--card)); padding: 16px; }
@@ -56,8 +57,9 @@
 .customBuilderTop .customBuilderSub { margin: 2px 0 0 0; font-size: 12px; color: var(--muted-foreground); }
 .customBuilderPanel .colorPickersGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .customBuilderPanel .contrastBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
-.contrastBar .contrastBadgeOk { display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: var(--tone-success-fg-strong); }
-.contrastBar .contrastBadgeWarn { display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: var(--tone-warning-fg-strong); }
+.contrastBar .contrastBadgeOk, .contrastBar .contrastBadgeWarn { display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; border: 1px solid; }
+.contrastBar .contrastBadgeOk { border-color: var(--tone-success-border); background-color: var(--tone-success-bg-soft); color: var(--tone-success-fg-strong); }
+.contrastBar .contrastBadgeWarn { border-color: var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); color: var(--tone-warning-fg-strong); }
 .icon12 { width: 12px; height: 12px; flex-shrink: 0; }
 .icon14 { width: 14px; height: 14px; flex-shrink: 0; }
 @media (min-width: 640px) {

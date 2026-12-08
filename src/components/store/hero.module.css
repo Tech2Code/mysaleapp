@@ -7,9 +7,10 @@
 /* Section: Ambient Background Blobs & Fading Architectural Dot-Grid Matrix */
 .heroSection .ambientBackdrop { pointer-events: none; position: absolute; inset: 0; z-index: -10; overflow: hidden; contain: paint; }
 .ambientBackdrop .architecturalGrid { position: absolute; inset: 0; background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px), linear-gradient(to right, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px); background-size: 24px 24px, 72px 72px, 72px 72px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 55% 45%, black 35%, transparent 90%); mask-image: radial-gradient(ellipse 80% 70% at 55% 45%, black 35%, transparent 90%); }
-.ambientBackdrop .blobPrimary { position: absolute; top: -96px; left: -96px; width: 384px; height: 384px; border-radius: 9999px; background-color: var(--hero-a); filter: blur(64px); }
-.ambientBackdrop .blobSupport { position: absolute; top: 28%; right: -64px; width: 448px; height: 448px; border-radius: 9999px; background-color: var(--hero-c); filter: blur(64px); }
-.ambientBackdrop .blobAccent { position: absolute; bottom: -128px; left: 33%; width: 384px; height: 384px; border-radius: 9999px; background-color: var(--hero-b); filter: blur(64px); }
+.ambientBackdrop .blobPrimary, .ambientBackdrop .blobSupport, .ambientBackdrop .blobAccent { position: absolute; width: 384px; height: 384px; border-radius: 9999px; filter: blur(64px); }
+.ambientBackdrop .blobPrimary { top: -96px; left: -96px; background-color: var(--hero-a); }
+.ambientBackdrop .blobSupport { top: 28%; right: -64px; width: 448px; height: 448px; background-color: var(--hero-c); }
+.ambientBackdrop .blobAccent { bottom: -128px; left: 33%; background-color: var(--hero-b); }
 /* Section: Hero Grid & Typography */
 .heroSection .heroContainer { margin: 0 auto; width: 100%; max-width: 1280px; padding: 40px 16px; display: grid; align-items: center; gap: 32px; }
 .heroContainer .heroContent { min-width: 0; width: 100%; max-width: 640px; }
@@ -25,9 +26,6 @@
 .ctaRow .primaryCta:hover { background-color: var(--store-accent-hover, var(--primary)); transform: translateY(-2px); box-shadow: inset 0 1px 0 0 color-mix(in oklab, var(--on-solid) 45%, transparent), 0 20px 36px -8px color-mix(in oklab, var(--primary) 58%, transparent); }
 .primaryCta .ctaArrow { width: 18px; height: 18px; transition: transform 180ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); }
 .ctaRow .primaryCta:hover .ctaArrow { transform: translateX(5px); }
-@media (prefers-reduced-motion: no-preference) {
-  .ctaRow .primaryCta:hover .ctaArrow { animation: ctaArrowAnticipate 320ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards; }
-}
 /* Section: Studio Spotlight Stage & Floating Product Collage */
 .heroContainer .collageStage { position: relative; margin: 0 auto; aspect-ratio: 1 / 1; width: 100%; max-width: 448px; }
 .collageStage .studioHaloOuter { pointer-events: none; position: absolute; top: 50%; left: 50%; width: 92%; height: 92%; border-radius: 9999px; background: radial-gradient(circle, color-mix(in oklab, var(--card) 65%, transparent) 0%, var(--hero-a) 45%, transparent 72%); box-shadow: inset 0 0 0 1px var(--border); animation: heroPulseRing 8s ease-in-out infinite; }
@@ -47,9 +45,9 @@
 .cardFooter .cardPrice { flex-shrink: 0; border-radius: 9999px; background-color: var(--primary); padding: 2px 8px; font-size: 11px; font-weight: 700; color: var(--primary-foreground); }
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
-  .ambientBackdrop .blobPrimary { animation: heroBlobFloat 18s ease-in-out infinite; will-change: transform; }
-  .ambientBackdrop .blobSupport { animation: heroBlobFloat 18s ease-in-out infinite; animation-delay: -6s; will-change: transform; }
-  .ambientBackdrop .blobAccent { animation: heroBlobFloat 18s ease-in-out infinite; animation-delay: -12s; will-change: transform; }
+  .ambientBackdrop .blobPrimary, .ambientBackdrop .blobSupport, .ambientBackdrop .blobAccent { animation: heroBlobFloat 18s ease-in-out infinite; will-change: transform; }
+  .ambientBackdrop .blobSupport { animation-delay: -6s; }
+  .ambientBackdrop .blobAccent { animation-delay: -12s; }
   .heroSection .heroContainer { padding: 56px 24px; gap: 40px; }
   .heroContent .heroHeading { margin-top: 20px; font-size: 50px; line-height: 60px; }
   .heroContent .heroDescription { margin-top: 20px; font-size: 18px; line-height: 28px; }
@@ -59,4 +57,7 @@
 @media (min-width: 1024px) {
   .heroSection .heroContainer { padding: 80px 32px; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 48px; }
   .heroContent .heroHeading { font-size: 58px; line-height: 70px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ctaRow .primaryCta:hover .ctaArrow { animation: ctaArrowAnticipate 320ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards; }
 }

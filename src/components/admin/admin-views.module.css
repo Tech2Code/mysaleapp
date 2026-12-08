@@ -14,7 +14,7 @@
 .monoStrong { font-family: var(--font-mono); font-weight: 600; color: var(--foreground); }
 /* Products View Header & Switcher */
 .headerActions { display: flex; flex: 1 1 100%; align-items: center; justify-content: space-between; gap: 8px; }
-.headerActions .addProductBtn { min-height: 44px; border-radius: var(--radiusControl); padding-left: 14px; padding-right: 14px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.headerActions .addProductBtn, .topActionRow .addCategoryBtn { min-height: 44px; border-radius: var(--radiusControl); padding-left: 14px; padding-right: 14px; font-size: 13px; line-height: 18px; font-weight: 600; }
 /* Products Filter Bar */
 .filterBar { margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 12px; border: 1px solid var(--border); padding: 12px; }
 .filterBar .searchWrap { width: 100%; }
@@ -25,7 +25,7 @@
 .emptyState .showAllBtn { margin-top: 16px; border-radius: var(--radiusControl); }
 .tilesGrid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 16px; }
 .tilesGrid .productTile { position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 12px; border: 1px solid var(--border); padding: 14px; }
-.productTile .tileBody { display: flex; flex-direction: column; gap: 12px; }
+.productTile .tileBody, .specsBlock, .variantsStack, .uploaderRoot { display: flex; flex-direction: column; gap: 12px; }
 .tileBody .tileImageWrap { position: relative; aspect-ratio: 1 / 1; width: 100%; overflow: hidden; border-radius: 12px; background-color: var(--muted); container-type: inline-size; }
 .tileImageWrap .stockBadgeWrap { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 4px; }
 .stockBadgeWrap .stockBadge { border-radius: 9999px; padding: 2px 10px; font-size: 12px; line-height: 16px; font-weight: 600; box-shadow: 0 1px 2px var(--shadow-color-soft); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
@@ -35,12 +35,12 @@
 .stockBadgeWrap .waitingAlertBadge { display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; background-color: var(--primary); padding: 2px 8px; font-size: 11px; line-height: 16px; font-weight: 700; color: var(--primary-foreground); box-shadow: 0 1px 2px var(--shadow-color-soft); }
 /* Back-in-Stock Alerts Panel (Admin Products) */
 .restockAlertsCard { margin-bottom: 16px; display: flex; flex-direction: column; gap: 14px; border-radius: 12px; border: 1px solid var(--border); padding: 14px; }
-.restockAlertsCard .restockAlertsHeader { display: flex; flex-direction: column; gap: 4px; }
-.restockAlertsHeader .restockAlertsTitleRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.restockAlertsCard .restockAlertsHeader, .tileBody .tileMeta { display: flex; flex-direction: column; gap: 4px; }
+.restockAlertsHeader .restockAlertsTitleRow, .restockAlertRow .restockAlertActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .restockAlertsTitleRow .restockBellIcon { width: 18px; height: 18px; color: var(--primary); flex-shrink: 0; }
 .restockAlertsTitleRow .restockAlertsHeading { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 600; color: var(--foreground); }
 .restockAlertsTitleRow .readyNotifyBadge { border-radius: 9999px; background-color: var(--tone-success-solid); padding: 2px 10px; font-size: 11px; line-height: 16px; font-weight: 700; color: var(--tone-success-solid-fg); }
-.restockAlertsTitleRow .waitingCountPill { border-radius: 9999px; background-color: var(--muted); padding: 2px 8px; font-size: 11px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); }
+.waitingCountPill { border-radius: 9999px; background-color: var(--muted); padding: 2px 8px; font-size: 11px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); }
 .restockAlertsHeader .restockAlertsDesc { margin: 0; font-size: 12.5px; line-height: 18px; color: var(--muted-foreground); }
 .restockAlertsCard .restockAlertsList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .restockAlertsList .restockAlertRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-radius: 12px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 25%, var(--card)); padding: 12px; }
@@ -48,26 +48,24 @@
 .restockAlertRow .restockAlertLeft { display: flex; min-width: 0; flex: 1 1 220px; align-items: center; gap: 12px; }
 .restockAlertLeft .restockAlertThumb { position: relative; width: 44px; height: 44px; flex-shrink: 0; overflow: hidden; border-radius: var(--radiusPanel); background-color: var(--muted); container-type: inline-size; }
 .restockAlertLeft .restockAlertInfo { min-width: 0; flex: 1 1 0%; display: flex; flex-direction: column; gap: 3px; }
-.restockAlertInfo .restockAlertProductLine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.restockAlertProductLine .restockAlertProductName { font-size: 13.5px; font-weight: 600; color: var(--foreground); }
+.restockAlertInfo .restockAlertProductLine, .variantSummaryMainBtn .variantSummaryTop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.restockAlertProductLine .restockAlertProductName, .variantSummaryTop .variantSummaryLabel { font-size: 13.5px; font-weight: 600; color: var(--foreground); }
 .restockAlertProductLine .restockAlertProductName:hover { color: var(--primary); text-decoration: underline; }
-.restockAlertProductLine .restockStockPill { border-radius: 9999px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; }
+.restockAlertProductLine .restockStockPill { border-radius: 9999px; padding: 2px 8px; font-size: 11px; font-weight: 700; }
 .restockAlertProductLine .restockStockIn { background-color: var(--tone-success-solid); color: var(--tone-success-solid-fg); }
 .restockAlertProductLine .restockStockOut { background-color: color-mix(in oklab, var(--destructive) 14%, transparent); color: var(--destructive); }
-.restockAlertInfo .restockCustomerLine { margin: 0; font-size: 12px; line-height: 17px; color: var(--muted-foreground); }
+.restockAlertInfo .restockCustomerLine, .variantsEmptyCard .variantsEmptySub { margin: 0; font-size: 12px; line-height: 17px; color: var(--muted-foreground); }
 .restockCustomerLine .restockCustomerName { font-weight: 600; color: var(--foreground); }
-.restockAlertRow .restockAlertActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .restockAlertActions .restockMarkBtn { gap: 4px; border-radius: var(--radiusControl); }
 .restockAlertActions .restockDeleteBtn { color: var(--muted-foreground); }
 .restockAlertActions .restockDeleteBtn:hover { color: var(--destructive); background-color: color-mix(in oklab, var(--destructive) 10%, transparent); }
-.tileBody .tileMeta { display: flex; flex-direction: column; gap: 4px; }
 .tileMeta .tileMetaHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tileMetaHeader .tileCategory { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
 .tileMetaHeader .tilePrice { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--foreground); }
 .tileMeta .tileTitleLink { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 19px; font-weight: 500; color: var(--foreground); transition: color 150ms ease; }
 .tileMeta .tileTitleLink:hover { color: var(--primary); }
 .productTile .tileFooter { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
-.tileFooter .tileSwitches { display: flex; align-items: center; gap: 12px; }
+.tileFooter .tileSwitches, .productCellLink { display: flex; align-items: center; gap: 12px; }
 .tileSwitches .switchItem { display: flex; align-items: center; gap: 6px; }
 .switchItem .switchLabel { font-size: 11px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
 /* Products Table */
@@ -85,7 +83,6 @@
 .cellCategory { display: none; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .cellPrice { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
 .cellStockOut { font-weight: 600; color: var(--destructive); }
-.productCellLink { display: flex; align-items: center; gap: 12px; }
 .productCellLink .productThumb { position: relative; width: 44px; height: 44px; flex-shrink: 0; overflow: hidden; border-radius: 8px; background-color: var(--muted); container-type: inline-size; }
 .productCellLink .productName { max-width: 224px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .productCellLink .productName:hover { color: var(--primary); }
@@ -105,8 +102,8 @@
 .sectionHeaderLeft .sectionTitleGroup { min-width: 0; }
 .sectionTitleGroup .sectionTitle { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.4px; }
 .sectionTitleGroup .sectionDesc { margin-top: 2px; font-size: 12px; line-height: 19px; color: var(--muted-foreground); }
-.sectionHeader .editedPill { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; border-radius: 9999px; background-color: color-mix(in oklab, var(--tone-warning-solid) 15%, transparent); padding: 4px 10px; font-size: 11px; line-height: 1; font-weight: 600; color: var(--tone-warning-fg); }
-.editedPill .editedDot { width: 6px; height: 6px; border-radius: 9999px; background-color: var(--tone-warning-solid); }
+.editedPill { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; border-radius: 9999px; background-color: color-mix(in oklab, var(--tone-warning-solid) 15%, transparent); padding: 4px 10px; font-size: 11px; line-height: 1; font-weight: 600; color: var(--tone-warning-fg); }
+.editedDot { width: 6px; flex-shrink: 0; height: 6px; border-radius: 9999px; background-color: var(--tone-warning-solid); }
 .sectionCard .sectionBody { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
 /* Product Form Layout & Details */
 .formStack { display: flex; flex-direction: column; gap: 20px; }
@@ -122,16 +119,15 @@
 .draftBanner .draftBannerBtn svg { width: 16px; height: 16px; }
 .productFormGrid { display: grid; gap: 16px; }
 .productFormGrid .formColumn { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.specsBlock { display: flex; flex-direction: column; gap: 12px; }
 .specsBlock .specsTitle { font-size: 14px; line-height: 20px; font-weight: 500; }
-.specsBlock .specsSub { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.specsBlock .specsSub, .uploaderRoot .uploaderHint { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .specsBlock .specRow { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .specRow .specValueCol { grid-column: span 2 / span 2; grid-row-start: 2; }
 .seoPreviewBox { border-radius: 12px; border: 1px solid color-mix(in oklab, var(--border) 70%, transparent); background-color: color-mix(in oklab, var(--muted) 25%, transparent); padding: 16px; }
-.seoPreviewBox .seoUrl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.seoPreviewBox .seoUrl, .categoryInfo .categoryMeta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .seoPreviewBox .seoTitle { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; line-height: 26px; color: var(--tone-seo-link); }
 .seoPreviewBox .seoDesc { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
-.priceGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.priceGrid, .uploaderRoot .photoGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .variantSyncedPricingCard { display: flex; flex-direction: column; gap: 8px; border-radius: 12px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 35%, var(--card)); padding: 12px 14px; }
 .variantSyncedPricingCard .variantSyncedRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .variantSyncedRow .variantSyncedLabel { font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
@@ -139,16 +135,12 @@
 .variantSyncedPricingCard .variantSyncedHint { margin: 4px 0 0 0; border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); padding-top: 8px; font-size: 11.5px; line-height: 16px; color: var(--muted-foreground); }
 .variantsEmptyCard { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; border: 1px dashed var(--border); background-color: color-mix(in oklab, var(--muted) 24%, transparent); padding: 14px; }
 .variantsEmptyCard .variantsEmptyTitle { margin: 0; font-size: 13px; font-weight: 600; color: var(--foreground); }
-.variantsEmptyCard .variantsEmptySub { margin: 0; font-size: 12px; line-height: 17px; color: var(--muted-foreground); }
 .variantsEmptyCard .variantAddBtn { align-self: flex-start; gap: 6px; border-radius: var(--radiusControl); }
-.variantsStack { display: flex; flex-direction: column; gap: 12px; }
 .variantsStack .variantSummaryList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .variantSummaryList .variantSummaryItem { display: flex; align-items: center; gap: 8px; border-radius: 12px; border: 1px solid var(--border); background-color: var(--card); padding: 8px 10px 8px 12px; transition: border-color 150ms ease, background-color 150ms ease; }
 .variantSummaryList .variantSummaryItem:hover { border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); }
 .variantSummaryItem .variantSummaryMainBtn { display: flex; min-width: 0; flex: 1 1 0%; cursor: pointer; flex-direction: column; gap: 4px; border: 0; background: transparent; padding: 2px 0; text-align: left; }
-.variantSummaryMainBtn .variantSummaryTop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.variantSummaryTop .variantSummaryLabel { font-size: 13.5px; font-weight: 600; color: var(--foreground); }
-.variantSummaryTop .variantStockTag { border-radius: 9999px; padding: 2px 8px; font-size: 10.5px; line-height: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.variantSummaryTop .variantStockTag { border-radius: 9999px; padding: 2px 8px; font-size: 11px; line-height: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .variantSummaryTop .variantStockIn { background-color: var(--tone-success-bg-soft); color: var(--tone-success-fg-strong); }
 .variantSummaryTop .variantStockOut { background-color: var(--tone-danger-bg-soft); color: var(--tone-danger-icon); }
 .variantSummaryMainBtn .variantSummaryMeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 12px; }
@@ -169,7 +161,6 @@
 .dialogBodySpace4 { display: flex; flex-direction: column; gap: 16px; }
 .sortFieldContainer { width: 160px; }
 .topActionRow { margin-bottom: 16px; display: flex; justify-content: flex-end; }
-.topActionRow .addCategoryBtn { min-height: 44px; border-radius: var(--radiusControl); padding-left: 14px; padding-right: 14px; font-size: 13px; line-height: 18px; font-weight: 600; }
 .categoryList { overflow: hidden; border-radius: 12px; border: 1px solid var(--border); list-style: none; padding: 0; margin: 0; }
 .categoryList .categoryEmpty { padding: 28px; text-align: center; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .categoryList .categoryItem { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); transition: background-color 150ms ease; }
@@ -178,28 +169,30 @@
 .categoryItem .categoryAvatar { display: grid; width: 36px; height: 36px; flex-shrink: 0; place-items: center; border-radius: 8px; background-color: var(--muted); font-family: var(--font-heading); font-size: 16px; line-height: 24px; font-weight: 600; color: var(--foreground); }
 .categoryItem .categoryInfo { min-width: 0; flex: 1 1 0%; }
 .categoryInfo .categoryName { font-weight: 500; }
-.categoryInfo .categoryMeta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .categoryItem .deleteBtn { color: var(--destructive); }
 .categoryItem .deleteBtn:hover { background-color: color-mix(in oklab, var(--destructive) 10%, transparent); }
 /* Image Uploader */
-.uploaderRoot { display: flex; flex-direction: column; gap: 12px; }
-.uploaderRoot .photoGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .photoGrid .photoItem { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 12px; border: 1px solid var(--border); background-color: var(--muted); }
-.photoItem .photoPlaceholder { position: absolute; inset: 0; background-color: var(--muted); }
-.photoItem .photoImg { object-fit: cover; }
-.photoItem .coverBadge { position: absolute; top: 6px; left: 6px; border-radius: 9999px; background-color: var(--primary); padding: 2px 8px; font-size: 10px; line-height: 14px; font-weight: 600; color: var(--primary-foreground); }
+.photoItem .photoOpen { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: zoom-in; }
+.photoItem .photoOpen:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.photoOpen .photoPlaceholder { position: absolute; inset: 0; background-color: var(--muted); }
+.photoOpen .photoImg { object-fit: cover; }
+.photoOpen .photoImgContain { object-fit: contain; padding: 8px; }
+.photoItem .coverBadge { position: absolute; top: 6px; left: 6px; border-radius: 9999px; background-color: var(--primary); padding: 2px 8px; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--primary-foreground); }
 .photoItem .photoControls { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: space-between; gap: 4px; opacity: 1; transition: opacity 150ms ease; }
 .photoControls .photoMoveBtn { position: relative; display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9999px; background-color: color-mix(in oklab, var(--background) 90%, transparent); box-shadow: 0 1px 3px var(--shadow-color); transition: background-color 150ms ease, transform 150ms ease; }
 .photoControls .photoMoveBtn:hover:not(:disabled) { background-color: var(--card); transform: scale(1.06); }
 .photoControls .photoMoveBtn:disabled { opacity: 0.35; }
-.photoControls .photoRemoveBtn { position: relative; display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9999px; background-color: var(--destructive-solid); color: var(--on-solid); box-shadow: 0 1px 3px var(--shadow-color); transition: background-color 150ms ease, transform 150ms ease; }
-.photoControls .photoRemoveBtn:hover { background-color: color-mix(in oklab, var(--destructive-solid) 86%, black); transform: scale(1.06); }
+.photoItem .photoRemoveBtn { position: absolute; top: 6px; right: 6px; display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9999px; background-color: var(--destructive-solid); color: var(--on-solid); box-shadow: 0 1px 3px var(--shadow-color); transition: background-color 150ms ease, transform 150ms ease; }
+.photoItem .photoRemoveBtn:hover { background-color: color-mix(in oklab, var(--destructive-solid) 86%, black); transform: scale(1.06); }
 .photoGrid .uploadDropzone { display: flex; aspect-ratio: 1 / 1; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; border: 2px dashed var(--border); font-size: 14px; line-height: 20px; color: var(--muted-foreground); transition: color 150ms ease, border-color 150ms ease; }
 .photoGrid .uploadDropzone:hover, .photoGrid .uploadDropzone:focus-within { border-color: var(--primary); color: var(--primary); }
 .photoGrid .uploadDropzoneBusy { pointer-events: none; opacity: 0.6; }
 .uploadDropzone .uploadIcon { width: 24px; height: 24px; }
 .uploadDropzone .uploadLabel { font-size: 12px; line-height: 16px; font-weight: 500; }
-.uploaderRoot .uploaderHint { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.previewDialogMax { max-width: 520px; }
+.previewStage { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 60dvh; margin: 0 auto; overflow: hidden; border-radius: 12px; border: 1px solid var(--border); background-color: var(--card); background-image: conic-gradient(var(--muted) 25%, transparent 0 50%, var(--muted) 0 75%, transparent 0); background-size: 16px 16px; }
+.previewStage .previewImg { object-fit: contain; }
 /* Store Settings Workspace (Desktop SaaS Sidebar + Mobile App Drill-Down) */
 @keyframes settingsFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .settingsWorkspace { display: flex; flex-direction: column; gap: 16px; width: 100%; }
@@ -223,9 +216,9 @@
 .settingsNavEnd .settingsNavCountPill { border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 12%, transparent); padding: 2px 8px; font-size: 11px; line-height: 16px; font-weight: 700; color: var(--primary); }
 .settingsNavEnd .settingsNavChevron { width: 16px; height: 16px; color: var(--muted-foreground); }
 .settingsWorkspace .settingsPaneCol { display: none; min-width: 0; flex-direction: column; gap: 16px; }
-.settingsPaneCol .settingsUnsavedBanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 12px 14px; }
-.settingsUnsavedBanner .settingsUnsavedText { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tone-warning-fg-strong); }
-.settingsUnsavedBanner .settingsUnsavedBtn { min-height: 44px; border-radius: var(--radiusControl); }
+.settingsPaneCol .settingsUnsavedBanner, .settingsNavCol .settingsHubUnsavedBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 12px 14px; }
+.settingsUnsavedBanner .settingsUnsavedText, .settingsHubUnsavedBar .settingsUnsavedText { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tone-warning-fg-strong); }
+.settingsUnsavedBanner .settingsUnsavedBtn, .settingsHubUnsavedBar .settingsUnsavedBtn { min-height: 44px; border-radius: var(--radiusControl); }
 .settingsPaneCol .settingsSectionStack { display: flex; flex-direction: column; gap: 16px; animation: settingsFadeIn 180ms ease; }
 .settingsPaneCol .settingsSectionStack[hidden], .settingsPaneCol .settingsPanelHidden { display: none; }
 /* Section: Settings hub on a phone: ?section= open shows only the section (with a Back button), closed shows only the list */
@@ -236,9 +229,6 @@
 .settingsPaneHeader .settingsBackBtn::after { content: ""; position: absolute; inset: -4px; }
 .settingsPaneHeader .settingsBackBtn:hover { background-color: var(--muted); }
 .settingsPaneHeader .settingsPaneTitle { margin: 0; font-family: var(--font-heading); font-size: 20px; line-height: 28px; font-weight: 600; color: var(--foreground); }
-.settingsNavCol .settingsHubUnsavedBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 12px 14px; }
-.settingsHubUnsavedBar .settingsUnsavedText { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tone-warning-fg-strong); }
-.settingsHubUnsavedBar .settingsUnsavedBtn { min-height: 44px; border-radius: var(--radiusControl); }
 .twoColFields { display: grid; column-gap: 20px; row-gap: 4px; }
 .dialogTwoCol { display: grid; column-gap: 16px; row-gap: 4px; }
 .seoCardPreview { border-radius: 12px; border: 1px solid var(--border); background-color: var(--background); padding: 16px; }
@@ -253,7 +243,7 @@
 .promoSection .promoHeader { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .promoHeader .promoTitle { display: flex; align-items: center; gap: 8px; font-family: var(--font-sans); font-size: 18px; line-height: 26px; font-weight: 600; }
 .promoTitle .promoTitleIcon { width: 20px; height: 20px; color: var(--primary); }
-.promoHeader .promoSub { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+.promoHeader .promoSub, .launchCard .launchSub { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .promoHeader .newPromoBtn { border-radius: var(--radiusControl); padding-left: 16px; padding-right: 16px; }
 .promoSection .promoEmpty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; border: 1px dashed var(--border); background-color: color-mix(in oklab, var(--muted) 20%, transparent); padding: 32px 16px; text-align: center; }
 .promoEmpty .promoEmptyTitle { font-size: 14px; line-height: 20px; font-weight: 500; color: color-mix(in oklab, var(--foreground) 80%, transparent); }
@@ -292,7 +282,6 @@
 .launchCardDanger { border-color: color-mix(in oklab, var(--destructive) 30%, transparent); }
 .launchCard .launchTitle { font-family: var(--font-sans); font-size: 18px; line-height: 26px; font-weight: 600; }
 .launchCard .launchDangerTitle { display: flex; align-items: center; gap: 8px; font-family: var(--font-sans); font-size: 18px; line-height: 26px; font-weight: 600; color: var(--destructive); }
-.launchCard .launchSub { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .launchCard .placeholderAlert { border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 14px; font-size: 14px; line-height: 20px; color: var(--tone-warning-fg-strong); }
 .placeholderAlert .alertHeading { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .placeholderAlert .alertBody { margin-top: 4px; }
@@ -308,29 +297,28 @@
 .checklistText .checklistLabel { display: block; font-size: 14px; line-height: 20px; font-weight: 500; }
 .checklistText .checklistHint { display: block; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .launchCard .scopeFieldset { display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; margin: 0; }
-.scopeFieldset .scopeLabel { display: flex; cursor: pointer; align-items: flex-start; gap: 12px; border-radius: 12px; border: 1px solid var(--border); padding: 14px; transition: background-color 150ms ease, border-color 150ms ease; }
-.scopeFieldset .scopeLabel:hover { background-color: color-mix(in oklab, var(--muted) 50%, transparent); }
-.scopeFieldset .scopeLabelSelected { border-color: color-mix(in oklab, var(--destructive) 50%, transparent); background-color: color-mix(in oklab, var(--destructive) 5%, transparent); }
-.scopeFieldset .scopeLabelSelected:hover { background-color: color-mix(in oklab, var(--destructive) 5%, transparent); }
-.scopeLabel .scopeCheckbox { margin-top: 4px; width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--destructive); }
-.scopeLabel .scopeContent { min-width: 0; flex: 1 1 0%; }
-.scopeContent .scopeTop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
+.scopeFieldset .scopeCard { border-radius: 12px; border: 1px solid var(--border); transition: background-color 150ms ease, border-color 150ms ease; }
+.scopeCard .scopeCardLabel { padding: 14px; }
+.scopeFieldset .scopeCard:hover { background-color: color-mix(in oklab, var(--muted) 50%, transparent); }
+.scopeFieldset .scopeCardSelected { border-color: color-mix(in oklab, var(--destructive) 50%, transparent); background-color: color-mix(in oklab, var(--destructive) 5%, transparent); }
+.scopeFieldset .scopeCardSelected:hover { background-color: color-mix(in oklab, var(--destructive) 5%, transparent); }
+.scopeTop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
 .scopeTop .scopeName { font-size: 14px; line-height: 20px; font-weight: 600; }
 .scopeTop .scopeCount { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
-.scopeContent .scopeDesc { display: block; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
-/* Responsive Media Queries */
 /* Section: Logo card default note */
+.logoFieldLabel { margin: 16px 0 8px; font-size: 13px; font-weight: 600; line-height: 18px; color: var(--foreground); }
+.logoFieldLabel:first-child { margin-top: 0; }
 .logoDefaultNote { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
 .logoDefaultNote .logoDefaultThumb { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: contain; }
+/* Responsive Media Queries */
 @media (min-width: 480px) {
   .uploaderRoot .photoGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (pointer: coarse) {
-  .photoControls .photoMoveBtn::after, .photoControls .photoRemoveBtn::after { content: ""; position: absolute; inset: -5px; }
+  .photoControls .photoMoveBtn::after, .photoItem .photoRemoveBtn::after { content: ""; position: absolute; inset: -5px; }
 }
 @media (min-width: 640px) {
-  .headerActions .addProductBtn { height: var(--controlHSm); min-height: auto; }
-  .topActionRow .addCategoryBtn { height: var(--controlHSm); min-height: auto; }
+  .headerActions .addProductBtn, .topActionRow .addCategoryBtn { height: var(--controlHSm); min-height: auto; }
   .settingsUnsavedBanner .settingsUnsavedBtn, .settingsHubUnsavedBar .settingsUnsavedBtn { min-height: 36px; }
   .promoActions .togglePromoBtn { min-height: var(--controlHXs); }
   .uploaderRoot .photoGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -339,7 +327,7 @@
   .emptyState { padding: 48px; }
   .draftBanner { flex-direction: row; align-items: center; justify-content: space-between; }
   .draftBanner .draftBannerBtn { flex: 0 0 auto; min-height: 40px; }
-  .tilesGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tilesGrid, .twoColFields, .dialogTwoCol, .ordersFieldsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cellHiddenSmRight { display: table-cell; }
   .cellHiddenSmCenter { display: table-cell; }
   .sectionCard .sectionHeader { padding: 16px 24px; }
@@ -354,9 +342,6 @@
   .dialogSmMax { max-width: 448px; }
   .dialogLgMax { max-width: 512px; }
   .categoryList .categoryEmpty { padding: 40px; }
-  .twoColFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dialogTwoCol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ordersFieldsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ordersFieldsGrid .returnWindowCol { grid-column: span 2 / span 2; }
   .promoSection { padding: 24px; }
   .launchCard { padding: 24px; }

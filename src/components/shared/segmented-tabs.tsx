@@ -126,7 +126,6 @@ export function SegmentedTabs<T extends string>({
         isSegmented && layout === "scroll" && styles.segmentedTrayScroll,
         isSegmented && layout === "inline" && styles.segmentedTrayInline,
         isSegmented && shape === "pill" && styles.segmentedTrayPill,
-        isSegmented && size === "sm" && styles.segmentedTraySm,
         !(layout === "scroll" && isSegmented) && className,
       )}
     >

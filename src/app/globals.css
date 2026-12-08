@@ -1,504 +1,112 @@
 @import "../styles/theme.css";
-
 /* Shared Structural & Layout Tokens (Unified theme colors live in src/styles/theme.css) */
-:root {
-  --store-header-h: 64px;
-  --admin-topbar-h: 56px;
-  --app-header-h: var(--store-header-h);
-
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-heading: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-
-  --focusRing: 0 0 0 3px color-mix(in oklab, var(--ring) 32%, transparent);
-  --radiusPill: 9999px;
-  --controlHXs: 28px;
-  --skeleton: color-mix(in oklab, var(--foreground) 9%, var(--card));
-  --controlHSm: 36px;
-  --controlHMd: 40px;
-  --controlHLg: 44px;
-  --controlHXl: 48px;
-  --radius: var(--radiusCard);
-}
-
+:root { --store-header-h: 64px; --admin-topbar-h: 56px; --app-header-h: var(--store-header-h); --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif; --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; --font-heading: var(--font-display), ui-sans-serif, system-ui, sans-serif; --focusRing: 0 0 0 3px color-mix(in oklab, var(--ring) 32%, transparent); --radiusPill: 9999px; --controlHXs: 28px; --skeleton: color-mix(in oklab, var(--foreground) 9%, var(--card)); --controlHSm: 36px; --controlHMd: 40px; --controlHLg: 44px; --controlHXl: 48px; --radius: var(--radiusCard); }
 @layer base {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-    border-width: 0;
-    border-style: solid;
-    border-color: var(--border);
-    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
-  }
-  html {
-    line-height: 1.5;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-    tab-size: 4;
-    scroll-padding-top: calc(var(--store-header-h, 56px) + 16px);
-    scrollbar-gutter: stable;
-    font-family: var(--font-sans);
-    -webkit-tap-highlight-color: transparent;
-    overflow-anchor: none;
-  }
-  body {
-    margin: 0;
-    line-height: inherit;
-    overflow-anchor: none;
-    overflow-wrap: break-word;
-    background-color: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-sans);
-  }
-  h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd {
-    margin: 0;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    font-size: inherit;
-    font-weight: inherit;
-  }
-  h1, h2, h3 {
-    font-family: var(--font-heading);
-    letter-spacing: -0.4px;
-    text-wrap: balance;
-  }
-  p, li {
-    text-wrap: pretty;
-  }
-  ol, ul, menu {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  a {
-    color: inherit;
-    text-decoration: inherit;
-  }
-  :where(a, code) {
-    overflow-wrap: anywhere;
-  }
-  b, strong {
-    font-weight: bolder;
-  }
-  code, kbd, samp, pre {
-    font-family: var(--font-mono);
-    font-size: inherit;
-  }
-  small {
-    font-size: 80%;
-  }
-  table {
-    text-indent: 0;
-    border-color: inherit;
-    border-collapse: collapse;
-  }
-  hr {
-    height: 0;
-    color: inherit;
-    border-top-width: 1px;
-  }
-  button, input, optgroup, select, textarea {
-    font-family: inherit;
-    font-feature-settings: inherit;
-    font-variation-settings: inherit;
-    font-size: 100%;
-    font-weight: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    margin: 0;
-    padding: 0;
-    background-color: transparent;
-  }
-  button, select {
-    text-transform: none;
-  }
-  img, svg, video, canvas, audio, iframe, embed, object {
-    display: block;
-    vertical-align: middle;
-  }
-  img, video {
-    max-width: 100%;
-    height: auto;
-  }
-  [hidden]:where(:not([hidden="until-found"])) {
-    display: none !important;
-  }
-
+  *, *::before, *::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); outline-color: color-mix(in oklab, var(--ring) 50%, transparent); }
+  html { line-height: 1.5; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; tab-size: 4; scroll-padding-top: calc(var(--store-header-h, 56px) + 16px); scrollbar-gutter: stable; font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; overflow-anchor: none; }
+  body { margin: 0; line-height: inherit; overflow-anchor: none; overflow-wrap: break-word; background-color: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+  h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd { margin: 0; }
+  h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+  h1, h2, h3 { font-family: var(--font-heading); letter-spacing: -0.4px; text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  ol, ul, menu { list-style: none; margin: 0; padding: 0; }
+  a { color: inherit; text-decoration: inherit; text-underline-offset: 3px; }
+  :where(a, code) { overflow-wrap: anywhere; }
+  b, strong { font-weight: bolder; }
+  code, kbd, samp, pre { font-family: var(--font-mono); font-size: inherit; }
+  small { font-size: 80%; }
+  table { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+  hr { height: 0; color: inherit; border-top-width: 1px; }
+  button, input, optgroup, select, textarea { font-family: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; margin: 0; padding: 0; background-color: transparent; }
+  button, select { text-transform: none; }
+  img, svg, video, canvas, audio, iframe, embed, object { display: block; vertical-align: middle; }
+  img, video { max-width: 100%; height: auto; }
+  [hidden]:where(:not([hidden="until-found"])) { display: none !important; }
   /* Browser autofill paints its own (yellow/blue) background; keep fields the same as every other field. */
-  input:-webkit-autofill,
-  input:-webkit-autofill:focus,
-  textarea:-webkit-autofill,
-  input:autofill,
-  input:autofill:focus,
-  textarea:autofill {
-    -webkit-text-fill-color: var(--foreground);
-    color: var(--foreground);
-    caret-color: var(--foreground);
-    box-shadow: 0 0 0 1000px var(--card) inset;
-    transition: background-color 9999s ease-out;
-  }
-  :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-  ::selection {
-    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
-    color: var(--foreground);
-  }
-  input,
-  textarea {
-    caret-color: var(--primary);
-  }
-  input[type="checkbox"],
-  input[type="radio"],
-  input[type="range"],
-  progress {
-    accent-color: var(--primary);
-  }
-  a {
-    text-underline-offset: 3px;
-  }
+  input:-webkit-autofill, input:-webkit-autofill:focus, textarea:-webkit-autofill, input:autofill, input:autofill:focus, textarea:autofill { -webkit-text-fill-color: var(--foreground); color: var(--foreground); caret-color: var(--foreground); box-shadow: 0 0 0 1000px var(--card) inset; transition: background-color 9999s ease-out; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  ::selection { background-color: color-mix(in oklab, var(--primary) 22%, transparent); color: var(--foreground); }
+  input, textarea { caret-color: var(--primary); }
+  input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--primary); }
   @media (forced-colors: active) {
-    :focus-visible,
-    button:focus-visible,
-    input:focus-visible,
-    textarea:focus-visible,
-    select:focus-visible,
-    [role="combobox"]:focus-visible {
-      outline: 2px solid Highlight !important;
-      outline-offset: 2px !important;
-    }
+    :focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [role="combobox"]:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
   }
-
   /* Pointer cursor on everything clickable. */
-  button:not(:disabled),
-  summary,
-  label[for],
-  select:not(:disabled),
-  input[type="checkbox"]:not(:disabled),
-  input[type="radio"]:not(:disabled),
-  input[type="file"]:not(:disabled),
-  input[type="range"]:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]),
-  [role="tab"],
-  [role="option"],
-  [role="menuitem"],
-  [role="switch"],
-  [role="checkbox"],
-  [role="radio"],
-  [role="combobox"],
-  [role="link"] {
-    cursor: pointer;
-  }
-  button:disabled,
-  select:disabled,
-  input:disabled,
-  textarea:disabled,
-  [aria-disabled="true"],
-  [data-disabled] {
-    cursor: not-allowed;
-  }
-
+  button:not(:disabled), summary, label[for], select:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), input[type="file"]:not(:disabled), input[type="range"]:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"], [role="radio"], [role="combobox"], [role="link"] { cursor: pointer; }
+  button:disabled, select:disabled, input:disabled, textarea:disabled, [aria-disabled="true"], [data-disabled] { cursor: not-allowed; }
   /* Smooth UI interactions across interactive elements (avoid global transform/opacity transitions that fight Motion & popups) */
-  button,
-  [role="button"],
-  a,
-  input,
-  select,
-  textarea {
-    transition-property: color, background-color, border-color, box-shadow;
-    transition-duration: 180ms;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
+  button, [role="button"], a, input, select, textarea { transition-property: color, background-color, border-color, box-shadow; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 }
-
-.bg-hero {
-  background:
-    radial-gradient(60% 60% at 15% 20%, var(--hero-a), transparent 70%),
-    radial-gradient(50% 55% at 85% 15%, var(--hero-b), transparent 70%),
-    radial-gradient(60% 60% at 50% 100%, var(--hero-c), transparent 70%),
-    var(--background);
-}
-.text-gradient {
-  background-image: linear-gradient(110deg, var(--primary), var(--text-gradient-mid), var(--primary));
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding: 6px 6px 10px 4px;
-  margin: -6px -6px -10px -4px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-.glass {
-  background-color: color-mix(in oklab, var(--background) 70%, transparent);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-}
+.bg-hero { background: radial-gradient(60% 60% at 15% 20%, var(--hero-a), transparent 70%), radial-gradient(50% 55% at 85% 15%, var(--hero-b), transparent 70%), radial-gradient(60% 60% at 50% 100%, var(--hero-c), transparent 70%), var(--background); }
+.text-gradient { background-image: linear-gradient(110deg, var(--primary), var(--text-gradient-mid), var(--primary)); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; padding: 6px 6px 10px 4px; margin: -6px -6px -10px -4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.glass { background-color: color-mix(in oklab, var(--background) 70%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .glass {
-    background-color: color-mix(in oklab, var(--background) 55%, transparent);
-  }
+  .glass { background-color: color-mix(in oklab, var(--background) 55%, transparent); }
 }
-.container-page {
-  margin-inline: auto;
-  width: 100%;
-  max-width: 1280px;
-  padding-inline: 16px;
-}
-@media (min-width: 640px) {
-  .container-page {
-    padding-inline: 24px;
-  }
-}
-@media (min-width: 1024px) {
-  .container-page {
-    padding-inline: 32px;
-  }
-}
+.container-page { margin-inline: auto; width: 100%; max-width: 1280px; padding-inline: 16px; }
 /* Invoice / bill: when printing, collapse surrounding page chrome so no extra blank page is created, and give equal 4-side spacing. */
-@page {
-  size: A4 portrait;
-  margin: 12mm;
-}
-
-@media print {
-  html:has([data-invoice]),
-  body:has([data-invoice]) {
-    height: auto !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #fff !important;
-    color: #000 !important;
-    overflow: visible !important;
-  }
-  body:has([data-invoice]) *:not(:has([data-invoice])):not([data-invoice]):not([data-invoice] *) {
-    display: none !important;
-  }
-  body:has([data-invoice]) :has([data-invoice]) {
-    display: block !important;
-    width: 100% !important;
-    max-width: none !important;
-    height: auto !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    background: transparent !important;
-  }
-  body:has([data-invoice]) [data-invoice] {
-    position: static !important;
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 auto !important;
-    padding: 24px !important;
-    border: 1px solid #d4d4d4 !important;
-    border-radius: 12px !important;
-    box-sizing: border-box !important;
-    background: #fff !important;
-    color: #000 !important;
-    box-shadow: none !important;
-    break-inside: avoid-page;
-    page-break-inside: avoid;
-  }
-  body:has([data-invoice]) [data-invoice] * {
-    color: #000 !important;
-    background: transparent !important;
-    border-color: #d4d4d4 !important;
-    box-shadow: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
+@page { size: A4 portrait; margin: 12mm; }
 /*
  * Skeletons (components/shared/skeletonize.tsx). A skeleton is the REAL layout rendered with
  * placeholder data inside <Skeletonize>; these rules turn every text run, icon, image and control
  * into a muted block of the same size, so it can never drift from the real page.
  */
-.dark {
-  --skeleton: color-mix(in oklab, var(--foreground) 14%, var(--card));
-}
+.dark { --skeleton: color-mix(in oklab, var(--foreground) 14%, var(--card)); }
 @keyframes skeleton-pulse {
   50% { opacity: 0.55; }
 }
-[data-skeleton] {
-  pointer-events: none;
-  user-select: none;
-  cursor: default;
-}
+[data-skeleton] { pointer-events: none; user-select: none; cursor: default; }
 /* 1. No visible text, no motion-driven hiding (Stagger/FadeIn start at opacity 0). */
-[data-skeleton] *,
-[data-skeleton] *::before,
-[data-skeleton] *::after {
-  color: transparent !important;
-  text-shadow: none !important;
-  caret-color: transparent !important;
-  opacity: 1 !important;
-  transform: none !important;
-  transition: none !important;
-}
+[data-skeleton] *, [data-skeleton] *::before, [data-skeleton] *::after { color: transparent !important; text-shadow: none !important; caret-color: transparent !important; opacity: 1 !important; transform: none !important; transition: none !important; }
 [data-skeleton] ::placeholder { color: transparent !important; }
 /* 2. Atomic things become one block; whatever is inside keeps its size but is not painted. */
-[data-skeleton] :is(
-  button:not([data-skeleton-card]), input, textarea, select, img, video, canvas, iframe, svg,
-  [role="img"], [role="button"], [role="switch"], [role="combobox"], [role="progressbar"],
-  [data-slot="badge"], [data-skeleton-block],
-  :is(span, a, label, small, strong, em, b, i, time, code, p, h1, h2, h3, h4, h5, h6, dt, dd, legend, figcaption):not(
-    :has(div, p, ul, ol, li, section, article, header, footer, nav, aside, form, table, figure, hr,
-         h1, h2, h3, h4, h5, h6, img, canvas, video, button, input, textarea, select, [role="img"], [role="switch"], a)
-  ),
-  :is(td, th, li, div):not(:has(*)):not(:empty)
-) {
-  background: var(--skeleton) !important;
-  -webkit-background-clip: border-box !important;
-  background-clip: border-box !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  outline-color: transparent !important;
-  clip-path: inset(0 round 6px);
-  animation: skeleton-pulse 1.6s ease-in-out infinite;
-}
+[data-skeleton] :is( button:not([data-skeleton-card]), input, textarea, select, img, video, canvas, iframe, svg, [role="img"], [role="button"], [role="switch"], [role="combobox"], [role="progressbar"], [data-slot="badge"], [data-skeleton-block], :is(span, a, label, small, strong, em, b, i, time, code, p, h1, h2, h3, h4, h5, h6, dt, dd, legend, figcaption):not( :has(div, p, ul, ol, li, section, article, header, footer, nav, aside, form, table, figure, hr, h1, h2, h3, h4, h5, h6, img, canvas, video, button, input, textarea, select, [role="img"], [role="switch"], a) ), :is(td, th, li, div):not(:has(*)):not(:empty) ) { background: var(--skeleton) !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; border-color: transparent !important; box-shadow: none !important; outline-color: transparent !important; clip-path: inset(0 round 6px); animation: skeleton-pulse 1.6s ease-in-out infinite; }
 /* Stacked text lines (title over date, label over value) are block boxes one line-height tall, so painted
    edge to edge they touch. Inset the paint a little top and bottom, like the gap between real text lines. */
-[data-skeleton] :is(
-  :is(p, h1, h2, h3, h4, h5, h6, dt, dd, legend, figcaption):not(
-    :has(div, p, ul, ol, li, section, article, header, footer, nav, aside, form, table, figure, hr,
-         h1, h2, h3, h4, h5, h6, img, canvas, video, button, input, textarea, select, [role="img"], [role="switch"])
-  ),
-  :is(li, div):not(:has(*)):not(:empty)
-) {
-  clip-path: inset(2px 0 round 6px) !important;
-}
+[data-skeleton] :is( :is(p, h1, h2, h3, h4, h5, h6, dt, dd, legend, figcaption):not( :has(div, p, ul, ol, li, section, article, header, footer, nav, aside, form, table, figure, hr, h1, h2, h3, h4, h5, h6, img, canvas, video, button, input, textarea, select, [role="img"], [role="switch"]) ), :is(li, div):not(:has(*)):not(:empty) ) { clip-path: inset(2px 0 round 6px) !important; }
 /* Table cells: paint only the text line (cell padding stays empty) as a rounded block, like the real text. */
-[data-skeleton] :is(td, th):not(:has(*)):not(:empty) {
-  clip-path: inset(max(0px, calc(50% - 0.5lh)) 8px round 6px);
-}
-[data-skeleton] :is(td, th):first-child:not(:has(*)):not(:empty) {
-  clip-path: inset(max(0px, calc(50% - 0.5lh)) 8px max(0px, calc(50% - 0.5lh)) 20px round 6px);
-}
-[data-skeleton] :is(td, th):last-child:not(:has(*)):not(:empty) {
-  clip-path: inset(max(0px, calc(50% - 0.5lh)) 20px max(0px, calc(50% - 0.5lh)) 8px round 6px);
-}
-[data-skeleton] :is(
-  button:not([data-skeleton-card]), input, textarea, select, svg,
-  [role="img"], [role="button"], [role="switch"], [role="combobox"], [role="progressbar"],
-  [data-slot="badge"], [data-skeleton-block],
-  :is(span, a, label, small, strong, em, b, i, time, code, p, h1, h2, h3, h4, h5, h6, dt, dd, legend, figcaption):not(
-    :has(div, p, ul, ol, li, section, article, header, footer, nav, aside, form, table, figure, hr,
-         h1, h2, h3, h4, h5, h6, img, canvas, video, button, input, textarea, select, [role="img"], [role="switch"], a)
-  )
-) * {
-  visibility: hidden !important;
-  animation: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-skeleton] * { animation: none !important; }
-}
-
+[data-skeleton] :is(td, th):not(:has(*)):not(:empty) { clip-path: inset(max(0px, calc(50% - 0.5lh)) 8px round 6px); }
+[data-skeleton] :is(td, th):first-child:not(:has(*)):not(:empty) { clip-path: inset(max(0px, calc(50% - 0.5lh)) 8px max(0px, calc(50% - 0.5lh)) 20px round 6px); }
+[data-skeleton] :is(td, th):last-child:not(:has(*)):not(:empty) { clip-path: inset(max(0px, calc(50% - 0.5lh)) 20px max(0px, calc(50% - 0.5lh)) 8px round 6px); }
+[data-skeleton] :is( button:not([data-skeleton-card]), input, textarea, select, svg, [role="img"], [role="button"], [role="switch"], [role="combobox"], [role="progressbar"], [data-slot="badge"], [data-skeleton-block], :is(span, a, label, small, strong, em, b, i, time, code, p, h1, h2, h3, h4, h5, h6, dt, dd, legend, figcaption):not( :has(div, p, ul, ol, li, section, article, header, footer, nav, aside, form, table, figure, hr, h1, h2, h3, h4, h5, h6, img, canvas, video, button, input, textarea, select, [role="img"], [role="switch"], a) ) ) * { visibility: hidden !important; animation: none !important; }
 /* Background scroll lock when modal / popup is active (lock on html only so scrollbar-gutter: stable keeps the scrollbar width) */
-html:has([data-slot="dialog-overlay"][data-open]),
-html:has([data-slot="sheet-overlay"][data-open]) {
-  overflow: hidden !important;
-  overscroll-behavior: none;
-}
-[data-slot="dialog-overlay"],
-[data-slot="sheet-overlay"] {
-  touch-action: none;
-}
-
+html:has([data-slot="dialog-overlay"][data-open]), html:has([data-slot="sheet-overlay"][data-open]) { overflow: hidden !important; overscroll-behavior: none; }
+[data-slot="dialog-overlay"], [data-slot="sheet-overlay"] { touch-action: none; }
 /* Hide admin main content while the 4-digit PIN lock overlay is active */
-body:has([data-admin-pin-locked]) [data-slot="admin-main"] {
-  visibility: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
+body:has([data-admin-pin-locked]) [data-slot="admin-main"] { visibility: hidden; pointer-events: none; user-select: none; }
 /* While locked, dialogs and sheets opened before the lock stay mounted (their edits are kept) but are hidden and untouchable; the lock screen's own dialog is marked data-pin-gate */
-body:has([data-admin-pin-locked]) [data-slot="dialog-overlay"],
-body:has([data-admin-pin-locked]) [data-slot="sheet-overlay"],
-body:has([data-admin-pin-locked]) [data-slot="sheet-content"],
-body:has([data-admin-pin-locked]) [data-slot="dialog-content"]:not([data-pin-gate]) {
-  visibility: hidden;
-  pointer-events: none;
-}
-
+body:has([data-admin-pin-locked]) [data-slot="dialog-overlay"], body:has([data-admin-pin-locked]) [data-slot="sheet-overlay"], body:has([data-admin-pin-locked]) [data-slot="sheet-content"], body:has([data-admin-pin-locked]) [data-slot="dialog-content"]:not([data-pin-gate]) { visibility: hidden; pointer-events: none; }
 /* Ensure forms inside dialogs stretch properly to keep header pinned at top and footer at bottom */
-[data-slot="dialog-content"] > form,
-[data-slot="dialog-content"] form:only-child {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  flex: 1 1 0%;
-  overflow: hidden;
-}
-
+[data-slot="dialog-content"] > form, [data-slot="dialog-content"] form:only-child { display: flex; flex-direction: column; min-height: 0; flex: 1 1 0%; overflow: hidden; }
 /* Ultra-minimalistic modern scrollbars across popups, dialogs, sheets, dropdowns, review feeds, tables & page */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--foreground) 16%, transparent) transparent;
-}
-[data-slot="dialog-content"],
-[data-slot="dialog-body"],
-[data-slot="sheet-content"],
-[data-slot="select-content"],
-[data-slot="dropdown-menu-content"],
-[data-slot="reviews-list"],
-[data-slot="table-container"] {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--foreground) 14%, transparent) transparent;
-}
-[data-slot="dialog-content"]:hover,
-[data-slot="dialog-body"]:hover,
-[data-slot="sheet-content"]:hover,
-[data-slot="select-content"]:hover,
-[data-slot="dropdown-menu-content"]:hover,
-[data-slot="reviews-list"]:hover,
-[data-slot="table-container"]:hover {
-  scrollbar-color: color-mix(in oklab, var(--foreground) 26%, transparent) transparent;
-}
-*::-webkit-scrollbar {
-  width: 3px;
-  height: 3px;
-}
-*::-webkit-scrollbar-track,
-*::-webkit-scrollbar-corner {
-  background: transparent;
-}
-*::-webkit-scrollbar-button {
-  display: none;
-  width: 0;
-  height: 0;
-}
-*::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background-color: color-mix(in oklab, var(--foreground) 15%, transparent);
-}
-*::-webkit-scrollbar-thumb:hover {
-  background-color: color-mix(in oklab, var(--foreground) 30%, transparent);
-}
-*::-webkit-scrollbar-thumb:active {
-  background-color: color-mix(in oklab, var(--foreground) 42%, transparent);
-}
-
+html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 16%, transparent) transparent; }
+[data-slot="dialog-content"], [data-slot="dialog-body"], [data-slot="sheet-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="table-container"] { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 14%, transparent) transparent; }
+[data-slot="dialog-content"]:hover, [data-slot="dialog-body"]:hover, [data-slot="sheet-content"]:hover, [data-slot="select-content"]:hover, [data-slot="dropdown-menu-content"]:hover, [data-slot="table-container"]:hover { scrollbar-color: color-mix(in oklab, var(--foreground) 26%, transparent) transparent; }
+*::-webkit-scrollbar { width: 3px; height: 3px; }
+*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+*::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+*::-webkit-scrollbar-thumb { border-radius: 9999px; background-color: color-mix(in oklab, var(--foreground) 15%, transparent); }
+*::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--foreground) 30%, transparent); }
+*::-webkit-scrollbar-thumb:active { background-color: color-mix(in oklab, var(--foreground) 42%, transparent); }
 /* Popups with only header and footer: eliminate empty middle gap and duplicate borders */
-[data-slot="dialog-content"]:has(> [data-slot="dialog-header"] + [data-slot="dialog-footer"]),
-[data-slot="dialog-content"]:has(> form > [data-slot="dialog-header"] + [data-slot="dialog-footer"]) { gap: 0; }
+[data-slot="dialog-content"]:has(> [data-slot="dialog-header"] + [data-slot="dialog-footer"]), [data-slot="dialog-content"]:has(> form > [data-slot="dialog-header"] + [data-slot="dialog-footer"]) { gap: 0; }
 [data-slot="dialog-header"]:has(+ [data-slot="dialog-footer"]) { margin-bottom: 0; border-bottom: 0; }
-
 /* Mobile bottom bar spacing: reserve bottom padding and scroll-padding-bottom on phones/tablets ONLY when a visible fixed bottom bar exists */
+/* Section: Error shake for messages rendered outside a form field (promo / order-code errors). Plays when the element mounts. */
+[data-slot="error-shake"] { animation: errorShake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes errorShake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+/* Section: Responsive, print and reduced-motion (kept at the bottom) */
+@media (min-width: 640px) {
+  .container-page { padding-inline: 24px; }
+}
+@media (min-width: 1024px) {
+  .container-page { padding-inline: 32px; }
+}
 @media (max-width: 639.98px) {
   [data-slot="store-footer"] { padding-bottom: 0 !important; }
   html:has([data-mobile-bottom-bar]:not([data-skeleton] *)) { scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
@@ -511,7 +119,15 @@ html {
   html:has([data-admin-bottom-bar]:not([data-skeleton] *)):has([data-slot="sticky-save-bar"]) { scroll-padding-bottom: calc(152px + env(safe-area-inset-bottom, 0px)); }
   body:has([data-admin-bottom-bar]:not([data-skeleton] *)) [data-slot="admin-main"] { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
 }
-/* Section: Error shake for messages rendered outside a form field (promo / order-code errors). Plays when the element mounts. */
-[data-slot="error-shake"] { animation: errorShake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
-@keyframes errorShake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
-@media (prefers-reduced-motion: reduce) { [data-slot="error-shake"] { animation: none; } }
+@media print {
+  html:has([data-invoice]), body:has([data-invoice]) { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #000 !important; overflow: visible !important; }
+  body:has([data-invoice]) *:not(:has([data-invoice])):not([data-invoice]):not([data-invoice] *) { display: none !important; }
+  body:has([data-invoice]) :has([data-invoice]) { display: block !important; width: 100% !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+  body:has([data-invoice]) [data-invoice] { position: static !important; display: block !important; width: 100% !important; max-width: 100% !important; margin: 0 auto !important; padding: 24px !important; border: 1px solid #d4d4d4 !important; border-radius: 12px !important; box-sizing: border-box !important; background: #fff !important; color: #000 !important; box-shadow: none !important; break-inside: avoid-page; page-break-inside: avoid; }
+  body:has([data-invoice]) [data-invoice] * { color: #000 !important; background: transparent !important; border-color: #d4d4d4 !important; box-shadow: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  [data-skeleton] * { animation: none !important; }
+  [data-slot="error-shake"] { animation: none; }
+}

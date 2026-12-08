@@ -6,7 +6,7 @@ import { getServerSupabase } from "@/lib/supabase/server"
 import { formatPhoneDisplay } from "@/lib/format"
 import { DEFAULT_SETTINGS } from "./defaults"
 import { isBrandLogoUrl } from "./logo"
-import { getBrandLogo } from "./logo-default"
+import { brandFileReachable, getBrandLogo } from "./logo-default"
 import { isThemePresetId, parseCustomTheme } from "./theme"
 import { PAYMENT_GATEWAY_PROVIDERS, type PaymentGatewayProvider } from "@/features/orders/types"
 import type { PromoCode, PromoDiscountType, StoreSettings } from "./types"
@@ -52,6 +52,7 @@ type SettingsRow = {
   theme_preset?: string | null
   theme_custom?: unknown
   logo_url?: string | null
+  favicon_url?: string | null
 }
 
 /**
@@ -81,7 +82,10 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     .map((k) => k.trim())
     .filter(Boolean)
 
-  const logoUrl = data.logo_url && isBrandLogoUrl(data.logo_url) ? data.logo_url : null
+  const [logoUrl, faviconUrl] = await Promise.all([
+    brandFileReachable(data.logo_url && isBrandLogoUrl(data.logo_url) ? data.logo_url : null),
+    brandFileReachable(data.favicon_url && isBrandLogoUrl(data.favicon_url) ? data.favicon_url : null),
+  ])
   const brandLogo = getBrandLogo(logoUrl)
   const whatsappNumber = data.whatsapp_number ?? d.whatsappNumber
   const phoneSame = data.phone_same_as_whatsapp ?? true
@@ -128,7 +132,9 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     themePreset: isThemePresetId(data.theme_preset) ? data.theme_preset : d.themePreset,
     themeCustom: parseCustomTheme(data.theme_custom) ?? d.themeCustom,
     logoUrl,
+    faviconUrl,
     brandLogoSrc: brandLogo.webSrc,
+    defaultLogoSrc: getBrandLogo(null).webSrc,
     brandLogoReady: brandLogo.ready,
   }
 }

@@ -19,6 +19,7 @@ const RPC_ERRORS: Record<string, string> = {
   ORDER_NOT_FOUND: "We couldn't find that order. Check the order code and the full mobile number.",
   ORDER_CANCELLED: "This order was cancelled.",
   ALREADY_PAID: "This order is already marked as paid.",
+  REFERENCE_CHANGE_LIMIT: "You've already changed this reference 3 times. Please message us on WhatsApp and we'll check your payment.",
   ALREADY_SUBMITTED: "A payment reference was already submitted for this order. Sign in to your account to update it.",
   DUPLICATE_REFERENCE: "This reference number was already used for another payment. Please check it and try again.",
   AMOUNT_MISMATCH: "Payment amount did not match the order total. Please contact us on WhatsApp.",

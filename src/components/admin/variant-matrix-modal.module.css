@@ -14,14 +14,6 @@
 .groupsList .groupCard { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 25%, var(--card)); padding: 12px; }
 .groupCard .groupTopRow { display: flex; align-items: center; gap: 8px; }
 .groupTopRow .groupNameField { min-width: 0; flex: 1 1 0%; }
-.groupCard .valuesWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-radius: var(--radiusPanel); border: 1px solid var(--input); background-color: var(--background); padding: 6px 8px; min-height: 44px; transition: border-color 150ms ease, box-shadow 150ms ease; }
-.groupCard .valuesWrap:focus-within { border-color: var(--ring); box-shadow: var(--focusRing); }
-.valuesWrap .valueChip { display: inline-flex; height: 32px; align-items: center; gap: 5px; border-radius: var(--radiusControl); background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); padding: 0 8px 0 10px; font-size: 12px; font-weight: 600; color: var(--primary); }
-.valueChip .valueChipRemoveBtn { position: relative; display: grid; width: 24px; height: 24px; cursor: pointer; place-items: center; border-radius: 9999px; border: 0; background: transparent; padding: 0; color: inherit; }
-.valueChip .valueChipRemoveBtn::after { content: ""; position: absolute; inset: -10px; }
-.valueChip .valueChipRemoveBtn:hover { background-color: color-mix(in oklab, var(--primary) 18%, transparent); }
-.valueChip .valueChipRemoveBtn:focus-visible { outline: none; box-shadow: var(--focusRing); }
-.valuesWrap .valueAddInput { min-width: 140px; flex: 1 1 140px; height: 36px; border: 0; border-radius: 6px; background: transparent; padding: 0 4px; font-size: 16px; color: var(--foreground); outline: none; }
 .groupCard .groupHint { margin: 0; font-size: 11px; color: var(--muted-foreground); }
 .bulkBar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; border-radius: 12px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--primary) 5%, var(--card)); padding: 10px 12px; }
 .bulkBar .bulkScopeField { display: flex; flex-direction: column; gap: 4px; flex: 1 1 150px; min-width: 140px; }
@@ -56,15 +48,10 @@
 }
 @media (min-width: 640px) {
   .matrixDialog { max-width: 720px; }
-  .valuesWrap .valueChip { height: 28px; }
-  .valueChip .valueChipRemoveBtn { width: 16px; height: 16px; }
-  .valueChip .valueChipRemoveBtn::after { inset: -14px; }
-  .valuesWrap .valueAddInput { font-size: 13px; }
   .comboRowCard .comboInputsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
   .groupNameField .miniField { height: 38px; font-size: 13.5px; }
   .monoField { height: 36px; font-size: 13px; }
-  .valuesWrap .valueAddInput { height: 28px; }
   .bulkBar .bulkApplyBtn { height: 36px; }
 }

@@ -22,11 +22,11 @@
 .bulletItem .bulletDot { margin-top: 7px; width: 6px; height: 6px; flex-shrink: 0; border-radius: 9999px; background-color: var(--primary); }
 .clauseCard .strongLabel { font-weight: 600; color: var(--foreground); }
 /* Section: Subprocessors & Retention Table */
-.clauseCard .tableWrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); }
+.clauseCard .tableWrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); background-image: linear-gradient(to right, var(--card) 30%, transparent), linear-gradient(to left, var(--card) 30%, transparent), linear-gradient(to right, color-mix(in oklab, var(--foreground) 16%, transparent), transparent), linear-gradient(to left, color-mix(in oklab, var(--foreground) 16%, transparent), transparent); background-position: left center, right center, left center, right center; background-repeat: no-repeat; background-size: 28px 100%, 28px 100%, 14px 100%, 14px 100%; background-attachment: local, local, scroll, scroll; }
 .tableWrap .legalTable { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
 .legalTable .thCell { background-color: color-mix(in oklab, var(--muted) 65%, transparent); padding: 12px 14px; font-weight: 600; color: var(--foreground); border-bottom: 1px solid var(--border); white-space: nowrap; }
 .legalTable .tdCell { padding: 12px 14px; color: var(--muted-foreground); border-bottom: 1px solid var(--border); vertical-align: top; line-height: 20px; }
-.legalTable .trRow:last-child .tdCell { border-bottom: 0; }
+.trRow:last-child .tdCell { border-bottom: 0; }
 .tdCell .providerName { font-weight: 600; color: var(--foreground); }
 /* Section: Business Contact & Grievance Sidebar Card */
 .contentLayout .sidebarCard { border-radius: var(--radiusCard); background-color: var(--card); padding: 24px; box-shadow: var(--store-elevation-sm); display: flex; flex-direction: column; gap: 16px; }
@@ -54,4 +54,8 @@
   .legalContainer { padding: 36px 32px 0 32px; }
   .legalContainer .contentLayout { grid-template-columns: 1fr 360px; gap: 32px; }
   .contentLayout .sidebarCard { position: sticky; top: calc(var(--store-header-h) + 20px); }
+}
+@media (pointer: coarse) {
+  .metaDesc .accentLink { position: relative; }
+  .metaDesc .accentLink::after { content: ""; position: absolute; inset: -13px 0; }
 }

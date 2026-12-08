@@ -49,15 +49,14 @@
 .headerActions .desktopThemeToggle { display: none; }
 .headerActions .mobileShortcuts { display: flex; align-items: center; gap: 2px; }
 .mobileShortcuts .shortcutBtn { position: relative; border-radius: 9999px; }
-.shortcutBtn .actionIcon { width: 18px; height: 18px; }
+.shortcutBtn .actionIcon, .desktopActionBtn .actionIcon { width: 18px; height: 18px; }
 .headerActions .desktopActionBtn { position: relative; display: none; border-radius: var(--radiusControl); }
-.desktopActionBtn .actionIcon { width: 18px; height: 18px; }
-@media (prefers-reduced-motion: no-preference) {
-  .cartBumpActive .actionIcon { animation: cartBumpPop 420ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); color: var(--primary); }
-}
 .countBadge { position: absolute; top: 2px; right: 2px; display: grid; min-width: 18px; height: 18px; place-items: center; border-radius: 9999px; background-color: var(--primary); padding: 0 4px; font-size: 10px; line-height: 18px; font-weight: 700; color: var(--primary-foreground); box-shadow: 0 0 0 2px var(--card); }
 .headerActions .accountMenuWrap { display: inline-flex; }
 /* Section: Responsive Breakpoints */
+@media (prefers-reduced-motion: no-preference) {
+  .cartBumpActive .actionIcon { animation: cartBumpPop 420ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); color: var(--primary); }
+}
 @media (max-width: 399.98px) {
   .storeHeader .headerContainer { padding: 0 10px; gap: 4px; }
 }

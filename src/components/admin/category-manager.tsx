@@ -223,6 +223,7 @@ export function CategoryManager({ categories }: { categories: Row[] }) {
               </p>
             </div>
             <Button
+              type="button"
               variant="ghost"
               size="icon-sm"
               aria-label={`Edit ${c.name}`}
@@ -234,6 +235,7 @@ export function CategoryManager({ categories }: { categories: Row[] }) {
               <PencilIcon />
             </Button>
             <Button
+              type="button"
               variant="ghost"
               size="icon-sm"
               aria-label={`Delete ${c.name}`}

@@ -4,6 +4,7 @@ import { Providers } from "@/components/shared/providers"
 import { StoreSettingsProvider } from "@/components/store/store-settings-provider"
 import { siteConfig } from "@/config/site"
 import { getStoreSettings } from "@/features/settings/queries"
+import { faviconVersion } from "@/features/settings/logo"
 import { getBrandLogo } from "@/features/settings/logo-default"
 import { buildCustomThemeCss, resolveThemeBrandPalette } from "@/features/settings/theme"
 import "./globals.css"
@@ -24,7 +25,7 @@ const body = Plus_Jakarta_Sans({
 /** Site-wide metadata comes from Admin → Settings (shop name, tagline, description, keywords). */
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getStoreSettings()
-  const iconVersion = `${resolveThemeBrandPalette(s.themePreset, s.themeCustom).versionKey}-${getBrandLogo(s.logoUrl).version}`
+  const iconVersion = `${resolveThemeBrandPalette(s.themePreset, s.themeCustom).versionKey}-${getBrandLogo(s.logoUrl).version}${faviconVersion(s.faviconUrl)}`
   const title = `${s.shopName} — ${s.tagline}`
   return {
     metadataBase: new URL(siteConfig.url),

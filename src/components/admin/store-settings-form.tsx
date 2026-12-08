@@ -28,6 +28,7 @@ import { usePincodeLookup } from "@/components/shared/use-pincode-lookup"
 import { Button } from "@/components/ui/button"
 import { useFormDraft } from "@/hooks/use-form-draft"
 import { DraftBanner } from "./draft-banner"
+import { BrandPreview } from "./brand-preview"
 import { ImageUploader } from "./image-uploader"
 import { siteConfig } from "@/config/site"
 import { DEFAULT_EMAIL_SETTINGS, type EmailSettingsPublic } from "@/features/email/schema"
@@ -166,6 +167,7 @@ function toFormValues(s: StoreSettings): StoreSettingsInput {
     themePreset: s.themePreset,
     themeCustom: s.themeCustom ?? DEFAULT_CUSTOM_THEME,
     logoUrl: s.logoUrl ?? "",
+    faviconUrl: s.faviconUrl ?? "",
   }
 }
 
@@ -194,6 +196,7 @@ const FIELD_TO_SECTION: Record<keyof StoreSettingsInput, StoreFormSectionId> = {
   themePreset: "appearance",
   themeCustom: "appearance",
   logoUrl: "appearance",
+  faviconUrl: "appearance",
   keywords: "seo",
   whatsappNumber: "contact",
   phoneSameAsWhatsapp: "contact",
@@ -326,15 +329,17 @@ function StoreSettingsFormInner({
   // Autosaved draft (every field here is non-secret; email passwords live in EmailSettingsCard, not this form).
   const paneRef = useRef<HTMLDivElement>(null)
   // The logo is left out of drafts: an unsaved upload is deleted when the form is left, so a restored draft would point at a missing file.
-  const draftKeys = useMemo(() => (Object.keys(baseline) as (keyof StoreSettingsInput & string)[]).filter((k) => k !== "logoUrl"), [baseline])
+  const draftKeys = useMemo(() => (Object.keys(baseline) as (keyof StoreSettingsInput & string)[]).filter((k) => k !== "logoUrl" && k !== "faviconUrl"), [baseline])
   const logoSavedRef = useRef(false)
   const [logoUploading, setLogoUploading] = useState(false)
+  const [faviconUploading, setFaviconUploading] = useState(false)
   const draft = useFormDraft({ form, rootRef: paneRef, scope: "store-settings", baseline, keys: draftKeys })
   const df = dirtyFields as Record<string, unknown>
   const shopDirty = hasDirty(df, "shopName", "tagline", "description", "announcement", "highlightLine", "heroBadge")
   const socialDirty = hasDirty(df, "instagramUrl", "facebookUrl")
   const logoNow = useWatch({ control: form.control, name: "logoUrl" })
-  const logoDirty = hasDirty(df, "logoUrl")
+  const faviconNow = useWatch({ control: form.control, name: "faviconUrl" })
+  const logoDirty = hasDirty(df, "logoUrl", "faviconUrl")
   const appearanceDirty = hasDirty(df, "themePreset", "themeCustom") || logoDirty
   const seoDirty = hasDirty(df, "keywords")
   const contactDirty = hasDirty(df, "whatsappNumber", "phoneSameAsWhatsapp", "phone", "email", "city", "region", "pincode")
@@ -442,8 +447,8 @@ function StoreSettingsFormInner({
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) =>
     void form.handleSubmit(
       (values) => {
-        if (logoUploading) {
-          toast.error("Wait for the logo to finish uploading.")
+        if (logoUploading || faviconUploading) {
+          toast.error("Wait for the upload to finish.")
           return
         }
         if (area.error) {
@@ -504,6 +509,7 @@ function StoreSettingsFormInner({
             themePreset: values.themePreset,
             themeCustom: values.themeCustom ?? DEFAULT_CUSTOM_THEME,
             logoUrl: values.logoUrl ?? "",
+            faviconUrl: values.faviconUrl ?? "",
           }
           logoSavedRef.current = true
           // Apply theme immediately on the active document so the Admin Panel updates without a hard reload
@@ -726,11 +732,12 @@ function StoreSettingsFormInner({
               />
             </Card>
             <Card
-              title="Logo & app icon"
-              description="One logo for the browser tab icon, phone home-screen icon, share preview and header. Leave empty to use the default logo (public/brand/logo.png and favicon.png in the project). The shop name above is used as the app name."
+              title="Logo, favicon & app icon"
+              description="The logo is used for the header, phone home-screen icon, share preview and (unless you upload a favicon) the browser tab icon. Leave both empty to use the default files in the project (public/brand). The shop name above is used as the app name."
               icon={ImageIcon}
               dirty={logoDirty}
             >
+              <p className={styles.logoFieldLabel}>Logo</p>
               <Controller
                 control={form.control}
                 name="logoUrl"
@@ -749,12 +756,35 @@ function StoreSettingsFormInner({
                 )}
               />
               {errors.logoUrl?.message && <p role="alert" className={styles.errorText}>{errors.logoUrl.message}</p>}
-              {!logoNow && settings.brandLogoSrc && (
+              {!logoNow && settings.defaultLogoSrc && (
                 <p className={styles.logoDefaultNote}>
-                  <Image src={settings.brandLogoSrc} alt="" width={40} height={40} className={styles.logoDefaultThumb} />
+                  <Image src={settings.defaultLogoSrc} alt="" width={40} height={40} unoptimized className={styles.logoDefaultThumb} />
                   <span>Currently using the default logo from the project. Upload one above to replace it.</span>
                 </p>
               )}
+              <p className={styles.logoFieldLabel}>Favicon (browser tab icon, optional)</p>
+              <Controller
+                control={form.control}
+                name="faviconUrl"
+                render={({ field }) => (
+                  <ImageUploader
+                    logo
+                    noun="favicon"
+                    hint="Optional. A simple, bold square icon (at least 64×64) stays readable in a small browser tab. Leave empty to make the favicon from your logo."
+                    savedRef={logoSavedRef}
+                    onUploadingChange={setFaviconUploading}
+                    value={field.value ? [String(field.value)] : []}
+                    onChange={(update) => {
+                      const current = form.getValues("faviconUrl")
+                      const next = typeof update === "function" ? update(current ? [String(current)] : []) : update
+                      field.onChange(next[0] ?? "")
+                    }}
+                  />
+                )}
+              />
+              {errors.faviconUrl?.message && <p role="alert" className={styles.errorText}>{errors.faviconUrl.message}</p>}
+              <BrandPreview shopName={String(name || settings.shopName || "Your shop")} logoUrl={logoNow ? String(logoNow) : null} faviconUrl={faviconNow ? String(faviconNow) : null} defaultSrc={settings.defaultLogoSrc} />
+              {!faviconNow && <p className={styles.logoDefaultNote}>{logoNow ? "The browser tab icon is made from your logo." : "The browser tab icon uses the default favicon from the project."}</p>}
             </Card>
           </div>
 

@@ -1,9 +1,11 @@
 "use client"
 
-import { ArrowLeftIcon, ArrowRightIcon, ImagePlusIcon, Loader2Icon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, ImagePlusIcon, Loader2Icon, Trash2Icon, XIcon } from "lucide-react"
 import Image from "next/image"
 import { useEffect, useId, useRef, useState } from "react"
 import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { BRAND_LOGO_FOLDER } from "@/features/settings/logo"
 import { registerUpload } from "@/lib/draft-uploads"
 import { getBrowserSupabase } from "@/lib/supabase/client"
@@ -14,6 +16,7 @@ const BUCKET = "product-images"
 const MAX_IMAGES = 8
 const MAX_INPUT_BYTES = 25 * 1024 * 1024 // refuse huge originals before compressing in the browser
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/avif"]
+const UNDO_MS = 6000 // how long "Undo" is offered after removing an image
 
 /**
  * Compresses photos in the browser (→ WebP, max 1600px, ~400KB) and uploads
@@ -27,9 +30,15 @@ export function ImageUploader({
   savedRef,
   keepUploadsRef,
   logo = false,
+  noun = "logo",
+  hint,
 }: {
   /** Single brand-logo mode: one image, 512px, stored under `brand/` (not tracked by the product-photo draft housekeeping). */
   logo?: boolean
+  /** What the single image is called in labels ("logo" or "favicon"). */
+  noun?: string
+  /** Replaces the default helper text under the uploader. */
+  hint?: string
   value: string[]
   /** Accepts a new list, or an updater that receives the CURRENT list (uploads finish later than they start). */
   onChange: (urls: string[] | ((current: string[]) => string[])) => void
@@ -43,6 +52,9 @@ export function ImageUploader({
   const maxImages = logo ? 1 : MAX_IMAGES
   const inputId = useId()
   const [uploading, setUploading] = useState(0)
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null)
+  const deleteTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
+  const label = logo ? noun : "photo"
   const mountedRef = useRef(true)
   const sessionPaths = useRef<Map<string, string>>(new Map())
   const latestValueRef = useRef<string[]>(value)
@@ -54,11 +66,20 @@ export function ImageUploader({
   useEffect(() => {
     mountedRef.current = true
     const sessionMap = sessionPaths.current
+    const timers = deleteTimers.current
     const saved = savedRef
     const keep = keepUploadsRef
     return () => {
       mountedRef.current = false
+      timers.forEach((t) => clearTimeout(t)) // the cleanup below deletes whatever is still unused
+      timers.clear()
       if (sessionMap.size === 0) return
+      if (logo) {
+        // Brand files are never deleted from the browser: a hidden <Activity> or a backgrounded phone tab would otherwise delete a file
+        // the form still points at. saveStoreSettings() removes replaced files and prunes orphans on the server.
+        sessionMap.clear()
+        return
+      }
       if (!saved?.current && keep?.current) {
         sessionMap.clear() // a draft owns these files now; the form removes them on Discard / Save
       } else if (!saved?.current) {
@@ -79,7 +100,7 @@ export function ImageUploader({
         }
       }
     }
-  }, [savedRef, keepUploadsRef])
+  }, [savedRef, keepUploadsRef, logo])
 
   useEffect(() => {
     onUploadingChange?.(uploading > 0)
@@ -96,7 +117,7 @@ export function ImageUploader({
     const validType = withinSize.filter((f) => ACCEPTED.includes(f.type))
     const picked = validType.slice(0, Math.max(0, room))
     if (picked.length < withinSize.length) {
-      toast.warning(logo ? "Only one JPG, PNG, WebP or AVIF logo." : `Only JPG, PNG, WebP or AVIF photos, up to ${MAX_IMAGES} per product.`)
+      toast.warning(logo ? `Only one JPG, PNG, WebP or AVIF ${noun}.` : `Only JPG, PNG, WebP or AVIF photos, up to ${MAX_IMAGES} per product.`)
     }
     if (picked.length === 0) return
 
@@ -133,16 +154,40 @@ export function ImageUploader({
         if (mountedRef.current) setUploading((n) => Math.max(0, n - 1))
       }
     }
-    if (mountedRef.current && urls.length) onChange((current) => [...current, ...urls].slice(0, maxImages))
+    if (mountedRef.current && urls.length) {
+      onChange((current) => [...current, ...urls].slice(0, maxImages))
+      toast.success(logo ? `${noun[0].toUpperCase()}${noun.slice(1)} uploaded`  : `${urls.length} photo${urls.length === 1 ? "" : "s"} uploaded`, {
+        description: logo ? "Check the preview, then click Save settings to apply it." : "Save the product to keep them.",
+      })
+    }
   }
 
-  const removeImage = (url: string) => {
-    const sessionPath = sessionPaths.current.get(url)
-    if (sessionPath) {
-      sessionPaths.current.delete(url)
-      void getBrowserSupabase()?.storage.from(BUCKET).remove([sessionPath])
-    }
+  const removeImage = (url: string, index: number) => {
     onChange((current) => current.filter((u) => u !== url))
+    // A photo uploaded in this visit is deleted from storage only after the Undo window; brand files never (see the unmount note above).
+    const sessionPath = sessionPaths.current.get(url)
+    if (sessionPath && !logo) {
+      deleteTimers.current.set(
+        url,
+        setTimeout(() => {
+          deleteTimers.current.delete(url)
+          sessionPaths.current.delete(url)
+          void getBrowserSupabase()?.storage.from(BUCKET).remove([sessionPath])
+        }, UNDO_MS + 500)
+      )
+    }
+    toast(`${label[0].toUpperCase()}${label.slice(1)} removed`, {
+      description: "Not saved yet.",
+      duration: UNDO_MS,
+      action: {
+        label: "Undo",
+        onClick: () => {
+          clearTimeout(deleteTimers.current.get(url))
+          deleteTimers.current.delete(url)
+          onChange((current) => (current.includes(url) || current.length >= maxImages ? current : [...current.slice(0, index), url, ...current.slice(index)]))
+        },
+      },
+    })
   }
 
   const move = (from: number, to: number) => {
@@ -160,18 +205,35 @@ export function ImageUploader({
       <div className={styles.photoGrid}>
         {value.map((url, i) => (
           <div key={`${url}-${i}`} className={styles.photoItem}>
-            {url.startsWith("data:") ? (
-              <div className={styles.photoPlaceholder} />
-            ) : (
-              <Image src={url} alt={logo ? "Shop logo" : `Product photo ${i + 1}`} fill sizes="160px" className={styles.photoImg} />
-            )}
+            <button
+              type="button"
+              className={styles.photoOpen}
+              onClick={() => setPreviewIndex(i)}
+              aria-label={logo ? `Preview ${noun}` : `Preview photo ${i + 1}`}
+              title="Click to preview"
+            >
+              {url.startsWith("data:") ? (
+                <span className={styles.photoPlaceholder} />
+              ) : (
+                <Image src={url} alt="" fill sizes="160px" className={cn(styles.photoImg, logo && styles.photoImgContain)} />
+              )}
+            </button>
             {i === 0 && !logo && (
               <span className={styles.coverBadge}>
                 Cover
               </span>
             )}
-            <div className={styles.photoControls}>
-              {!logo && (
+            <button
+              type="button"
+              onClick={() => removeImage(url, i)}
+              className={styles.photoRemoveBtn}
+              aria-label={logo ? `Remove ${noun}` : `Remove photo ${i + 1}`}
+              title={logo ? `Remove ${noun}` : "Remove photo"}
+            >
+              <Trash2Icon className={styles.iconSm} />
+            </button>
+            {!logo && (
+              <div className={styles.photoControls}>
                 <button
                   type="button"
                   onClick={() => move(i, i - 1)}
@@ -181,16 +243,6 @@ export function ImageUploader({
                 >
                   <ArrowLeftIcon className={styles.iconSm} />
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => removeImage(url)}
-                className={styles.photoRemoveBtn}
-                aria-label={logo ? "Remove logo" : `Remove photo ${i + 1}`}
-              >
-                <XIcon className={styles.iconSm} />
-              </button>
-              {!logo && (
                 <button
                   type="button"
                   onClick={() => move(i, i + 1)}
@@ -200,8 +252,8 @@ export function ImageUploader({
                 >
                   <ArrowRightIcon className={styles.iconSm} />
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         ))}
 
@@ -211,7 +263,7 @@ export function ImageUploader({
             className={cn(styles.uploadDropzone, uploading > 0 && styles.uploadDropzoneBusy)}
           >
             {uploading > 0 ? <Loader2Icon className={cn(styles.uploadIcon, styles.spinIcon)} /> : <ImagePlusIcon className={styles.uploadIcon} />}
-            <span className={styles.uploadLabel}>{uploading > 0 ? `Uploading ${uploading}…` : logo ? "Upload logo" : "Add photos"}</span>
+            <span className={styles.uploadLabel}>{uploading > 0 ? `Uploading ${uploading}…` : logo ? `Upload ${noun}` : "Add photos"}</span>
             <input
               id={inputId}
               type="file"
@@ -228,10 +280,43 @@ export function ImageUploader({
         )}
       </div>
       <p className={styles.uploaderHint}>
-        {logo
+        {hint ?? (logo
           ? "Square PNG with a transparent or white background works best (at least 512×512). Used for the browser tab icon, home-screen app icon, share image and header."
-          : "Square or portrait photos look best. Images are compressed automatically. First photo is the cover."}
+          : "Square or portrait photos look best. Images are compressed automatically. First photo is the cover.")}
       </p>
+
+      <Dialog open={previewIndex !== null && previewIndex < value.length} onOpenChange={(open) => !open && setPreviewIndex(null)}>
+        <DialogContent className={styles.previewDialogMax}>
+          <DialogHeader>
+            <DialogTitle>{logo ? `${noun[0].toUpperCase()}${noun.slice(1)} preview` : `Photo ${(previewIndex ?? 0) + 1} of ${value.length}`}</DialogTitle>
+            <DialogDescription>{logo ? "Transparent areas show as a checkerboard." : previewIndex === 0 ? "This is the cover photo." : "Customers can zoom into every photo."}</DialogDescription>
+          </DialogHeader>
+          <DialogBody>
+            {previewIndex !== null && value[previewIndex] && !value[previewIndex].startsWith("data:") && (
+              <div className={styles.previewStage}>
+                <Image src={value[previewIndex]} alt={logo ? `Shop ${noun}` : `Product photo ${previewIndex + 1}`} fill sizes="480px" className={styles.previewImg} />
+              </div>
+            )}
+          </DialogBody>
+          <DialogFooter>
+            <Button type="button" variant="outline" size="lg" className={styles.pillBtnGap} onClick={() => setPreviewIndex(null)}>
+              <XIcon className={styles.iconSm} /> Close
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="lg"
+              className={styles.pillBtnGap}
+              onClick={() => {
+                if (previewIndex !== null && value[previewIndex]) removeImage(value[previewIndex], previewIndex)
+                setPreviewIndex(null)
+              }}
+            >
+              <Trash2Icon className={styles.iconSm} /> Remove
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

@@ -230,6 +230,11 @@ export type OrderPricing = {
   total: number
 }
 
+/** A UTR the customer replaced while the payment was still unverified (admin trail, migration 0096). */
+export type ReferenceChange = { reference: string; submittedAt: string | null; changedAt: string }
+
+export const REFERENCE_CHANGE_LIMIT = 3 // SQL twin: submit_payment
+
 export type OrderPayment = {
   paymentStatus: PaymentStatus
   paymentMethod: PaymentMethod | null
@@ -239,7 +244,12 @@ export type OrderPayment = {
   paymentReference: string | null
   /** Amount the admin recorded as received. */
   paymentAmount: number | null
+  /** When the LATEST reference was sent. */
   paymentSubmittedAt: string | null
+  /** When the 72h verification window began (not moved by changing the reference). */
+  paymentWindowStartedAt?: string | null
+  /** References the customer replaced before the admin verified (oldest first). */
+  paymentReferenceHistory?: ReferenceChange[]
   paymentPaidAt: string | null
   /** Customer-visible remark, e.g. why a payment was rejected. */
   paymentNote: string | null
@@ -420,6 +430,8 @@ export type OrderRow = {
   payment_reference: string | null
   payment_amount: number | string | null
   payment_submitted_at: string | null
+  payment_window_started_at?: string | null
+  payment_reference_history?: ReferenceChange[] | null
   payment_paid_at: string | null
   payment_note: string | null
   delivery_updated_at: string | null
@@ -500,6 +512,8 @@ type RawPricing = {
   paymentReference?: string | null
   paymentAmount?: number | string | null
   paymentSubmittedAt?: string | null
+  paymentWindowStartedAt?: string | null
+  paymentReferenceHistory?: ReferenceChange[]
   paymentPaidAt?: string | null
   paymentNote?: string | null
   refundedAmount?: number | string | null
@@ -524,6 +538,8 @@ export function normalizePricing(raw: RawPricing): OrderPricing & OrderPayment {
     paymentReference: raw.paymentReference ?? null,
     paymentAmount: raw.paymentAmount == null ? null : Number(raw.paymentAmount),
     paymentSubmittedAt: raw.paymentSubmittedAt ?? null,
+    ...(raw.paymentWindowStartedAt ? { paymentWindowStartedAt: raw.paymentWindowStartedAt } : {}),
+    ...(raw.paymentReferenceHistory ? { paymentReferenceHistory: raw.paymentReferenceHistory } : {}),
     paymentPaidAt: raw.paymentPaidAt ?? null,
     paymentNote: raw.paymentNote ?? null,
     refundedAmount: Number(raw.refundedAmount ?? 0),
@@ -546,6 +562,8 @@ function mapPricing(row: OrderRow): OrderPricing & OrderPayment {
     paymentReference: row.payment_reference,
     paymentAmount: row.payment_amount,
     paymentSubmittedAt: row.payment_submitted_at,
+    paymentWindowStartedAt: row.payment_window_started_at ?? null,
+    paymentReferenceHistory: Array.isArray(row.payment_reference_history) ? row.payment_reference_history : [],
     paymentPaidAt: row.payment_paid_at,
     paymentNote: row.payment_note,
     refundedAmount: row.refunded_amount,

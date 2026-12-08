@@ -4,7 +4,7 @@
 .spinIcon { width: 16px; height: 16px; animation: spin 1s linear infinite; }
 .pulseDot { width: 6px; height: 6px; border-radius: 9999px; background-color: var(--primary-foreground); animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
 .icon2xs { width: 10px; height: 10px; flex-shrink: 0; }
-.iconXs { width: 12px; height: 12px; flex-shrink: 0; }
+.iconXs, .actorMetaLine .actorMetaIcon { width: 12px; height: 12px; flex-shrink: 0; }
 .iconSm { width: 14px; height: 14px; flex-shrink: 0; }
 .iconMd { width: 16px; height: 16px; flex-shrink: 0; }
 .pillBtn { border-radius: var(--radiusControl); }
@@ -25,9 +25,8 @@
 .emptyCard { overflow: hidden; border-radius: var(--radiusCard); border: 1px solid var(--border); padding: 32px; text-align: center; }
 .emptyCard .emptyText { font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .ordersTableRoot { display: flex; flex-direction: column; gap: 12px; container-type: inline-size; container-name: orders; }
-.newBadge { display: inline-flex; height: 20px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: 9999px; background-color: var(--primary); padding: 0 8px; font-family: var(--font-sans); font-size: 10px; line-height: 1; font-weight: 700; letter-spacing: 0.4px; color: var(--primary-foreground); text-transform: uppercase; box-shadow: 0 1px 2px var(--shadow-color-soft); }
+.newBadge { display: inline-flex; height: 20px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: 9999px; background-color: var(--primary); padding: 0 8px; font-family: var(--font-sans); font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.4px; color: var(--primary-foreground); text-transform: uppercase; box-shadow: 0 1px 2px var(--shadow-color-soft); }
 .actorMetaLine { display: flex; align-items: center; gap: 5px; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
-.actorMetaLine .actorMetaIcon { width: 12px; height: 12px; flex-shrink: 0; }
 .actorMetaLine .actorMetaIconAdmin { color: var(--tone-exchange-icon); }
 .actorMetaLine .actorMetaIconCustomer { color: var(--tone-info-icon); }
 .actorMetaLine .actorMetaIconSystem { color: var(--tone-warning-icon); }
@@ -50,8 +49,7 @@
 .outsideNote .outsideNoteLink:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Section: Orders list (a row per order; column names on desktop) */
 .ordersTableRoot .listSummary { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
-.orderList { display: flex; flex-direction: column; gap: 10px; }
-.orderList .orderRows { display: flex; flex-direction: column; gap: 10px; }
+.orderList, .orderList .orderRows { display: flex; flex-direction: column; gap: 10px; }
 .orderList .orderListHead { display: none; }
 .orderRows .orderRow { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "products order total" "products customer total" "status status status"; gap: 8px 12px; align-items: start; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: var(--card); padding: 12px; transition: background-color 150ms ease, border-color 150ms ease; }
 .orderRows .orderRow:hover { background-color: color-mix(in oklab, var(--muted) 60%, var(--card)); border-color: color-mix(in oklab, var(--primary) 30%, var(--border)); }
@@ -88,13 +86,11 @@
 .toolbarBtn .filterCountBadge { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; border-radius: 9999px; border: 2px solid var(--card); background-color: var(--primary); padding: 2px 5px; font-size: 11px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--primary-foreground); box-sizing: content-box; }
 /* Section: Period dialog + filters dialog */
 /* Section: Infinite list footer */
-@keyframes ordersListSpin { to { transform: rotate(360deg); } }
 .listFooter { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 0 8px; }
 .listFooter .listSentinel { height: 1px; width: 100%; }
 .listFooter .listFooterText { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
-.listFooter .listSpinner { width: 16px; height: 16px; color: var(--primary); animation: ordersListSpin 0.8s linear infinite; }
+.listFooter .listSpinner { width: 16px; height: 16px; color: var(--primary); animation: spin 0.8s linear infinite; }
 .listFooter .listFooterError { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--tone-danger-fg); }
-@media (prefers-reduced-motion: reduce) { .listFooter .listSpinner { animation: none; } }
 .filterChips .resetFilterBtn { position: relative; display: inline-flex; flex-shrink: 0; white-space: nowrap; min-height: 32px; align-items: center; gap: 6px; border: 1px solid var(--tone-danger-border); border-radius: var(--radiusControl); background-color: var(--tone-danger-bg-soft); padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--tone-danger-fg); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
 .filterChips .resetFilterBtn::after { content: ""; position: absolute; inset: -6px 0; }
 .filterChips .resetFilterBtn:hover { background-color: var(--tone-danger-bg); }
@@ -115,6 +111,7 @@
 .actionChip .actionChipIcon { width: 11px; height: 11px; flex-shrink: 0; }
 .actionChipWarn { background-color: var(--tone-warning-bg-soft); color: var(--tone-warning-fg); }
 .actionChipUrgent { background-color: var(--tone-danger-bg-soft); color: var(--tone-danger-fg); }
+.cellStatus .actionChipHint { display: none; flex-basis: 100%; font-size: 11px; line-height: 16px; color: var(--muted-foreground); white-space: normal; }
 .filterDialogStack { display: flex; flex-direction: column; gap: 16px; }
 /* Admin Order View */
 .orderCard { overflow: clip; border-radius: 12px; border: 1px solid var(--border); }
@@ -127,22 +124,26 @@
 .paymentBox { border-radius: 12px; border: 1px solid var(--border); padding: 16px; }
 .backLink { margin-bottom: 16px; display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted-foreground); }
 .backLink:hover { color: var(--foreground); }
-.orderHeaderCard { margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-radius: 12px; border: 1px solid var(--border); padding: 16px; }
+.orderHeaderCard { margin-bottom: 20px; display: flex; flex-direction: column; align-items: stretch; gap: 12px; border-radius: 12px; border: 1px solid var(--border); padding: 16px; }
 .orderHeaderCard .headerMainGroup { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 8px; }
-.headerMainGroup .orderHeading { font-family: var(--font-mono); font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.5px; }
+.headerMainGroup .orderHeading { margin: 0; white-space: nowrap; font-family: var(--font-mono); font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.5px; }
 .headerMainGroup .statusBadgeWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .statusBadgeSm { font-size: 14px; line-height: 20px; }
 .headerMainGroup .placedText { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
-.orderHeaderCard .headerRightGroup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.headerRightGroup .autoCancelBadge { border-radius: 9999px; background-color: var(--tone-warning-pill-bg); padding: 4px 12px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--tone-warning-pill-fg); }
+.orderHeaderCard .headerRightGroup { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.headerRightGroup > a { min-height: 44px; justify-content: center; }
+.headerRightGroup .autoCancelBadge { border-radius: 10px; background-color: var(--tone-warning-pill-bg); padding: 8px 12px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--tone-warning-pill-fg); }
+/* Section: customer changed the payment reference */
+.refChangeBox { display: flex; flex-direction: column; gap: 8px; border-radius: 10px; background-color: var(--tone-warning-bg); padding: 12px; }
+.refChangeBox .refChangeTitle { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--tone-warning-fg); }
+.refChangeBox .refChangeList { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 18px; }
+.refChangeList .refChangeMeta { display: block; color: var(--muted-foreground); font-size: 12px; }
 .orderDetailGrid { display: grid; gap: 24px; }
-.orderDetailGrid .mainWorkCol { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.orderDetailGrid .mainWorkCol, .fulfilmentGrid .fulfilmentLeftCol, .orderDetailGrid .sideCustomerCol { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .fulfilmentGrid { display: grid; gap: 32px; }
-.fulfilmentGrid .fulfilmentLeftCol { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .fulfilmentLeftCol .cancelDivider { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); padding-top: 20px; }
 .fulfilmentGrid .fulfilmentRightCol { min-width: 0; }
 .fulfilmentRightCol .progressHeading { margin-bottom: 16px; font-size: 14px; line-height: 20px; font-weight: 500; }
-.orderDetailGrid .sideCustomerCol { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .customerNameText { font-weight: 500; }
 .customerPhoneText { font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .customerAccountType { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
@@ -178,7 +179,7 @@
 .auditSection .auditHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); }
 .auditHeader .auditTitle { display: flex; align-items: center; gap: 6px; }
 .auditTitle .auditIcon { width: 14px; height: 14px; color: var(--tone-warning-icon); }
-.auditHeader .lockedPill { display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; background-color: var(--muted); padding: 2px 8px; font-size: 10px; line-height: 14px; font-weight: 500; }
+.auditHeader .lockedPill { display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; background-color: var(--muted); padding: 2px 8px; font-size: 11px; line-height: 14px; font-weight: 500; }
 .auditSection .auditList { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
 .auditList .auditEntry { border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 10px; font-size: 12px; line-height: 16px; }
 .auditEntry .auditEntryHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; font-weight: 600; color: var(--tone-warning-fg-strong); }
@@ -190,7 +191,7 @@
 .paymentRoot { display: flex; flex-direction: column; gap: 20px; }
 .paymentRoot .paymentHeader { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .paymentHeader .paymentHeading { font-family: var(--font-sans); font-size: 18px; line-height: 26px; font-weight: 600; }
-.paymentRoot .factsGrid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 24px; row-gap: 12px; }
+.paymentRoot .factsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; row-gap: 12px; }
 .paymentRoot .owedRefundBox { display: flex; flex-direction: column; gap: 12px; border-radius: 12px; border: 1px solid var(--tone-refund-border); background-color: var(--tone-refund-bg); padding: 16px; font-size: 14px; line-height: 20px; }
 .refundHelperCard { display: flex; flex-direction: column; gap: 8px; border-radius: var(--radiusPanel); border: 1px solid var(--border); background-color: var(--card); padding: 12px; font-size: 12.5px; line-height: 18px; color: var(--foreground); }
 .refundHelperCard .refundHelperTitle { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--foreground); }
@@ -204,14 +205,6 @@
 .paymentRoot .verifyActionRow { display: flex; flex-direction: column; gap: 10px; }
 .verifyActionRow .verifyPrimaryBtn { width: 100%; height: 44px; }
 .verifyActionRow .rejectTriggerBtn { width: 100%; height: 44px; }
-@media (min-width: 640px) {
-  .toolbarTop .scopeTabs { order: 0; flex: 0 0 auto; }
-  .toolbarTop .scopeTabs > * { display: inline-grid; width: auto; }
-  .toolbarTop .toolbarSearch { flex: 1 1 180px; max-width: 360px; margin-left: auto; }
-  .paymentRoot .verifyActionRow { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
-  .verifyActionRow .verifyPrimaryBtn { width: auto; height: var(--controlHMd); flex: 2 1 220px; }
-  .verifyActionRow .rejectTriggerBtn { width: auto; height: var(--controlHMd); flex: 1 1 116px; }
-}
 .editPaymentNote { border-radius: var(--radiusCard); background-color: var(--muted); padding: 8px 12px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
 .uppercaseInput { text-transform: uppercase; }
 .uppercaseInput::placeholder { text-transform: none; }
@@ -225,10 +218,6 @@
 .refundAmountRow .fullRefundBtnSelected { background-color: var(--tone-success-solid-hover); border-color: var(--tone-success-solid-hover); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--on-solid) 25%, transparent); }
 /* Courier Dialog */
 .courierEditSmallBtn { position: relative; height: var(--controlHXs); gap: 4px; border-radius: var(--radiusControlSm); padding-left: 10px; padding-right: 10px; font-size: 12px; line-height: 16px; }
-@media (pointer: coarse) {
-  .courierEditSmallBtn { min-height: 36px; }
-  .courierEditSmallBtn::after { content: ""; position: absolute; inset: -4px; }
-}
 /* Create Return Request Wizard & Return Order */
 .adminReturnDialog { width: 100%; }
 .wizardStepperStrip { flex-shrink: 0; border-bottom: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 25%, var(--card)); padding: 10px 16px; }
@@ -246,14 +235,14 @@
 @keyframes stepErrorShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 .wizardStepStack { display: flex; flex-direction: column; gap: 18px; }
 .wizardStepStack .stepSectionBlock { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 12px; }
-.stepSectionBlock .stepSectionTitle { margin: 0; font-size: 14px; font-weight: 600; color: var(--foreground); }
+.stepSectionBlock .stepSectionTitle, .reviewSummaryHeader .reviewSummaryTitle { margin: 0; font-size: 14px; font-weight: 600; color: var(--foreground); }
 .stepSectionBlock .stepErrorBanner { display: flex; align-items: center; gap: 8px; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--destructive) 36%, transparent); background-color: color-mix(in oklab, var(--destructive) 10%, var(--card)); padding: 10px 12px; font-size: 12.5px; line-height: 17px; font-weight: 600; color: var(--destructive); animation: stepErrorShake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
 .stepErrorBanner .stepErrorIcon { width: 16px; height: 16px; flex-shrink: 0; }
 .wizardItemsList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .wizardItemsListError .wizardItemCard { border-color: color-mix(in oklab, var(--destructive) 42%, var(--border)); background-color: color-mix(in oklab, var(--destructive) 4%, var(--card)); }
 .wizardItemsList .wizardItemCard { display: flex; flex-direction: column; gap: 10px; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: color-mix(in oklab, var(--secondary) 48%, transparent); padding: 12px; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
 .wizardItemsList .wizardItemCardSelected { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 6%, var(--card)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 26%, transparent); }
-.wizardItemCard .itemClickRow { display: flex; align-items: center; gap: 12px; }
+.wizardItemCard .itemClickRow, .reviewSummaryHeader .reviewEditBtns { display: flex; align-items: center; gap: 12px; }
 .itemClickRow .itemThumbWrap { position: relative; width: 48px; height: 48px; flex-shrink: 0; overflow: hidden; border-radius: var(--radiusPanel); border: 1px solid var(--border); background-color: var(--muted); container-type: inline-size; }
 .itemClickRow .itemInfoCol { min-width: 0; flex: 1 1 0%; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
 .itemInfoCol .wizardItemName { margin: 0; font-size: 14px; font-weight: 600; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -287,7 +276,7 @@
 .resolutionCardActive .resIconBadge { background-color: var(--primary); color: var(--primary-foreground); }
 .resIconBadge .resIcon { width: 18px; height: 18px; }
 .resolutionCardBtn .resTextCol { display: flex; min-width: 0; flex: 1 1 0%; flex-direction: column; gap: 4px; }
-.resTextCol .resHeaderLine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.resTextCol .resHeaderLine, .reviewSummaryCard .reviewSummaryHeader, .requestCard .requestTopRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .resHeaderLine .resTitle { font-size: 14px; font-weight: 600; color: var(--foreground); }
 .resHeaderLine .resAmountPill { border-radius: 9999px; background-color: var(--tone-success-bg-soft); padding: 2px 10px; font-size: 12px; font-weight: 700; color: var(--tone-success-fg-strong); font-variant-numeric: tabular-nums; }
 .resHeaderLine .resTagBadge { border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 12%, transparent); padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--primary); }
@@ -302,9 +291,6 @@
 .variantChipsRow .variantChipBtn:hover { border-color: var(--primary); color: var(--primary); }
 .variantChipsRow .variantChipBtnActive { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); color: var(--primary); font-weight: 600; }
 .reviewSummaryCard { display: flex; flex-direction: column; gap: 10px; border-radius: var(--radiusCard); border: 1px solid var(--border); background-color: color-mix(in oklab, var(--secondary) 45%, transparent); padding: 14px; }
-.reviewSummaryCard .reviewSummaryHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.reviewSummaryHeader .reviewSummaryTitle { margin: 0; font-size: 14px; font-weight: 600; color: var(--foreground); }
-.reviewSummaryHeader .reviewEditBtns { display: flex; align-items: center; gap: 12px; }
 .reviewEditBtns .editStepLinkBtn { position: relative; border: 0; background: transparent; padding: 0; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; text-underline-offset: 3px; }
 .reviewEditBtns .editStepLinkBtn::after { content: ""; position: absolute; inset: -12px -8px; }
 .reviewEditBtns .editStepLinkBtn:hover { text-decoration: underline; }
@@ -325,10 +311,9 @@
 /* Return Requests & Return Status Control */
 .dispatchTriggerBtn { width: 100%; gap: 8px; border-radius: var(--radiusControl); }
 .exchangeRequestAlert { border-radius: 12px; border: 1px solid var(--tone-exchange-border); background-color: var(--tone-exchange-bg); padding: 12px; font-size: 12px; line-height: 16px; color: var(--tone-exchange-fg); }
-.exchangeRequestAlert .alertTitle { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.exchangeRequestAlert .alertTitle, .altPickupAlert .alertTitle { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .exchangeRequestAlert .exchangePrefText { margin-top: 4px; color: var(--tone-exchange-fg-muted); }
 .altPickupAlert { border-radius: 12px; border: 1px solid color-mix(in oklab, var(--tone-warning-solid) 30%, transparent); background-color: color-mix(in oklab, var(--tone-warning-solid) 10%, transparent); padding: 12px; font-size: 12px; line-height: 16px; color: var(--tone-warning-fg-strong); }
-.altPickupAlert .alertTitle { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .altPickupAlert .altPickupText { margin-top: 4px; }
 .pickupSuccessBtn { border-radius: var(--radiusControl); border-color: color-mix(in oklab, var(--primary) 40%, transparent); color: var(--primary); }
 .pickupSuccessBtn:hover { background-color: color-mix(in oklab, var(--primary) 10%, transparent); }
@@ -340,7 +325,6 @@
 .returnsSection .requestsList { display: flex; flex-direction: column; gap: 12px; list-style: none; padding: 0; margin: 0; }
 .returnsSection .requestsListHidden { display: none; }
 .requestsList .requestCard { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; border: 1px solid var(--border); padding: 16px; }
-.requestCard .requestTopRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .requestTopRow .requestBadges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .requestBadges .requestStatusPill { border-radius: 9999px; padding: 4px 10px; font-size: 12px; line-height: 16px; font-weight: 600; }
 .requestBadges .resolutionPill { display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; padding: 4px 10px; font-size: 12px; line-height: 16px; font-weight: 600; }
@@ -380,9 +364,7 @@
 .returnControlRoot .stepHintText { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 /* Responsive Media Queries */
 @media (min-width: 480px) {
-  .filterSection .filterDialogPair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .paymentRoot .factsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .exchangeModeGroup .exchangeModeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filterSection .filterDialogPair, .exchangeModeGroup .exchangeModeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 640px) {
   .toolbarTop .toolbarBtn { height: 40px; }
@@ -396,21 +378,29 @@
   .dialogSmMax { max-width: 448px; }
   .dialogLgMax { max-width: 512px; }
   .adminReturnDialog { max-width: 576px; }
-  .altPickupForm .altPickupGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .altPickupForm .altPickupGrid, .reasonCardsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wizardStepperStrip { padding: 12px 20px; }
-  .reasonCardsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .emptyCard { padding: 48px; }
   .browserCard { padding: 14px; }
-  .orderCard .orderCardHeader { padding-left: 20px; padding-right: 20px; }
+  .orderCard .orderCardHeader, .orderHeaderCard { padding-left: 20px; padding-right: 20px; }
   .notifyBtn .notifyLabelLong { display: inline; }
   .notifyBtn .notifyLabelShort { display: none; }
   .orderCard .orderCardBody { padding: 20px; }
-  .orderHeaderCard { padding-left: 20px; padding-right: 20px; }
+  .orderHeaderCard { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .orderHeaderCard .headerRightGroup { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .headerRightGroup > a { min-height: 0; }
+  .headerRightGroup .autoCancelBadge { border-radius: 9999px; padding: 4px 12px; font-size: 12px; line-height: 16px; }
   .headerMainGroup .orderHeading { font-size: 30px; line-height: 36px; }
   .headerMainGroup .placedText { font-size: 14px; line-height: 20px; }
   .recordReturnItem .recordItemGrid { grid-template-columns: 128px 1fr; }
   .recordItemGrid .restockCol { padding-top: 24px; }
   .returnsSection { padding: 24px; }
+  .toolbarTop .scopeTabs { order: 0; flex: 0 0 auto; }
+  .toolbarTop .scopeTabs > * { display: inline-grid; width: auto; }
+  .toolbarTop .toolbarSearch { flex: 1 1 180px; max-width: 360px; margin-left: auto; }
+  .paymentRoot .verifyActionRow { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+  .verifyActionRow .verifyPrimaryBtn { width: auto; height: var(--controlHMd); flex: 2 1 220px; }
+  .verifyActionRow .rejectTriggerBtn { width: auto; height: var(--controlHMd); flex: 1 1 116px; }
 }
 @media (min-width: 768px) {
   .fulfilmentGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
@@ -420,7 +410,11 @@
   .orderDetailGrid { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
   .orderDetailGrid .sideCustomerCol { position: sticky; top: calc(var(--admin-topbar-h) + 24px); }
 }
-
+@media (pointer: coarse) {
+  .courierEditSmallBtn { min-height: 36px; }
+  .courierEditSmallBtn::after { content: ""; position: absolute; inset: -4px; }
+}
+@media (prefers-reduced-motion: reduce) { .listFooter .listSpinner { animation: none; } }
 /* Section: Orders list columns, by the width of the list itself (the admin sidebar takes viewport width) */
 @container orders (min-width: 640px) {
   .orderList { --orderCols: 112px minmax(0, 1fr) 128px minmax(0, 1.2fr) 88px; }
@@ -442,4 +436,7 @@
   .orderRow .cellPayment { display: block; border-top: 0; padding-top: 0; }
   .orderRow .cellPlaced { display: block; text-align: right; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
   .orderRow .placedInline, .orderRow .payInStatus { display: none; }
+}
+@media (hover: none) {
+  .cellStatus .actionChipHint { display: block; }
 }

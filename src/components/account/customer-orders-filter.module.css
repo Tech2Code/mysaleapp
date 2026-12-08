@@ -27,6 +27,7 @@
 .chipGrid .chip:hover { border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); background-color: var(--muted); }
 .chipGrid .chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .chipGrid .chipSelected { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); color: var(--primary); font-weight: 600; }
+.chipGrid .chipSelected:hover { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); }
 .chip .chipCheck { width: 14px; height: 14px; flex-shrink: 0; }
 .dialogSections .yearRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .yearRow .yearBtn { position: relative; height: 36px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
@@ -43,6 +44,7 @@
 .monthGrid .monthBtn:disabled { cursor: not-allowed; opacity: 0.4; }
 .monthGrid .wholeYearBtn { grid-column: 1 / -1; }
 .monthGrid .monthBtnSelected { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); color: var(--primary); font-weight: 600; }
+.monthGrid .monthBtnSelected:hover:not(:disabled) { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, var(--card)); }
 .dialogSections .selectionNote { margin: 0; border-radius: 12px; background-color: var(--muted); padding: 10px 12px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
 .selectionNote strong { color: var(--foreground); font-weight: 600; }
 .pillBtn { border-radius: 9999px; gap: 6px; }

@@ -10,9 +10,9 @@
 .statusPageTitle { margin: 16px 0 0 0; font-family: var(--font-heading); font-size: 30px; font-weight: 600; color: var(--foreground); }
 .statusPageLead { margin: 8px 0 0 0; color: var(--muted-foreground); }
 .statusPageLeadNarrow { margin: 8px auto 0 auto; max-width: 384px; color: var(--muted-foreground); }
-.errorRetryBtn { margin-top: 24px; border-radius: var(--radiusControl); padding-left: 24px; padding-right: 24px; }
+.errorRetryBtn, .pillBtnPx24 { border-radius: var(--radiusControl); padding-left: 24px; padding-right: 24px; }
+.errorRetryBtn { margin-top: 24px; }
 .notFoundBtnsRow { margin-top: 32px; display: flex; justify-content: center; gap: 12px; }
-.pillBtnPx24 { border-radius: var(--radiusControl); padding-left: 24px; padding-right: 24px; }
 .offlineCircle { margin: 0 auto; display: grid; width: 80px; height: 80px; place-items: center; border-radius: 9999px; background-color: var(--secondary); }
 .offlineCircle .wifiIcon { width: 36px; height: 36px; color: var(--primary); }
 @media (max-width: 639.98px) {

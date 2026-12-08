@@ -11,7 +11,6 @@
 .emailHeader .statusActive { background-color: var(--tone-success-bg-soft); color: var(--tone-success-fg-strong); }
 .emailHeader .statusInactive { background-color: var(--muted); color: var(--muted-foreground); }
 .statusBadge .statusDot { width: 7px; height: 7px; border-radius: 9999px; background-color: currentColor; }
-/* Alerts & Notices */
 /* Form Layout */
 .emailSection .emailForm { display: flex; flex-direction: column; gap: 16px; }
 .emailForm .fieldsGrid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); column-gap: 18px; row-gap: 4px; }
@@ -38,8 +37,9 @@
 .emailSection .testPanel { display: flex; flex-direction: column; gap: 12px; border-radius: 12px; border: 1px solid var(--border); background-color: color-mix(in oklab, var(--secondary) 55%, var(--card)); padding: 14px; }
 .testPanel .testHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .testHeader .testTitle { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--foreground); }
-.testHeader .testStatusOk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--tone-success-fg-strong); }
-.testHeader .testStatusErr { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--destructive); }
+.testHeader .testStatusOk, .testHeader .testStatusErr { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; font-weight: 600; }
+.testHeader .testStatusOk { color: var(--tone-success-fg-strong); }
+.testHeader .testStatusErr { color: var(--destructive); }
 .testPanel .testRow { display: flex; flex-direction: column; gap: 10px; }
 .testRow .testInputWrap { flex: 1 1 240px; min-width: 0; }
 .testRow .testBtn { min-height: 44px; border-radius: var(--radiusControl); padding: 0 16px; gap: 8px; flex-shrink: 0; }

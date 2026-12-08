@@ -92,7 +92,10 @@ export function AdminPinGate({
     previousMode.current = gateMode
     if (!wasOpen || gateMode !== "none") return
     const back = unlockDestination(window.location.search, openedLocked.current ? takeReturnTarget() : null)
-    if (back && openedLocked.current) window.location.replace(back)
+    // A ?return= address means the server redirected here: a soft router.replace can hit the router's cached redirect
+    // (back to /admin?return=...) and leave the dashboard under the old URL, so use a full navigation.
+    const redirected = safeAdminReturnPath(new URLSearchParams(window.location.search).get("return")) !== null
+    if (back && (openedLocked.current || redirected)) window.location.replace(back)
     else if (back) router.replace(back)
     else if (openedLocked.current) router.refresh()
   }, [gateMode, router])

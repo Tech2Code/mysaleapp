@@ -33,6 +33,8 @@ export function CartView({ products, preview = false }: { products: LiveProduct[
   }
 
   if (lines.length === 0) {
+    // Empty cart: offer a few in-stock products instead of a dead end
+    const picks = products.filter((p) => p.stock > 0).slice(0, 4)
     return (
       <div className={styles.cartEmptyBox}>
         <div className={styles.emptyIconCircle}>
@@ -42,6 +44,24 @@ export function CartView({ products, preview = false }: { products: LiveProduct[
         <Link href="/products" className={cn(buttonVariants({ size: "lg" }), styles.emptyCartBtn)}>
           Start shopping
         </Link>
+        {picks.length > 0 && (
+          <section aria-labelledby="cart-picks-heading" className={styles.emptyPicks}>
+            <h2 id="cart-picks-heading" className={styles.emptyPicksTitle}>Popular right now</h2>
+            <ul className={styles.emptyPicksGrid}>
+              {picks.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/products/${p.slug}`} className={styles.emptyPickLink}>
+                    <span className={styles.emptyPickThumb}>
+                      <ProductImage src={p.images[0] ?? null} alt={p.name} sizes="(min-width: 640px) 160px, 45vw" />
+                    </span>
+                    <span className={styles.emptyPickName}>{p.name}</span>
+                    <span className={styles.emptyPickPrice}>{formatPrice(p.price)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     )
   }

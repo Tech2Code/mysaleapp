@@ -9,7 +9,7 @@ import { logAdminAction } from "@/features/security/audit"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { changedColumns } from "@/lib/changed-columns"
 import { getServerSupabase } from "@/lib/supabase/server"
-import { brandLogoStoragePath } from "./logo"
+import { BRAND_LOGO_FOLDER, brandLogoStoragePath } from "./logo"
 import { SETTINGS_TAG } from "./queries"
 import { parseCustomTheme } from "./theme"
 import { todayIST } from "@/lib/validation"
@@ -21,6 +21,24 @@ import {
   togglePromoCodeSchema,
   updatePromoCodeSchema,
 } from "./schema"
+
+/**
+ * Brand uploads that were never saved (a abandoned upload, a replaced file) are removed here, on the server, never from the browser.
+ * Only files older than 10 minutes that neither the logo nor the favicon uses are deleted, so another tab's pending upload is safe.
+ */
+async function pruneOrphanBrandFiles(supabase: Awaited<ReturnType<typeof getServerSupabase>>, inUse: (string | null)[]): Promise<void> {
+  try {
+    const keep = new Set(inUse.map((u) => brandLogoStoragePath(u)).filter((p): p is string => !!p))
+    const { data } = await supabase.storage.from("product-images").list(BRAND_LOGO_FOLDER, { limit: 100 })
+    const old = Date.now() - 10 * 60_000
+    const doomed = (data ?? [])
+      .filter((f) => f.id !== null && !keep.has(`${BRAND_LOGO_FOLDER}/${f.name}`) && Date.parse(f.created_at ?? "") < old)
+      .map((f) => `${BRAND_LOGO_FOLDER}/${f.name}`)
+    if (doomed.length) await supabase.storage.from("product-images").remove(doomed)
+  } catch {
+    /* best effort: a leftover file is harmless */
+  }
+}
 
 export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
   const auth = await assertAdmin()
@@ -90,6 +108,8 @@ export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
     theme_custom: normalizedCustomTheme,
     // Don't send a null logo to a database that hasn't got the column yet (migration 0092 pending).
     ...(s.logoUrl || !currentRow || "logo_url" in currentRow ? { logo_url: s.logoUrl } : {}),
+    // Same guard for migration 0095 (favicon).
+    ...(s.faviconUrl || !currentRow || "favicon_url" in currentRow ? { favicon_url: s.faviconUrl } : {}),
   }
   const patch = changedColumns(fullPayload, currentRow)
   if (currentRow && Object.keys(patch).length === 0) {
@@ -113,10 +133,13 @@ export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
   })
 
   // A replaced or removed logo file is no longer referenced anywhere: delete it from storage (best effort).
-  const oldLogoPath = brandLogoStoragePath(typeof currentRow?.logo_url === "string" ? currentRow.logo_url : null)
-  if (oldLogoPath && "logo_url" in patch && oldLogoPath !== brandLogoStoragePath(s.logoUrl)) {
-    await supabase.storage.from("product-images").remove([oldLogoPath])
+  const staleBrandFiles: string[] = []
+  for (const [column, next] of [["logo_url", s.logoUrl], ["favicon_url", s.faviconUrl]] as const) {
+    const oldPath = brandLogoStoragePath(typeof currentRow?.[column] === "string" ? (currentRow[column] as string) : null)
+    if (oldPath && column in patch && oldPath !== brandLogoStoragePath(next)) staleBrandFiles.push(oldPath)
   }
+  if (staleBrandFiles.length) await supabase.storage.from("product-images").remove(staleBrandFiles)
+  await pruneOrphanBrandFiles(supabase, [s.logoUrl, s.faviconUrl])
 
   // The name, contact details etc. appear on every page, so refresh the whole site.
   updateTag(SETTINGS_TAG)
