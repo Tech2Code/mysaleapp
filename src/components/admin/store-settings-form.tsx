@@ -133,6 +133,7 @@ function toFormValues(s: StoreSettings): StoreSettingsInput {
     announcement: s.announcement ?? "",
     highlightLine: s.highlightLine,
     heroBadge: s.heroBadge,
+    heroHeadline: s.heroHeadline,
     priceNote: s.priceNote ?? "",
     gstRegistered: s.gstRegistered,
     gstin: s.gstin ?? "",
@@ -189,6 +190,7 @@ const FIELD_TO_SECTION: Record<keyof StoreSettingsInput, StoreFormSectionId> = {
   announcement: "store",
   highlightLine: "store",
   heroBadge: "store",
+  heroHeadline: "store",
   instagramUrl: "store",
   facebookUrl: "store",
   themePreset: "appearance",
@@ -332,7 +334,7 @@ function StoreSettingsFormInner({
   const [faviconUploading, setFaviconUploading] = useState(false)
   const draft = useFormDraft({ form, rootRef: paneRef, scope: "store-settings", baseline, keys: draftKeys })
   const df = dirtyFields as Record<string, unknown>
-  const shopDirty = hasDirty(df, "shopName", "tagline", "description", "announcement", "highlightLine", "heroBadge")
+  const shopDirty = hasDirty(df, "shopName", "tagline", "description", "announcement", "highlightLine", "heroBadge", "heroHeadline")
   const socialDirty = hasDirty(df, "instagramUrl", "facebookUrl")
   const logoNow = useWatch({ control: form.control, name: "logoUrl" })
   const faviconNow = useWatch({ control: form.control, name: "faviconUrl" })
@@ -475,6 +477,7 @@ function StoreSettingsFormInner({
             announcement: values.announcement ?? "",
             highlightLine: values.highlightLine ?? DEFAULT_SETTINGS.highlightLine,
             heroBadge: values.heroBadge ?? DEFAULT_SETTINGS.heroBadge,
+            heroHeadline: values.heroHeadline ?? DEFAULT_SETTINGS.heroHeadline,
             priceNote: values.priceNote ?? "",
             gstRegistered: values.gstRegistered,
             gstin: values.gstin ?? "",
@@ -683,6 +686,12 @@ function StoreSettingsFormInner({
                   {...form.register("heroBadge")}
                 />
               </div>
+              <TextField
+                label="Home page headline" maxLength={LIMITS.heroHeadline.max} fieldSize="md"
+                hint="Big headline on the home page. Separate parts with commas; the second part is highlighted. Leave empty for the default."
+                error={errors.heroHeadline?.message}
+                {...form.register("heroHeadline")}
+              />
             </Card>
 
             <Card title="Social links" description="Shown in the footer and on the Contact page. Paste the full link." icon={GlobeIcon} dirty={socialDirty}>

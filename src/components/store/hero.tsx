@@ -12,16 +12,8 @@ import styles from "./hero.module.css"
 const ease = [0.22, 1, 0.36, 1] as const
 const collagePositions = [styles.collageItemFirst, styles.collageItemSecond, styles.collageItemThird] as const
 
-const DEFAULT_HEADLINE = "Little things, made by hand, loved for years."
-
-export function Hero({
-  showcase,
-  headline = DEFAULT_HEADLINE,
-}: {
-  showcase: Pick<Product, "id" | "slug" | "name" | "price" | "images">[]
-  headline?: string
-}) {
-  const { description, heroBadge } = useStoreSettings()
+export function Hero({ showcase }: { showcase: Pick<Product, "id" | "slug" | "name" | "price" | "images">[] }) {
+  const { description, heroBadge, heroHeadline: headline } = useStoreSettings()
   const [a, b, c] = showcase
   const clauses = headline
     .split(",")

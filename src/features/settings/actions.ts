@@ -66,6 +66,7 @@ export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
     announcement: s.announcement,
     highlight_line: s.highlightLine,
     hero_badge: s.heroBadge,
+    hero_headline: s.heroHeadline,
     price_note: s.priceNote,
     gst_registered: s.gstRegistered,
     gstin: s.gstin,

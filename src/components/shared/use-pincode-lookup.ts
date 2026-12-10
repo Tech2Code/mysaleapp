@@ -3,7 +3,9 @@
 import { CheckCircle2Icon, Loader2Icon } from "lucide-react"
 import { createElement, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { lookupPincode, type PincodeInfo } from "@/features/location/actions"
+import type { IndianState } from "@/features/location/states"
 import { PATTERNS } from "@/lib/validation"
+import { isAreaAlreadyResolved } from "./pincode-lookup-rules"
 import styles from "./shared.module.css"
 
 const found = new Map<string, PincodeInfo>()
@@ -19,6 +21,8 @@ type Fields = {
  * Fills City and State as soon as a full 6-digit pincode is typed.
  * A field is only written when it is empty or still holds what we filled in ourselves, so a value the
  * customer typed (or a saved address) is never overwritten.
+ * A pincode that already came with its city and state (saved address, page refresh, prime()) is NOT looked
+ * up again: the lookup only runs when the pincode is new or changed.
  *
  *   const area = usePincodeLookup({ pincode, getCity, setCity, getState, setState })
  *   <TextField label="Pincode" hint={area.hint} … />
@@ -39,6 +43,15 @@ export function usePincodeLookup({ pincode, overwrite = false, ...fields }: { pi
   useEffect(() => {
     if (!PATTERNS.pincode.test(pincode)) return
     let stale = false
+    if (isAreaAlreadyResolved(pincode, filled.current)) {
+      const { city, state } = filled.current
+      queueMicrotask(() => {
+        if (!stale) setResult({ pin: pincode, info: { ok: true, city, state: state as IndianState } })
+      })
+      return () => {
+        stale = true
+      }
+    }
     const apply = (info: PincodeInfo) => {
       if (stale) return
       setResult({ pin: pincode, info })

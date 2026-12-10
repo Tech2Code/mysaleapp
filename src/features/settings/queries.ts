@@ -33,6 +33,7 @@ type SettingsRow = {
   announcement: string | null
   highlight_line: string | null
   hero_badge: string | null
+  hero_headline: string | null
   price_note: string | null
   gst_registered: boolean | null
   gstin: string | null
@@ -99,6 +100,7 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     announcement: data.announcement,
     highlightLine: data.highlight_line ?? d.highlightLine,
     heroBadge: data.hero_badge ?? d.heroBadge,
+    heroHeadline: data.hero_headline ?? d.heroHeadline,
     priceNote: data.price_note,
     gstRegistered: data.gst_registered ?? false,
     gstin: data.gstin,

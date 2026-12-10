@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   announcement: null,
   highlightLine: "Carefully checked and packed before it ships",
   heroBadge: "Everyday essentials · Delivered across India",
+  heroHeadline: "Everyday finds, for a home you love, delivered with care.",
   priceNote: null,
 
   gstRegistered: false,

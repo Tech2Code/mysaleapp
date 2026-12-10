@@ -18,6 +18,8 @@ export type StoreSettings = {
   highlightLine: string
   /** Small badge above the home page headline, e.g. "Handmade in India · Made to be gifted". */
   heroBadge: string
+  /** Big headline on the home page. Commas split it into lines; the 2nd clause is highlighted. */
+  heroHeadline: string
   /** Small line under the price on product pages. null = none (or "Inclusive of all taxes" once GST is on). */
   priceNote: string | null
 

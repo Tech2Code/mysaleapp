@@ -1855,3 +1855,9 @@ Chronological log of all features, UI redesigns, bug fixes, root-cause analyses,
 - **Done**: admin chip counts now follow the search text (shared `applyChip`); public `getLiveProducts` rate limited (migration `0098_live_products_rate_limit.sql`, applied; scope `live-products` 300/10min; test); `/products` payload trimmed (first photo, no reviewAspects, search text capped at 600 chars): 1.24MB -> 1.07MB HTML in dev.
 - **Not done (needs its own project)**: moving `/products` search/sort to the server (scored fuzzy + price queries, URL state, SEO) is what would really remove the catalogue payload; 6 count queries per `router.refresh()` kept (head-only, cheap).
 - **Verified**: tsc, lint, tests (59 files / 1140), admin `?q=pooja` chips 4/4 and 4 rows, cart/checkout/wishlist 360px.
+
+### 2026-12-10 IST - Editable home headline; no repeat pincode lookup for saved addresses
+- **User Prompt**: "ye to ab bhi old vali i h?" / "page refresh pe har baar pincode kyu find out karta h"
+- **Root cause**: the home headline was a hardcoded `DEFAULT_HEADLINE` in `hero.tsx` (no setting). `usePincodeLookup` called India Post on every mount, even when the saved address already had city and state.
+- **Fix**: owner-editable `store_settings.hero_headline` (migration `0099_store_hero_headline.sql`, applied; `heroHeadline` in `features/settings`, field in Admin -> Settings -> Shop profile, `LIMITS.heroHeadline` 5..80, new default "Everyday finds, for a home you love, delivered with care."). `usePincodeLookup` skips the lookup when the pincode already has city + state (`isAreaAlreadyResolved`); a new/changed pincode, or a saved one missing city/state, is still looked up.
+- **Files**: `hero.tsx`, `store-settings-form.tsx`, `features/settings/*`, `lib/validation/limits.ts`, `shared/use-pincode-lookup.ts`, `shared/pincode-lookup-rules(.test).ts`, migration 0099, `CLAUDE.md`.

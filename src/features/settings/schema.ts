@@ -39,6 +39,8 @@ export const storeSettingsSchema = z.object({
   /** Empty = use the built-in default text. */
   highlightLine: v.optionalText(LIMITS.highlightText.max).pipe(z.string().min(LIMITS.highlightText.min, "Too short").nullable()),
   heroBadge: v.optionalText(LIMITS.highlightText.max).pipe(z.string().min(LIMITS.highlightText.min, "Too short").nullable()),
+  /** Home headline; commas split it into lines and the 2nd clause is highlighted. Empty = built-in default. */
+  heroHeadline: v.optionalText(LIMITS.heroHeadline.max).pipe(z.string().min(LIMITS.heroHeadline.min, "Too short").nullable()),
   priceNote: v.optionalText(LIMITS.priceNote.max).pipe(z.string().min(LIMITS.priceNote.min, "Too short").nullable()),
 
   // ---- Tax & invoices ----
