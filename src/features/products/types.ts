@@ -338,7 +338,7 @@ export function toCardData(p: ProductCardData): ProductCardData {
     compareAtPrice: p.compareAtPrice,
     images: p.images,
     stock: p.stock,
-    category: p.category,
+    category: p.category && { name: p.category.name, slug: p.category.slug }, // no reviewAspects: cards never use them
     ...(p.ratingAvg !== undefined ? { ratingAvg: p.ratingAvg } : {}),
     ...(p.reviewCount !== undefined ? { reviewCount: p.reviewCount } : {}),
     ...(p.restockedAt !== undefined ? { restockedAt: p.restockedAt } : {}),
@@ -362,12 +362,17 @@ export function buildSearchText(p: Product): string {
     .toLowerCase()
 }
 
+/** Cap on the per-product search text sent to the shop browser (588 products x full descriptions made /products 1.2MB). */
+const LIST_SEARCH_TEXT_MAX = 600
+
 export function toListItem(p: Product): ProductListItem {
   return {
     ...toCardData(p),
+    images: p.images.slice(0, 1), // cards show the first photo only
     isFeatured: p.isFeatured,
     createdAt: p.createdAt,
-    searchText: buildSearchText(p),
+    // the whole catalogue is serialized into /products: name, category and the start of the text are enough here (the header search is server-side and uses the full text)
+    searchText: buildSearchText(p).slice(0, LIST_SEARCH_TEXT_MAX),
   }
 }
 

@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { placeholderProduct } from "./placeholders"
 import type { Product } from "./types"
 
-const mocks = vi.hoisted(() => ({ getActiveProducts: vi.fn() }))
+const mocks = vi.hoisted(() => ({ getActiveProducts: vi.fn(), limited: vi.fn() }))
 vi.mock("./queries", () => ({ getActiveProducts: mocks.getActiveProducts }))
+vi.mock("@/features/security/rate-limit", () => ({ limited: mocks.limited, RATE_LIMIT_MESSAGE: "Too many attempts." }))
 
 import { getLiveProducts } from "./live-actions"
 
@@ -12,10 +13,19 @@ const product = (n: number, over: Partial<Product> = {}): Product => ({ ...place
 
 beforeEach(() => {
   mocks.getActiveProducts.mockReset()
+  mocks.limited.mockReset()
+  mocks.limited.mockResolvedValue(false)
   mocks.getActiveProducts.mockResolvedValue([product(1), product(2), product(3)])
 })
 
 describe("getLiveProducts", () => {
+  it("refuses without reading the catalogue when the caller is rate limited", async () => {
+    mocks.limited.mockResolvedValue(true)
+    const res = await getLiveProducts([U(1)])
+    expect(res.ok).toBe(false)
+    expect(mocks.limited).toHaveBeenCalledWith("live-products")
+    expect(mocks.getActiveProducts).not.toHaveBeenCalled()
+  })
   it("returns only the requested products, in the cart's slim shape (first photo only)", async () => {
     const res = await getLiveProducts([U(2), U(1)])
     if (!res.ok) throw new Error("expected ok")

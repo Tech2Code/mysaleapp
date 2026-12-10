@@ -11,7 +11,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
   // Page 1 only: the list loads the following pages as the admin scrolls (loadMoreAdminProducts).
   const [{ products, total }, counts, categories, stockAlerts, settings] = await Promise.all([
     listAdminProducts(filters, 1),
-    getAdminProductCounts(filters.category),
+    getAdminProductCounts(filters.category, filters.q),
     listProductCategoryOptions(),
     listStockAlerts(),
     getStoreSettings(),

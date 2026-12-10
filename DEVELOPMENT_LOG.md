@@ -1849,3 +1849,9 @@ Chronological log of all features, UI redesigns, bug fixes, root-cause analyses,
 - **Findings fixed**: bad/stale saved id no longer fails the whole live lookup (client filters uuids, max 200, retries only network errors); cart drawer refetches only when it opens; "Load more" keeps focus (disabled instead of unmounted); a toggle patches rows in place instead of resetting the loaded pages, in-flight loads for a reset list are ignored; PGRST103 past the last page returns an empty page (no loop); `fetchAllPages` throws instead of truncating and `getActiveProducts` dedupes by id; ARIA `aria-rowcount`/`aria-rowindex` on the products list; stale "<100 items" comment. Regression test for the page guard.
 - **Deferred**: chip counts ignore the search text; 10 queries per `router.refresh()`; no rate limit on public `getLiveProducts` (needs a new `check_rate_limit` scope migration).
 - **Verified**: 360px /cart /checkout /wishlist no overflow; admin list toggle keeps 48 loaded rows; tsc, lint, tests (59 files / 1139).
+
+### 2026-12-10 IST - Follow-ups from the audit
+- **User Prompt**: "above points ko bhi kar do ... best and feasible approach"
+- **Done**: admin chip counts now follow the search text (shared `applyChip`); public `getLiveProducts` rate limited (migration `0098_live_products_rate_limit.sql`, applied; scope `live-products` 300/10min; test); `/products` payload trimmed (first photo, no reviewAspects, search text capped at 600 chars): 1.24MB -> 1.07MB HTML in dev.
+- **Not done (needs its own project)**: moving `/products` search/sort to the server (scored fuzzy + price queries, URL state, SEO) is what would really remove the catalogue payload; 6 count queries per `router.refresh()` kept (head-only, cheap).
+- **Verified**: tsc, lint, tests (59 files / 1140), admin `?q=pooja` chips 4/4 and 4 rows, cart/checkout/wishlist 360px.

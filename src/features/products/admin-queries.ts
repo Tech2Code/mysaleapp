@@ -24,10 +24,11 @@ interface ChipBuilder {
   eq(column: string, value: string | boolean | number): ChipBuilder
   gt(column: string, value: number): ChipBuilder
   lte(column: string, value: number): ChipBuilder
+  or(filters: string): ChipBuilder
 }
 
-/** Applies the stock/visibility chip and the category to a `products` query (shared by the list and the chip counts). */
-function applyChip<Q>(query: Q, filter: ProductStockFilter, category: string | null): Q {
+/** Applies the stock/visibility chip, the category and the search words to a `products` query (shared by the list and the chip counts, so the numbers always match the rows). */
+function applyChip<Q>(query: Q, filter: ProductStockFilter, category: string | null, search: string): Q {
   // Cast: constraining Q to the PostgREST builder types makes TS give up ("excessively deep").
   let q = query as unknown as ChipBuilder
   if (category) q = q.eq("category_id", category)
@@ -36,6 +37,8 @@ function applyChip<Q>(query: Q, filter: ProductStockFilter, category: string | n
   else if (filter === "featured") q = q.eq("is_featured", true)
   else if (filter === "low-stock") q = q.gt("stock", 0).lte("stock", 5)
   else if (filter === "sold-out") q = q.eq("stock", 0)
+  // every word must match name or slug, in any order (same rule as the global admin search)
+  for (const token of searchTokens(search)) q = q.or(tokenOrFilter(token, ["name", "slug"]))
   return q as unknown as Q
 }
 
@@ -53,12 +56,8 @@ export async function listAdminProducts(
   const safePage = Math.max(1, Math.trunc(page) || 1)
   const from = (safePage - 1) * ADMIN_PRODUCTS_PAGE_SIZE
 
-  const tokens = searchTokens(filters.q)
   const run = async () => {
-    let query = applyChip(supabase.from("products").select(ADMIN_PRODUCT_SELECT, { count: "exact" }), filters.filter, filters.category)
-    // every word must match name or slug, in any order (same rule as the global admin search)
-    for (const token of tokens) query = query.or(tokenOrFilter(token, ["name", "slug"]))
-    return query
+    return applyChip(supabase.from("products").select(ADMIN_PRODUCT_SELECT, { count: "exact" }), filters.filter, filters.category, filters.q)
       .order("created_at", { ascending: false })
       .order("id", { ascending: true }) // tiebreak: stable pages while scrolling
       .range(from, from + ADMIN_PRODUCTS_PAGE_SIZE - 1)
@@ -71,13 +70,13 @@ export async function listAdminProducts(
   return { products: (data ?? []).map(mapAdminProduct), total: count ?? 0, page: safePage }
 }
 
-/** Numbers on the filter chips, narrowed by the chosen category. Six cheap head-only count queries, no rows. */
-export async function getAdminProductCounts(category: string | null): Promise<AdminProductCounts> {
+/** Numbers on the filter chips, narrowed by the chosen category and the search words. Six cheap head-only count queries, no rows. */
+export async function getAdminProductCounts(category: string | null, search = ""): Promise<AdminProductCounts> {
   const adminCheck = requireAdmin()
   const supabase = await getServerSupabase()
   const results = await Promise.all([
     adminCheck,
-    ...PRODUCT_STOCK_FILTERS.map((chip) => applyChip(supabase.from("products").select("id", { count: "exact", head: true }), chip, category)),
+    ...PRODUCT_STOCK_FILTERS.map((chip) => applyChip(supabase.from("products").select("id", { count: "exact", head: true }), chip, category, search)),
   ])
   const counts = {} as AdminProductCounts
   PRODUCT_STOCK_FILTERS.forEach((chip, i) => {
