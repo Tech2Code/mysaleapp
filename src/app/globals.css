@@ -79,15 +79,23 @@ body:has([data-admin-pin-locked]) [data-slot="dialog-overlay"], body:has([data-a
 /* Ensure forms inside dialogs stretch properly to keep header pinned at top and footer at bottom */
 [data-slot="dialog-content"] > form, [data-slot="dialog-content"] form:only-child { display: flex; flex-direction: column; min-height: 0; flex: 1 1 0%; overflow: hidden; }
 /* Ultra-minimalistic modern scrollbars across popups, dialogs, sheets, dropdowns, review feeds, tables & page */
-html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 16%, transparent) transparent; }
-[data-slot="dialog-content"], [data-slot="dialog-body"], [data-slot="sheet-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="table-container"] { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 14%, transparent) transparent; }
-[data-slot="dialog-content"]:hover, [data-slot="dialog-body"]:hover, [data-slot="sheet-content"]:hover, [data-slot="select-content"]:hover, [data-slot="dropdown-menu-content"]:hover, [data-slot="table-container"]:hover { scrollbar-color: color-mix(in oklab, var(--foreground) 26%, transparent) transparent; }
+/* Chrome/Safari: only ::-webkit-scrollbar below (any scrollbar-width/color there disables it and shows a fat native bar). Firefox: standard props. */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 16%, transparent) transparent; }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 15%, transparent) transparent; }
+}
 *::-webkit-scrollbar { width: 3px; height: 3px; }
 *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
 *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 *::-webkit-scrollbar-thumb { border-radius: 9999px; background-color: color-mix(in oklab, var(--foreground) 15%, transparent); }
 *::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--foreground) 30%, transparent); }
 *::-webkit-scrollbar-thumb:active { background-color: color-mix(in oklab, var(--foreground) 42%, transparent); }
+/* Main page (browser) scrollbar: wider, brand-tinted pill, kept separate from the 3px inner scrollers above (desktop only; phones use overlay bars) */
+html::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb { border: 2px solid transparent; background-clip: content-box; border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 45%, var(--background)); }
+html::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--primary) 70%, var(--background)); }
+html::-webkit-scrollbar-thumb:active { background-color: var(--primary); }
 /* Popups with only header and footer: eliminate empty middle gap and duplicate borders */
 [data-slot="dialog-content"]:has(> [data-slot="dialog-header"] + [data-slot="dialog-footer"]), [data-slot="dialog-content"]:has(> form > [data-slot="dialog-header"] + [data-slot="dialog-footer"]) { gap: 0; }
 [data-slot="dialog-header"]:has(+ [data-slot="dialog-footer"]) { margin-bottom: 0; border-bottom: 0; }

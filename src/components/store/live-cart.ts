@@ -1,23 +1,14 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { useLiveProducts } from "@/hooks/use-live-products"
 import { useMounted } from "@/hooks/use-mounted"
 import { calculateCharges } from "@/features/orders/pricing"
-import type { ProductVariant, ShippingClass } from "@/features/products/types"
+import type { LiveProduct, ShippingClass } from "@/features/products/types"
 import { cartLineKey, MAX_QTY_PER_ITEM, useCart, type CartItem } from "@/store/cart"
 import { useStoreSettings } from "./store-settings-provider"
 
-export type LiveProduct = {
-  id: string
-  price: number
-  stock: number
-  name: string
-  images: string[]
-  slug: string
-  weightGrams: number
-  shippingClass: ShippingClass
-  variants?: ProductVariant[]
-}
+export type { LiveProduct }
 
 function resolveLiveLine(live: LiveProduct | undefined, item: CartItem) {
   if (!live) return null
@@ -53,15 +44,20 @@ export type LiveCartLine = CartItem & {
 /**
  * Re-checks the saved cart against live catalogue data, so customers always
  * see current prices, stock and smart shipping/handling charges. The server recalculates again at checkout.
+ * The live data of just the saved products is fetched by id (`useLiveProducts`), not passed down from the server.
+ * `status` is "loading" until it arrived (`ready` is false then); after failed retries ("error") lines count as unavailable.
  */
-export function useLiveCart(products: LiveProduct[]) {
+export function useLiveCart(options?: { refreshKey?: unknown }) {
   const mounted = useMounted()
   const items = useCart((s) => s.items)
+  const catalogue = useLiveProducts(items.map((i) => i.productId), options?.refreshKey)
+  const products = catalogue.live
+  const status = catalogue.status
   const settings = useStoreSettings()
   const [priceChangedIds, setPriceChangedIds] = useState<Set<string>>(() => new Set())
 
   useEffect(() => {
-    if (!mounted || products.length === 0 || items.length === 0) return
+    if (!mounted || status !== "ready" || products.length === 0 || items.length === 0) return
     const byId = new Map(products.map((p) => [p.id, p]))
     let changed = false
     const newlyChanged: string[] = []
@@ -114,7 +110,7 @@ export function useLiveCart(products: LiveProduct[]) {
     if (changed) {
       useCart.setState({ items: synced })
     }
-  }, [mounted, products, items])
+  }, [mounted, status, products, items])
 
   return useMemo(() => {
     const byId = new Map(products.map((p) => [p.id, p]))
@@ -144,7 +140,8 @@ export function useLiveCart(products: LiveProduct[]) {
     const available = lines.filter((l) => l.available)
     const charges = calculateCharges(available, settings)
     return {
-      ready: mounted,
+      ready: mounted && status !== "loading",
+      status,
       lines,
       available,
       hasUnavailable: lines.length !== available.length,
@@ -153,5 +150,5 @@ export function useLiveCart(products: LiveProduct[]) {
       charges,
       count: available.reduce((n, l) => n + l.quantity, 0),
     }
-  }, [items, products, mounted, settings, priceChangedIds])
+  }, [items, products, mounted, status, settings, priceChangedIds])
 }

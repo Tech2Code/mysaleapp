@@ -1,0 +1,18 @@
+@keyframes importSpin { to { transform: rotate(360deg); } }
+/* Section: layout */
+.templateRow { display: flex; flex-direction: column; gap: 10px; }
+.note { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+.note code { border-radius: 4px; background-color: var(--muted); padding: 0 4px; font-size: 12px; }
+.pillBtn { min-height: 44px; border-radius: 9999px; padding-left: 16px; padding-right: 16px; }
+.btnIcon { width: 16px; height: 16px; flex-shrink: 0; }
+.spin { width: 16px; height: 16px; flex-shrink: 0; animation: importSpin 1s linear infinite; }
+/* Section: progress & errors */
+.progress { border-radius: 12px; background-color: color-mix(in oklab, var(--muted) 55%, transparent); padding: 10px 12px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--foreground); }
+.errorBox { border-radius: 12px; border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 6%, transparent); padding: 10px 12px; }
+.errorTitle { margin: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--destructive); }
+.errorList { margin: 0; max-height: 200px; overflow-y: auto; padding-left: 18px; font-size: 13px; line-height: 18px; color: var(--foreground); }
+/* Section: responsive */
+@media (min-width: 640px) {
+  .templateRow { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .pillBtn { min-height: 40px; }
+}

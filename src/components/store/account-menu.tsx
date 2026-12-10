@@ -1,9 +1,9 @@
 "use client"
 
-import { LogInIcon, LogOutIcon, MapPinIcon, PackageIcon, SettingsIcon, UserIcon, UserRoundIcon } from "lucide-react"
+import { LogOutIcon, MapPinIcon, PackageIcon, SettingsIcon, UserIcon, UserRoundIcon } from "lucide-react"
 import Image from "next/image"
-import { usePathname, useRouter } from "next/navigation"
-import { ThemeSegmentedControl } from "@/components/shared/theme-toggle"
+import Link from "next/link"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -24,28 +24,23 @@ import { Suspense, useEffect, useState, useTransition } from "react"
 import { toast } from "sonner"
 import { getBrowserSupabase } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
+import { loginHref } from "@/lib/safe-redirect"
 import { useAuth } from "@/store/auth"
 import styles from "./store-widgets.module.css"
 
-function PathnameSync({ onPathname }: { onPathname: (pathname: string | null) => void }) {
+function PathnameSync({ onLocation }: { onLocation: (href: string) => void }) {
   const pathname = usePathname()
+  const search = useSearchParams().toString()
   useEffect(() => {
-    onPathname(pathname)
-  }, [pathname, onPathname])
+    onLocation(loginHref(pathname, search))
+  }, [pathname, search, onLocation])
   return null
-}
-
-function buildLoginHref(pathname: string | null): string {
-  if (!pathname || pathname === "/" || pathname === "/login" || pathname.startsWith("/login/")) {
-    return "/login"
-  }
-  return `/login?next=${encodeURIComponent(pathname)}`
 }
 
 export function AccountMenu() {
   const { user, ready, verified } = useAuth()
   const router = useRouter()
-  const [pathname, setPathname] = useState<string | null>(null)
+  const [loginTo, setLoginTo] = useState("/login")
   const [askSignOut, setAskSignOut] = useState(false)
   const [signingOut, startSignOut] = useTransition()
   useBlockWhile(signingOut)
@@ -62,8 +57,6 @@ export function AccountMenu() {
       </Skeletonize>
     )
   }
-
-  const loginHref = buildLoginHref(pathname)
 
   const signOut = () =>
     startSignOut(async () => {
@@ -87,78 +80,53 @@ export function AccountMenu() {
   return (
     <>
       <Suspense fallback={null}>
-        <PathnameSync onPathname={setPathname} />
+        <PathnameSync onLocation={setLoginTo} />
       </Suspense>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          className={cn(
-            styles.menuTrigger,
-            user
-              ? styles.menuTriggerSignedIn
-              : cn(buttonVariants({ variant: "ghost", size: "icon" }), styles.menuTriggerGuest)
-          )}
-          aria-label={user ? "Account menu" : "Sign in and theme settings"}
-        >
-          {user ? (
-            user.avatarUrl ? (
+      {user ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger className={cn(styles.menuTrigger, styles.menuTriggerSignedIn)} aria-label="Account menu">
+            {user.avatarUrl ? (
               <Image src={user.avatarUrl} alt="" width={36} height={36} sizes="36px" className={styles.avatarImg} />
             ) : (
               <span className={styles.avatarInitial}>{user.name.charAt(0).toUpperCase()}</span>
-            )
-          ) : (
-            <UserRoundIcon className={styles.userIconSvg} />
-          )}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className={styles.menuDropdown}>
-          {user ? (
-            <>
-              <DropdownMenuGroup>
-                <DropdownMenuLabel className={styles.userLabelGroup}>
-                  <span className={styles.userNameText}>{user.name}</span>
-                  <span className={styles.userEmailText}>{user.email}</span>
-                </DropdownMenuLabel>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push("/account/orders")}>
-                <PackageIcon /> My orders
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/account/profile")}>
-                <UserIcon /> Profile
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/account/profile?tab=addresses")}>
-                <MapPinIcon /> Addresses
-              </DropdownMenuItem>
-              <DropdownMenuItem className={styles.mobileOnlyItem} onClick={() => router.push("/account/profile?tab=settings")}>
-                <SettingsIcon /> Settings
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className={styles.mobileOnlySep} />
-              <div className={styles.mobileThemeSection}>
-                <p className={styles.themeSectionHeading}>
-                  Theme
-                </p>
-                <ThemeSegmentedControl />
-              </div>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onClick={() => setAskSignOut(true)}>
-                <LogOutIcon /> Sign out
-              </DropdownMenuItem>
-            </>
-          ) : (
-            <>
-              <DropdownMenuItem onClick={() => router.push(loginHref)}>
-                <LogInIcon /> Sign in
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className={styles.mobileOnlySep} />
-              <div className={styles.mobileThemeSection}>
-                <p className={styles.themeSectionHeading}>
-                  Settings · Theme
-                </p>
-                <ThemeSegmentedControl />
-              </div>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+            )}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className={styles.menuDropdown}>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className={styles.userLabelGroup}>
+                <span className={styles.userNameText}>{user.name}</span>
+                <span className={styles.userEmailText}>{user.email}</span>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => router.push("/account/orders")}>
+              <PackageIcon /> My orders
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push("/account/profile")}>
+              <UserIcon /> Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push("/account/profile?tab=addresses")}>
+              <MapPinIcon /> Addresses
+            </DropdownMenuItem>
+            <DropdownMenuItem className={styles.mobileOnlyItem} onClick={() => router.push("/account/profile?tab=settings")}>
+              <SettingsIcon /> Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => setAskSignOut(true)}>
+              <LogOutIcon /> Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        // Guests go straight to the login page (no one-item dropdown); theme lives in the menu sheet / header toggle.
+        <Link
+          href={loginTo}
+          aria-label="Sign in"
+          className={cn(styles.menuTrigger, buttonVariants({ variant: "ghost", size: "icon" }), styles.menuTriggerGuest)}
+        >
+          <UserRoundIcon className={styles.userIconSvg} />
+        </Link>
+      )}
       <ConfirmDialog
         open={askSignOut}
         onOpenChange={(o) => !signingOut && setAskSignOut(o)}

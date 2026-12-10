@@ -4,7 +4,7 @@ import { WishlistPageView } from "@/components/store/page-views"
 export default function Loading() {
   return (
     <Skeletonize>
-      <WishlistPageView products={[]} preview />
+      <WishlistPageView preview />
     </Skeletonize>
   )
 }

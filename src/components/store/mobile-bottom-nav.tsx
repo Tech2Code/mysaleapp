@@ -2,11 +2,12 @@
 
 import { HeartIcon, HomeIcon, LayoutGridIcon, ShoppingBagIcon, UserRoundIcon } from "lucide-react"
 import * as m from "motion/react-m"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { ScrollLink } from "@/components/shared/scroll-link"
 import { useMounted } from "@/hooks/use-mounted"
 import { cn } from "@/lib/utils"
+import { loginHref as buildLoginHref } from "@/lib/safe-redirect"
 import { useAuth } from "@/store/auth"
 import { cartCount, useCart } from "@/store/cart"
 import { useWishlist } from "@/store/wishlist"
@@ -21,7 +22,7 @@ function TabBadge({ count, active }: { count: number; active?: boolean }) {
   )
 }
 
-function BottomNavTabs({ pathname }: { pathname: string | null }) {
+function BottomNavTabs({ pathname, search = "" }: { pathname: string | null; search?: string }) {
   const mounted = useMounted()
   const { user } = useAuth()
   const itemCount = useCart((s) => cartCount(s.items))
@@ -67,10 +68,7 @@ function BottomNavTabs({ pathname }: { pathname: string | null }) {
   const isAccount =
     pathname !== null && (pathname.startsWith("/account") || pathname === "/login" || pathname === "/track")
   const showSignIn = !user && !pathname?.startsWith("/account")
-  const loginHref =
-    pathname && pathname !== "/" && pathname !== "/login" && !pathname.startsWith("/login/")
-      ? `/login?next=${encodeURIComponent(pathname)}`
-      : "/login"
+  const loginHref = buildLoginHref(pathname, search)
   const accountHref = showSignIn ? loginHref : "/account/orders"
 
   const tabs = [
@@ -190,7 +188,7 @@ function BottomNavWithPath() {
     }
   }, [isProductDetail, isCheckout])
 
-  return <BottomNavTabs pathname={pathname} />
+  return <BottomNavTabs pathname={pathname} search={useSearchParams().toString()} />
 }
 
 export function MobileBottomNav() {

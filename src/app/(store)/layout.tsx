@@ -8,29 +8,15 @@ import { Header } from "@/components/store/header"
 import { InstallPrompt } from "@/components/store/install-prompt"
 import { MobileBottomNav } from "@/components/store/mobile-bottom-nav"
 import { WhatsAppFab } from "@/components/store/whatsapp-fab"
-import { getCategoriesWithCounts, getActiveProducts } from "@/features/products/queries"
+import { getCategoriesWithCounts } from "@/features/products/queries"
+import { rankByPopularity } from "@/features/products/rank-categories"
 import { getStoreSettings } from "@/features/settings/queries"
 import { organizationJsonLd } from "@/lib/seo"
 import styles from "./store-layout.module.css"
 
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
-  const [categories, products, settings] = await Promise.all([
-    getCategoriesWithCounts(),
-    getActiveProducts(),
-    getStoreSettings(),
-  ])
-  const nav = categories.map(({ name, slug, count }) => ({ name, slug, count }))
-  const liveProducts = products.map(({ id, price, stock, name, images, slug, weightGrams, shippingClass, variants }) => ({
-    id,
-    price,
-    stock,
-    name,
-    images: images.slice(0, 1), // the cart only shows the first photo
-    slug,
-    weightGrams,
-    shippingClass,
-    variants,
-  }))
+  const [categories, settings] = await Promise.all([getCategoriesWithCounts(), getStoreSettings()])
+  const nav = rankByPopularity(categories).map(({ name, slug, count }) => ({ name, slug, count }))
 
   return (
     <>
@@ -47,7 +33,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       </main>
       <Footer categories={nav} shop={settings} />
       <MobileBottomNav />
-      <CartDrawer products={liveProducts} />
+      <CartDrawer />
       <WhatsAppFab />
       <Suspense fallback={null}>
         <InstallPrompt />

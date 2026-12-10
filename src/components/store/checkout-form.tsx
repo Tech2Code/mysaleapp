@@ -66,7 +66,7 @@ import { useAuth } from "@/store/auth"
 import { cartLineKey, useCart } from "@/store/cart"
 import { useStoreSettings } from "./store-settings-provider"
 import { FreeShippingBar } from "./cart-drawer"
-import { useLiveCart, type LiveProduct } from "./live-cart"
+import { useLiveCart } from "./live-cart"
 import { ProductImage } from "./product-image"
 import { LIMITS } from "@/lib/validation"
 import { useBlockWhile, useBusySuccess } from "@/components/shared/busy-overlay"
@@ -383,20 +383,18 @@ function CheckoutAddressModalBody({
 
 /** `preview`: render the placeholder form as-is; loading.tsx wraps it in <Skeletonize>. Before hydration it wraps itself. */
 export function CheckoutForm({
-  products,
   initialAddresses = EMPTY_ADDRESSES,
   initialProfile = null,
   initialUserId = null,
   preview = false,
 }: {
-  products: LiveProduct[]
   initialAddresses?: Address[]
   initialProfile?: Profile | null
   initialUserId?: string | null
   preview?: boolean
 }) {
   const router = useRouter()
-  const { ready, available, hasUnavailable, charges } = useLiveCart(products)
+  const { ready, available, hasUnavailable, charges } = useLiveCart()
   const removeCartItem = useCart((s) => s.remove)
   const shop = useStoreSettings()
   const { user, ready: authReady } = useAuth()

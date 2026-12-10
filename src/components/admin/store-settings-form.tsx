@@ -717,7 +717,7 @@ function StoreSettingsFormInner({
               <ThemeSettingsSection
                 value={(themePresetNow ?? settings.themePreset) as ThemePresetId}
                 customColors={(themeCustomNow ?? settings.themeCustom ?? DEFAULT_CUSTOM_THEME) as CustomThemeColors}
-                shopName={String(name || settings.shopName || "Kalakriti")}
+                shopName={String(name || settings.shopName || "BixiBay")}
                 customErrors={{
                   primary: errors.themeCustom?.primary?.message,
                   background: errors.themeCustom?.background?.message,
@@ -822,7 +822,7 @@ function StoreSettingsFormInner({
               <TextAreaField
                 label="Search keywords" maxLength={LIMITS.keywords.max}
                 rows={2}
-                hint="Separate with commas, e.g. handmade gifts, home decor, scented candles."
+                hint="Separate with commas, e.g. home decor, kitchen essentials, gifts online."
                 error={errors.keywords?.message}
                 {...form.register("keywords")}
               />
@@ -882,7 +882,7 @@ function StoreSettingsFormInner({
                 <TextField
                   label="Name shown in the UPI app" maxLength={LIMITS.payeeName.max}
                   fieldSize="md"
-                  placeholder="e.g. Kalakriti"
+                  placeholder="e.g. BixiBay"
                   hint="Should match your UPI account name."
                   error={errors.upiPayeeName?.message}
                   {...form.register("upiPayeeName")}

@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { supabaseConfig } from "@/lib/supabase/config"
 import { LIMITS, v } from "@/lib/validation"
+import { PRODUCT_STOCK_FILTERS } from "./admin-filters"
 import { SHIPPING_CLASSES, type ShippingClass } from "./types"
 
 const slug = v.slug()
@@ -196,3 +197,11 @@ export const stockAlertSchema = z.object({
 
 export type StockAlertInput = z.input<typeof stockAlertSchema>
 export type StockAlertValues = z.output<typeof stockAlertSchema>
+
+/** Input of `loadMoreAdminProducts`: the list's filters plus the page wanted (page 1 is rendered by the server). */
+export const loadMoreAdminProductsSchema = z.object({
+  filter: z.enum(PRODUCT_STOCK_FILTERS),
+  category: z.uuid().nullable(),
+  q: z.string().max(LIMITS.productSearch.max),
+  page: z.number().int().min(2).max(1000),
+})

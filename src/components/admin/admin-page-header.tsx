@@ -6,14 +6,17 @@ export function AdminPageHeader({
   description,
   actions,
   eyebrow,
+  primaryAction,
 }: {
   title: string
   description?: string
   actions?: ReactNode
   eyebrow?: string
+  /** The page's main action (e.g. "Add"): sits to the right of the title on every screen size. */
+  primaryAction?: ReactNode
 }) {
   return (
-    <header className={styles.pageHeader}>
+    <header className={primaryAction ? `${styles.pageHeader} ${styles.pageHeaderWithPrimary}` : styles.pageHeader}>
       <div className={styles.headerTextCol}>
         {eyebrow && (
           <p className={styles.headerEyebrow}>{eyebrow}</p>
@@ -27,6 +30,7 @@ export function AdminPageHeader({
           </p>
         )}
       </div>
+      {primaryAction && <div className={styles.headerPrimaryAction}>{primaryAction}</div>}
       {actions && (
         <div className={styles.headerActionsRow}>
           {actions}

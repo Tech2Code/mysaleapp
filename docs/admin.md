@@ -18,3 +18,14 @@ Works like Windows lock: **nothing is lost**. Open dialogs, unsaved edits, scrol
 - **Security model:** the server is the lock. While locked, `requireAdmin()` redirects every new page request and `assertAdmin()` refuses every action, so no new data or change can be fetched. Data that was ALREADY in the open page stays in the browser's memory/DOM (that is what makes a lossless lock possible) and could be read with DevTools by someone at the unlocked browser; that is the accepted trade-off. Do not rely on the lock against someone with DevTools access.
 - **A page loaded while locked** (reload or new tab) is the empty lock page: `requireAdmin()` redirects to `/admin?return=<screen>` (path from the `x-kk-path` header set in `proxy.ts`, validated by `safeAdminReturnPath`); the gate remembers the screen in `sessionStorage`, shows its URL in the address bar (`history.replaceState`) and the unlock does a full navigation (`window.location.replace`) to it, because the router only knows `/admin`. State of a page that was reloaded is gone, as with any reload.
 - A server snapshot rendered before a local lock never undoes it (`useAdminPinState`).
+
+## Catalogue: the Products list
+
+- **Admin → Products** opens with the first 24 products; scroll for more. Use the chips (All, Active, Hidden, Featured, Low stock, Sold out), the Category dropdown and the search box (name or slug, every word must match). The numbers on the chips follow the chosen category. Filters live in the URL, so a refresh or the browser Back button keeps them. The technical rules are in `docs/ui-patterns.md` ("Admin Products list").
+
+## Catalogue: bulk CSV import and SEO
+
+- **Admin → Products → Import CSV** (`components/admin/product-import-dialog.tsx`, server action `importProducts` in `features/products/actions.ts`, pure mapping in `features/products/import-csv.ts`). The client parses the file and sends 100 rows per call (max 5000 rows / 5 MB). Required columns: `name, category, price, stock`; optional: `mrp, image_urls, short_description, description, highlights, weight_grams, shipping_class, slug, seo_title, seo_description` (`|` separates several highlights/images). Every row goes through `productSchema` and lands **inactive** (a draft); bad rows are listed with their row number and skipped, never dropped silently.
+- Category must match an existing category name or slug. Duplicate slugs get `-2`, `-3`. Photos must already be in our storage (`productSchema` rule): leave `image_urls` empty and add photos in the product form before activating.
+- SEO is auto-filled when blank: `seoTitle = "<name> | <shop name>"` (max 70, falls back to the name alone), `seoDescription` = the short description or `Buy <name> online in <category> at <shop name>…` (max 160). Shop name always comes from Settings.
+- Naming pattern for a good listing: product type + key attribute + size/count (e.g. `Steel Kadhai 3 L`), one primary category, a unique short description.

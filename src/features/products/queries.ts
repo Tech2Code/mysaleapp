@@ -1,5 +1,6 @@
 import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
+import { fetchAllPages } from "@/lib/paginate-all"
 import { getPublicSupabase } from "@/lib/supabase/public"
 import { demoCategories, demoProducts } from "./demo-data"
 import {
@@ -22,7 +23,7 @@ export const CACHE_TAGS = {
 } as const
 
 /**
- * Public catalogue reads. The catalogue is small (<100 items), so we cache the
+ * Public catalogue reads. The catalogue is a few hundred items (588 live), so we cache the
  * whole active list once and derive everything else from it in memory.
  * The cache is refreshed instantly whenever an admin saves a product.
  */
@@ -36,15 +37,24 @@ export async function getActiveProducts(): Promise<Product[]> {
   const supabase = getPublicSupabase()
   if (!supabase) return demoProducts
 
-  const { data, error } = await supabase
-    .from("products")
-    .select(PRODUCT_SELECT)
-    .eq("is_active", true)
-    .order("created_at", { ascending: false })
-    .returns<ProductRow[]>()
-
-  if (error) throw new Error(`Failed to load products: ${error.message}`)
-  return data.map(mapProduct)
+  // Paged: one request for the whole catalogue is cut at the API's 1000-row cap and is slow/fragile at build time.
+  try {
+    const rows = await fetchAllPages((from, to) =>
+      supabase
+        .from("products")
+        .select(PRODUCT_SELECT)
+        .eq("is_active", true)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to)
+        .returns<ProductRow[]>()
+    )
+    // rows added mid-read shift the offsets: never list a product twice
+    return [...new Map(rows.map((r) => [r.id, r])).values()].map(mapProduct)
+  } catch (e) {
+    // keep the message short: the raw error can carry a whole response body
+    throw new Error(`Failed to load products: ${e instanceof Error ? e.message.slice(0, 300) : "unknown error"}`)
+  }
 }
 
 export async function getCategories(): Promise<Category[]> {
@@ -97,13 +107,22 @@ export async function getRelatedProducts(product: Product, limit = 8): Promise<P
   return [...sameCategory, ...others].slice(0, limit)
 }
 
+/** Paid, non-cancelled orders per category over the last 30 days (migration 0097). Empty if the RPC is missing or fails. */
+async function getCategoryOrderCounts(): Promise<Map<string, number>> {
+  const supabase = getPublicSupabase()
+  if (!supabase) return new Map()
+  const { data, error } = await supabase.rpc("category_order_counts", { p_days: 30 })
+  if (error || !Array.isArray(data)) return new Map()
+  return new Map((data as { category_id: string; orders: number | string }[]).map((r) => [r.category_id, Number(r.orders)]))
+}
+
 /** Only categories that actually contain active products, for navigation. */
-export async function getCategoriesWithCounts(): Promise<(Category & { count: number })[]> {
+export async function getCategoriesWithCounts(): Promise<(Category & { count: number; popularity: number })[]> {
   "use cache"
   cacheLife({ stale: 300, revalidate: 300, expire: 86400 })
   cacheTag(CACHE_TAGS.products, CACHE_TAGS.categories)
 
-  const [categories, products] = await Promise.all([getCategories(), getActiveProducts()])
+  const [categories, products, orderCounts] = await Promise.all([getCategories(), getActiveProducts(), getCategoryOrderCounts()])
   return categories
     .map((c) => {
       const inCategory = products.filter((p) => p.categoryId === c.id)
@@ -113,7 +132,13 @@ export async function getCategoriesWithCounts(): Promise<(Category & { count: nu
         inCategory.find((p) => p.stock > 0 && p.images[0])?.images[0] ??
         inCategory.find((p) => p.images[0])?.images[0] ??
         null
-      return { ...c, imageUrl: cover, count: inCategory.length }
+      // Popularity: verified reviews (each one is a real purchase) weighted by rating, plus featured; sold-out items don't count.
+      const popularity =
+        (orderCounts.get(c.id) ?? 0) * 10 +
+        inCategory
+          .filter((p) => p.stock > 0)
+          .reduce((sum, p) => sum + (p.reviewCount ?? 0) * Math.max(p.ratingAvg ?? 0, 1) + (p.isFeatured ? 2 : 0) + 1, 0)
+      return { ...c, imageUrl: cover, count: inCategory.length, popularity }
     })
     .filter((c) => c.count > 0)
 }

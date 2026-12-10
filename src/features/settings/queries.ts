@@ -166,6 +166,7 @@ export async function listPromoCodes(): Promise<PromoCode[]> {
       .from("promo_codes")
       .select("id, code, description, discount_type, discount_value, min_order_amount, max_discount_amount, max_uses, used_count, is_active, is_public, expires_at, created_at")
       .order("created_at", { ascending: false })
+      .limit(500) // promo codes are few; the cap just keeps the settings page bounded
       .returns<PromoCodeRow[]>(),
   ])
   if (error) throw new Error(error.message)

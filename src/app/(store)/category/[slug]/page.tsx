@@ -64,7 +64,7 @@ async function CategoryContent({ params }: Pick<PageProps<"/category/[slug]">, "
           itemListJsonLd(products, shop, category),
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
-            { name: "Shop", path: "/products" },
+            { name: "Shop all", path: "/products" },
             { name: category.name, path: `/category/${category.slug}` },
           ]),
         ]}

@@ -1,14 +1,15 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CheckIcon, Loader2Icon, PencilIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react"
+import { CheckIcon, LayoutGridIcon, ListIcon, Loader2Icon, PencilIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useLayoutEffect, useState, useTransition } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
-import { TextAreaField, TextField } from "@/components/form"
+import { SearchField, TextAreaField, TextField } from "@/components/form"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
+import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import {
   Dialog,
   DialogBody,
@@ -170,6 +171,10 @@ export function CategoryManager({ categories }: { categories: Row[] }) {
   const nextSort = categories.reduce((m, c) => Math.max(m, c.sort), 0) + 1
 
   const [toDelete, setToDelete] = useState<Row | null>(null)
+  const [query, setQuery] = useState("")
+  const [view, setView] = useState<"list" | "tiles">("list")
+  const needle = query.trim().toLowerCase()
+  const filtered = needle ? categories.filter((c) => c.name.toLowerCase().includes(needle) || c.slug.toLowerCase().includes(needle)) : categories
 
   useLayoutEffect(() => {
     return () => {
@@ -197,6 +202,19 @@ export function CategoryManager({ categories }: { categories: Row[] }) {
   return (
     <>
       <div className={styles.topActionRow}>
+        {categories.length > 0 && (
+          <div className={styles.categorySearchWrap}>
+            <SearchField
+              label="Search categories"
+              fieldSize="md"
+              placeholder="Search by name or slug…"
+              value={query}
+              maxLength={LIMITS.search.max}
+              onChange={(e) => setQuery(e.target.value)}
+              onClear={query ? () => setQuery("") : undefined}
+            />
+          </div>
+        )}
         <Button
           size="sm"
           className={styles.addCategoryBtn}
@@ -209,45 +227,85 @@ export function CategoryManager({ categories }: { categories: Row[] }) {
         </Button>
       </div>
 
-      <ul className={`adminCard ${styles.categoryList}`}>
-        {categories.length === 0 && <li className={styles.categoryEmpty}>No categories yet.</li>}
-        {categories.map((c) => (
-          <li key={c.id} className={styles.categoryItem}>
-            <span className={styles.categoryAvatar}>
-              {c.name.charAt(0)}
-            </span>
-            <div className={styles.categoryInfo}>
-              <p className={styles.categoryName}>{c.name}</p>
-              <p className={styles.categoryMeta}>
-                /category/{c.slug} · {c.productCount} product{c.productCount === 1 ? "" : "s"} · order {c.sort}
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Edit ${c.name}`}
-              onClick={() => {
-                setEditing(c)
-                setOpen(true)
-              }}
-            >
-              <PencilIcon />
+      {categories.length > 0 && (
+        <div className={styles.categoryResultsRow}>
+          <p className={styles.categoryCount} aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? "category" : "categories"}
+          </p>
+          <SegmentedTabs
+            layout="inline"
+            size="sm"
+            ariaLabel="View format"
+            value={view}
+            onChange={(v) => setView(v === "tiles" ? "tiles" : "list")}
+            items={[
+              { value: "list", label: "List", icon: ListIcon, ariaLabel: "List view" },
+              { value: "tiles", label: "Tiles", icon: LayoutGridIcon, ariaLabel: "Tile view" },
+            ]}
+          />
+        </div>
+      )}
+
+      <div>
+        {categories.length === 0 ? (
+          <p className={`adminCard ${styles.categoryEmpty}`}>No categories yet.</p>
+        ) : filtered.length === 0 ? (
+          <div className={`adminCard ${styles.categoryEmpty}`}>
+            <p>No category matches “{query.trim()}”.</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => setQuery("")}>
+              Clear search
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Delete ${c.name}`}
-              className={styles.deleteBtn}
-              disabled={deletingId === c.id}
-              onClick={() => setToDelete(c)}
-            >
-              {deletingId === c.id ? <Loader2Icon className={styles.spinIcon} /> : <Trash2Icon />}
-            </Button>
-          </li>
-        ))}
-      </ul>
+          </div>
+        ) : (
+          <ul className={`${styles.categoryGrid} ${view === "list" ? styles.categoryListMode : ""}`}>
+            {filtered.map((c) => (
+              <li key={c.id} className={`adminCard ${styles.categoryCard}`}>
+                <div className={styles.categoryHead}>
+                  <span className={styles.categoryAvatar} aria-hidden="true">
+                    {c.name.charAt(0)}
+                  </span>
+                  <div className={styles.categoryInfo}>
+                    <p className={styles.categoryName}>{c.name}</p>
+                    <p className={styles.categoryMeta}>/category/{c.slug}</p>
+                  </div>
+                </div>
+                <div className={styles.categoryStats}>
+                  <span className={styles.categoryStat}>
+                    {c.productCount} product{c.productCount === 1 ? "" : "s"}
+                  </span>
+                  <span className={styles.categoryStat}>Order {c.sort}</span>
+                </div>
+                <div className={styles.categoryActions}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label={`Edit ${c.name}`}
+                    className={styles.categoryActionBtn}
+                    onClick={() => {
+                      setEditing(c)
+                      setOpen(true)
+                    }}
+                  >
+                    <PencilIcon className={styles.iconSm} /> <span className={styles.categoryActionLabel}>Edit</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label={`Delete ${c.name}`}
+                    className={`${styles.categoryActionBtn} ${styles.deleteBtn}`}
+                    disabled={deletingId === c.id}
+                    onClick={() => setToDelete(c)}
+                  >
+                    {deletingId === c.id ? <Loader2Icon className={styles.spinIcon} /> : <Trash2Icon className={styles.iconSm} />} <span className={styles.categoryActionLabel}>Delete</span>
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <ConfirmDialog
         open={toDelete !== null}

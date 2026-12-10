@@ -1,6 +1,6 @@
 /* Section: Shared Storefront Page Body & Views */
 .pageBodyContainer, .checkoutBodyContainer, .heroBackdropSection .orderPlacedContainer, .heroBackdropSection .loginContainer, .aboutContainer, .contactContainer { margin: 0 auto; width: 100%; max-width: 1280px; }
-.pageBodyContainer { padding: 16px 16px 0 16px; }
+.pageBodyContainer { padding: 8px 16px 0 16px; }
 .checkoutDesktopHeader { display: none; }
 .checkoutBodyContainer { padding: 0; }
 .emptyCollectionBox { border-radius: var(--radiusCard); border: 1px dashed var(--border); background-color: var(--card); padding: 56px 16px; text-align: center; color: var(--muted-foreground); margin: 0; }
@@ -71,7 +71,7 @@
 .wishlistGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 32px; }
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {
-  .pageBodyContainer { padding: 24px 24px 0 24px; }
+  .pageBodyContainer { padding: 4px 24px 0 24px; }
   .emptyCollectionBox { padding: 80px 24px; }
   .heroBackdropSection .orderPlacedContainer { padding: 48px 24px 32px 24px; }
   .heroBackdropSection .loginContainer { padding: 40px 24px; }
@@ -94,7 +94,7 @@
   .checkoutBodyContainer { padding: 24px 24px 0 24px; }
 }
 @media (min-width: 1024px) {
-  .pageBodyContainer { padding: 24px 32px 0 32px; }
+  .pageBodyContainer { padding: 4px 32px 0 32px; }
   .checkoutBodyContainer { padding: 24px 32px 0 32px; }
   .heroBackdropSection .orderPlacedContainer { padding: 56px 32px 32px 32px; }
   .heroBackdropSection .loginContainer { padding: 32px; }

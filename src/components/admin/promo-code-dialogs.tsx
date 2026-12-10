@@ -202,7 +202,7 @@ export function PromoFormDialog({ promo, open, onOpenChange, today }: FormDialog
               label="Short offer description (optional)"
               fieldSize="md"
               maxLength={140}
-              placeholder="e.g. Festive special — 10% off on handmade gifts"
+              placeholder="e.g. Festive special — 10% off on home & kitchen"
               hint="Shown to the customer with the offer at checkout"
               error={errors.description?.message}
               {...form.register("description")}

@@ -29,6 +29,12 @@ export function safeNextPath(next: string | null | undefined, fallback = "/"): s
   return next
 }
 
+/** `/login` link that returns the visitor to the page they are on (path + query); plain `/login` from home or an unsafe path. */
+export function loginHref(pathname: string | null, search = ""): string {
+  const next = pathname ? safeNextPath(`${pathname}${search ? `?${search.replace(/^\?/, "")}` : ""}`, "/") : "/"
+  return next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`
+}
+
 /**
  * Render-side guard for external links (`trackingUrl`, social links): allows only `http:` and `https:`
  * so an unexpected `javascript:` or `data:` string in stored data can never become an executable `<a href>`.

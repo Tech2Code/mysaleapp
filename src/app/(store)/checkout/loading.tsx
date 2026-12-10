@@ -4,7 +4,7 @@ import { CheckoutPageView } from "@/components/store/page-views"
 export default function Loading() {
   return (
     <Skeletonize>
-      <CheckoutPageView products={[]} preview />
+      <CheckoutPageView preview />
     </Skeletonize>
   )
 }

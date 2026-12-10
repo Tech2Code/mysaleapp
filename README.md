@@ -31,7 +31,7 @@ Open http://localhost:3000. Without Supabase keys the app runs in **demo mode**:
    - `CRON_SECRET`: a long random string for the keep-alive cron endpoint
    - `RATE_LIMIT_SALT`: a long random string used to hash IPs for rate limiting
    - `COOKIE_SECRET`: a long random string (different from the others) that signs the admin PIN-unlock and password-reset cookies. Changing it signs admins out of the PIN lock
-3. Apply the database migrations (`supabase/migrations/0001_init.sql` through `0096_payment_reference_changes.sql`) using the CLI below, and optionally run `supabase/seed.sql` for sample products.
+3. Apply the database migrations (`supabase/migrations/0001_init.sql` through `0097_category_order_counts.sql`) using the CLI below, and optionally run `supabase/seed.sql` for sample products.
 4. Restart `npm run dev`.
 
 ### Apply database changes from the terminal (no copy-paste)
@@ -80,7 +80,7 @@ You can send forgot-password, reset-password, password-changed security alerts, 
    - Authorised redirect URI: `https://<your-project>.supabase.co/auth/v1/callback`
 2. Supabase → **Authentication → Providers → Google**: paste the Client ID and Client secret, then enable it.
 3. Supabase → **Authentication → URL Configuration**:
-   - Site URL: your live URL (e.g. `https://kalakriti.vercel.app`)
+   - Site URL: your live URL (e.g. `https://bixibay.vercel.app`)
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback`
 
 ## 3. Deploy to Vercel (free)
@@ -165,7 +165,7 @@ src/
   components/
     ui/               Base UI primitives (Button, Checkbox, Dialog, Sheet, Select, DropdownMenu, Tabs, Table, Sonner…) + ui.module.css
     form/             Shared form inputs (TextField, TextAreaField, SelectField, FormSelectField, SearchField, SwitchField, CheckboxField, DateField) + form.module.css
-    store/            Storefront views & components (Header, Hero, ProductBrowser with 12-per-page Pagination, Cart, Checkout, OrderPlaced, Reviews…) + *.module.css
+    store/            Storefront views & components (Header, Hero, ProductBrowser + category PagedProductGrid (12-per-page Pagination + scroll-loading), Cart, Checkout, OrderPlaced, Reviews…) + *.module.css
     admin/            Admin panel views (Dashboard, Orders, Products, Categories, Settings, Account, Launch) + admin-*.module.css
     account/          Customer account views (MyOrders, ProfileForm, AddressBook, AccountNav) + account.module.css
     shared/           Shared components (Pagination, Skeletonize, BusyOverlay, ConfirmDialog, InvoiceDocument, ScrollReset…) + shared.module.css & pagination.module.css
@@ -173,7 +173,7 @@ src/
   store/              Client state (cart, wishlist, auth) with Zustand
   styles/             Independent Light & Dark CSS variable theme files (`theme-store.css`, `theme-admin.css`)
   config/site.ts      Deployment constants only (site URL, locale). Shop details live in Admin → Settings
-supabase/             SQL migrations (0001..0096) + seed
+supabase/             SQL migrations (0001..0097) + seed
 public/sw.js          Service worker (offline support)
 ```
 
@@ -187,7 +187,7 @@ public/sw.js          Service worker (offline support)
 | `npm run build` | Production build (also type-checks) |
 | `npm run start` | Run the production build |
 | `npm run lint` | ESLint |
-| `npm test` | Run the Vitest unit test suite (54 test files, 1095 tests) |
+| `npm test` | Run the Vitest unit test suite (59 test files, 1139 tests) |
 | `npm run db:dry` | Dry-run pending Supabase migrations against the linked remote project |
 | `npm run db:push` | Push pending Supabase migrations to the linked remote project |
 

@@ -17,7 +17,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
 import type { Profile } from "@/features/account/schema"
 import type { Address } from "@/features/addresses/types"
-import type { Category, ProductCardData, ProductListItem } from "@/features/products/types"
+import type { Category, ProductListItem } from "@/features/products/types"
 import { gstActive } from "@/features/settings/tax"
 import type { StoreSettings } from "@/features/settings/types"
 import { safeExternalUrl } from "@/lib/safe-redirect"
@@ -35,25 +35,23 @@ function Body({ children }: { children: ReactNode }) {
   return <div className={styles.pageBodyContainer}>{children}</div>
 }
 
-export function CartPageView({ products, preview }: { products: LiveProduct[]; preview?: boolean }) {
+export function CartPageView({ picks, preview }: { picks: LiveProduct[]; preview?: boolean }) {
   return (
     <>
       <PageHeader title="Your cart" compact />
       <Body>
-        <CartView products={products} preview={preview} />
+        <CartView picks={picks} preview={preview} />
       </Body>
     </>
   )
 }
 
 export function CheckoutPageView({
-  products,
   initialAddresses,
   initialProfile,
   initialUserId = null,
   preview,
 }: {
-  products: LiveProduct[]
   initialAddresses?: Address[]
   initialProfile?: Profile | null
   initialUserId?: string | null
@@ -69,7 +67,6 @@ export function CheckoutPageView({
       </div>
       <div className={styles.checkoutBodyContainer}>
         <CheckoutForm
-          products={products}
           initialAddresses={initialAddresses}
           initialProfile={initialProfile}
           initialUserId={initialUserId}
@@ -80,12 +77,12 @@ export function CheckoutPageView({
   )
 }
 
-export function WishlistPageView({ products, preview }: { products: ProductCardData[]; preview?: boolean }) {
+export function WishlistPageView({ preview }: { preview?: boolean }) {
   return (
     <>
       <PageHeader title="Your wishlist" breadcrumbs={[{ name: "Home", href: "/" }, { name: "Wishlist" }]} />
       <Body>
-        <WishlistView products={products} preview={preview} />
+        <WishlistView preview={preview} />
       </Body>
     </>
   )

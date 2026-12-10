@@ -105,6 +105,7 @@ export const LIMITS = {
   /** Search boxes: storefront product search, admin order search (letters, digits, space, hyphen). */
   search: { max: 80 },
   orderSearch: { max: 40 },
+  productSearch: { max: 64 },
   orderLines: { max: 30 },
   returnLines: { max: 50 },
 } as const

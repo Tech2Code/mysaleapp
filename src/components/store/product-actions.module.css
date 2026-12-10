@@ -42,6 +42,9 @@
 .stepperAndCartGrid .stepperControl { height: var(--controlHXl); width: 100%; justify-content: space-between; }
 .stepperAndCartGrid .mobileWishlistBtn { width: var(--controlHXl); height: var(--controlHXl); flex-shrink: 0; }
 .stepperAndCartGrid .desktopAddToCartBtn { display: none; height: 52px; min-width: 0; border-radius: var(--radiusControl); padding-left: 16px; padding-right: 16px; font-size: 15px; }
+/* Add to cart = soft brand tint (secondary action) so it never reads as the neutral quantity box or the solid Buy now */
+.stepperAndCartGrid .desktopAddToCartBtn, .mobileBuyBar .mobileCartBtn { border-color: color-mix(in oklab, var(--primary) 45%, transparent); background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); color: var(--primary); box-shadow: none; }
+.stepperAndCartGrid .desktopAddToCartBtn:hover:not(:disabled), .mobileBuyBar .mobileCartBtn:hover:not(:disabled) { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 16%, var(--card)); color: var(--primary); }
 .addToCartAdded { border-color: var(--tone-success-border) !important; background-color: var(--tone-success-bg-soft) !important; color: var(--tone-success-fg-strong) !important; }
 @media (prefers-reduced-motion: no-preference) {
   .addToCartAdded { animation: addToCartSquash 420ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); }
@@ -268,8 +271,10 @@
 @media (min-width: 640px) {
   .actionsStack { gap: 16px; }
   .actionsStack .stepperAndCartGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .stepperAndCartGrid .stepperControl { height: 52px; border-radius: var(--radiusControl); border: 1px solid var(--input); }
-  .stepperAndCartGrid .stepperControl button { border-radius: calc(var(--radiusControl) - 2px); }
+  .actionsStack .stepperAndCartGrid .stepperControl { height: 52px; border-radius: var(--radiusControl); border: 1px solid var(--input); background-color: var(--card); box-shadow: var(--store-elevation-sm); padding: 0 6px; }
+  .actionsStack .stepperAndCartGrid .stepperControl button { width: 40px; height: 40px; border-radius: 9999px; background-color: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--primary); }
+  .actionsStack .stepperAndCartGrid .stepperControl button:hover:not(:disabled) { background-color: color-mix(in oklab, var(--primary) 20%, transparent); }
+  .actionsStack .stepperAndCartGrid .stepperControl button:disabled { background-color: var(--muted); color: var(--muted-foreground); }
   .stepperAndCartGrid .mobileWishlistBtn { display: none; }
   .stepperAndCartGrid .desktopAddToCartBtn { display: inline-flex; font-size: 16px; }
   .actionsStack .desktopBuyNowRow { display: flex; gap: 12px; }

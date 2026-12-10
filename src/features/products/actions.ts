@@ -7,10 +7,14 @@ import { logAdminAction } from "@/features/security/audit"
 import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { changedColumns } from "@/lib/changed-columns"
+import { getStoreSettings } from "@/features/settings/queries"
 import { getServerSupabase } from "@/lib/supabase/server"
+import { normalizeAdminProductFilters } from "./admin-filters"
+import { listAdminProducts } from "./admin-queries"
+import { IMPORT_BATCH_SIZE, recordToInput } from "./import-csv"
 import { CACHE_TAGS } from "./queries"
-import { categorySchema, productReviewSchema, productSchema, stockAlertSchema, type ProductValues } from "./schema"
-import type { ProductReview } from "./types"
+import { categorySchema, loadMoreAdminProductsSchema, productReviewSchema, productSchema, stockAlertSchema, type ProductValues } from "./schema"
+import type { AdminProductRow, ProductReview } from "./types"
 
 function toRow(p: ProductValues) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- stock is applied separately, as a delta
@@ -232,6 +236,70 @@ export async function saveProduct(
   })
   refreshCatalogue()
   return { ok: true, data: { id: data.id, stock } }
+}
+
+/** One failed CSV row: `row` is the 1-based data row (header excluded). */
+export type ImportRowError = { row: number; message: string }
+
+/**
+ * Bulk CSV import. The client parses the file and sends <= IMPORT_BATCH_SIZE rows per call.
+ * Every row is validated with `productSchema`; valid rows are inserted INACTIVE (drafts), invalid rows are
+ * reported back, never silently dropped. Images must already be in our storage (productSchema rule).
+ */
+export async function importProducts(
+  rows: unknown,
+  startRow: number
+): Promise<ActionResult<{ created: number; errors: ImportRowError[] }>> {
+  const auth = await assertAdmin()
+  if (!auth.ok) return fail(auth.error)
+  const parsedRows = z.array(z.record(z.string(), z.string().max(6000))).min(1).max(IMPORT_BATCH_SIZE).safeParse(rows)
+  if (!parsedRows.success || !Number.isInteger(startRow) || startRow < 1) return fail("Invalid import batch")
+
+  const supabase = await getServerSupabase()
+  const [{ data: categories }, shop] = await Promise.all([
+    supabase.from("categories").select("id, name, slug").returns<{ id: string; name: string; slug: string }[]>(),
+    getStoreSettings(),
+  ])
+
+  // Slugs already used by products: exact matches first, then -2..-50 variants for the ones that clash.
+  const bases = parsedRows.data.map((r) => (r.slug || r.name || "").toLowerCase())
+  const taken = new Set<string>()
+  const { data: clash } = await supabase.from("products").select("slug").in("slug", bases.filter(Boolean)).returns<{ slug: string }[]>()
+  for (const c of clash ?? []) taken.add(c.slug)
+  if (taken.size > 0) {
+    const variants = [...taken].flatMap((b) => Array.from({ length: 49 }, (_, i) => `${b}-${i + 2}`))
+    const { data: more } = await supabase.from("products").select("slug").in("slug", variants).returns<{ slug: string }[]>()
+    for (const m of more ?? []) taken.add(m.slug)
+  }
+
+  const errors: ImportRowError[] = []
+  const toInsert: ReturnType<typeof toRowWithStock>[] = []
+  parsedRows.data.forEach((rec, i) => {
+    const row = startRow + i
+    const mapped = recordToInput(rec, { categories: categories ?? [], shopName: shop.shopName, takenSlugs: taken })
+    if (!mapped.ok) return void errors.push({ row, message: mapped.error })
+    const checked = productSchema.safeParse(mapped.input)
+    if (!checked.success) {
+      const fe = z.flattenError(checked.error).fieldErrors as Record<string, string[] | undefined>
+      const [field, msgs] = Object.entries(fe)[0] ?? ["row", ["is invalid"]]
+      return void errors.push({ row, message: `${field}: ${msgs?.[0] ?? "is invalid"}` })
+    }
+    toInsert.push(toRowWithStock({ ...checked.data, isActive: false, isFeatured: false }))
+  })
+
+  if (toInsert.length > 0) {
+    const { error } = await supabase.from("products").insert(toInsert)
+    if (error) return fail(friendlyDbError(error.message, error.code))
+    await logAdminAction(supabase, {
+      actorId: auth.user.id,
+      action: "product.import",
+      targetType: "product",
+      targetId: null,
+      metadata: { created: toInsert.length, skipped: errors.length },
+    })
+    refreshCatalogue()
+  }
+  return { ok: true, data: { created: toInsert.length, errors } }
 }
 
 export async function deleteProduct(id: string): Promise<ActionResult> {
@@ -661,4 +729,19 @@ export async function deleteStockAlert(alertId: string): Promise<ActionResult> {
   })
   revalidatePath("/admin/products")
   return { ok: true }
+}
+
+/** Next page of the admin Products list (infinite scroll). Same filters and rules as the first page, which the server page renders. */
+export async function loadMoreAdminProducts(input: z.input<typeof loadMoreAdminProductsSchema>): Promise<ActionResult<{ products: AdminProductRow[]; total: number }>> {
+  const auth = await assertAdmin()
+  if (!auth.ok) return fail(auth.error)
+  const parsed = loadMoreAdminProductsSchema.safeParse(input)
+  if (!parsed.success) return fail("Could not load more products.")
+  try {
+    const { page, ...raw } = parsed.data
+    const { products, total } = await listAdminProducts(normalizeAdminProductFilters(raw), page)
+    return { ok: true, data: { products, total } }
+  } catch {
+    return fail("Could not load more products. Please try again.")
+  }
 }

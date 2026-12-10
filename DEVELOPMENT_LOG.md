@@ -1795,3 +1795,57 @@ Chronological log of all features, UI redesigns, bug fixes, root-cause analyses,
   - `src/components/admin/brand-preview.tsx`
   - `next.config.ts`, `package.json`, `package-lock.json`
   - `CLAUDE.md`, `README.md`, `DEVELOPMENT_LOG.md`
+
+## 2026-12-10 BixiBay rebrand + catalogue (IST)
+- **User request**: new domain/brand BixiBay as a general store (home, kitchen, gifts, lifestyle…), 20-30 categories with SEO, bulk product listing.
+- **Root cause / need**: copy and defaults were handmade-only (Kalakriti); no way to add thousands of products.
+- **Fix**: defaults + live Settings (shop name, tagline, description, badge, highlight, keywords) rewritten for a general store; 19 new categories (24 total, with SEO descriptions and review aspects) created in the live DB; two test products set inactive; CSV bulk importer (`import-csv.ts`, `importProducts`, `ProductImportDialog`, `FileField`) lands rows as inactive drafts with auto slug/SEO. README example URL now `bixibay.vercel.app`.
+- **Verified**: tsc, tests (55 files / 1106), browser import on desktop + mobile with AUDIT TEST rows (dedupe slug, bad category/price reported), test rows deleted, real stock unchanged.
+- **Files**: `src/features/products/{import-csv.ts,import-csv.test.ts,actions.ts}`, `src/components/admin/{product-import-dialog.tsx,product-import-dialog.module.css,products-view.tsx}`, `src/components/form/{file-field.tsx,form.module.css,index.ts}`, `src/features/settings/defaults.ts`, `src/components/admin/{store-settings-form.tsx,promo-code-dialogs.tsx,theme-settings-section.tsx}`, `docs/admin.md`, `CLAUDE.md`, `README.md`, `DEVELOPMENT_LOG.md`
+
+### 2026-12-10 07:01 IST — Admin Products: server-side paging, filters and counts (no more all-at-once load)
+
+- **User Prompt**: `"admin ke side jo products page h usme open karte hi saare products ek saath dikhte h ... page unresponsive ho jata h ... deep audit bhi karo"` then `"pehle 1-5 karo verify karo, then baad me baaki bhi kar dena"`
+- **Problem / Root Cause**:
+  - `listAllProducts()` did an unbounded `select *` and `ProductsView` rendered every row, filtering/searching in the browser (590 products in the live DB; PostgREST also cuts any single response at `max_rows = 1000`).
+  - Storefront `getActiveProducts()` read the whole catalogue in ONE request: it is also capped at 1000 rows, and with 590 products it made `next build` fail at static generation ("Failed to load products").
+  - Table has its own scroll box, so an infinite-scroll sentinel placed outside it kept the page loading every page by itself.
+- **Solution / Changes Made**:
+  - Admin list = Orders pattern: server renders page 1 (24 rows, slim columns) from URL filters (`filter`, `category`, `q`), `loadMoreAdminProducts` serves later pages, `ProductsInfiniteList` appends on scroll (sentinel inside the table scroll box, observer rooted on it). Chip counts come from six head-only count queries, category dropdown + debounced search go through `useFilterNavigation`; `revealTop()` on filter change; header actions wrap on phones (was 423px wide at 360px).
+  - `fetchAllPages` (200 rows per request) now feeds `getActiveProducts`; the build passes again.
+  - No migration needed. Tests: `admin-filters.test.ts`, `paginate-all.test.ts` (suite 58 files / 1130 tests).
+- **Verified**: tsc, lint, tests, `npm run build` (1256 pages); real admin session in Chrome: 24 rows on open, scroll loads more with no duplicates, idle never runs away, chips/category/search/symbols/no-match/reset, tiles, 360px no horizontal overflow, no console errors.
+- **Files Modified**:
+  - `src/features/products/{admin-filters.ts,admin-filters.test.ts,admin-queries.ts,actions.ts,schema.ts,types.ts,placeholders.ts,queries.ts}`, `src/lib/{paginate-all.ts,paginate-all.test.ts}`, `src/lib/validation/limits.ts`
+  - `src/components/admin/{products-view.tsx,products-infinite-list.tsx,admin-views.module.css}`, `src/app/admin/(panel)/products/(list)/{page,loading}.tsx`
+
+### 2026-12-10 07:54 IST — Products list without scroll-in-scroll; cart/checkout/wishlist stop carrying the whole catalogue
+
+- **User Prompt**: `"baaki tasks 6-8 bhi kar do"` and `"Runaway loading: table ka apna scroll box, dikkat hi na aae, iske liye product page ko table se hata ke koi aur approach ... best and ui ux better ho?"`
+- **Problem / Root Cause**:
+  - `admin.css` gives every admin table a `max-height: min(70vh, 720px)` scroll box: the Products list scrolled inside the page (two scrollbars) and its infinite-scroll sentinel sat outside the box.
+  - `(store)/layout.tsx` serialised the whole catalogue (588 products) into every store page for the cart drawer; cart, checkout (full `images[]`) and wishlist pages did the same.
+  - `listPromoCodes` had no limit.
+- **Solution / Changes Made**:
+  - Products table now scrolls with the page (box removed for this table, card `overflow: clip`, header sticky under the admin top bar; phones scroll sideways); sentinel back in the footer; docs say how to re-check it.
+  - `getLiveProducts(ids)` (public Server Action, from the cached catalogue) + `useLiveProducts` hook; `useLiveCart()` / `WishlistView` fetch only their saved ids; layout, cart, checkout and wishlist pages no longer load or pass the catalogue (cart keeps 4 server-picked `picks` for the empty state). `LiveProduct` type + `toLiveProduct` moved to `features/products/types.ts`.
+  - `listPromoCodes` `.limit(500)`. Docs: `docs/ui-patterns.md`, `docs/admin.md`, `CLAUDE.md`, README test counts (59 files / 1138 tests).
+- **Verified**: tsc, lint, tests; admin list in Chrome (no inner scroll box, idle stays 24 rows, page scroll loads more, header pinned at 56px, filter resets to 24, 360px table scrolls sideways). NOT yet browser-verified: cart / checkout / wishlist (dev server served stale server modules; `npm run build` is blocked by the unrelated in-progress `paged-product-grid.tsx`, see hand-off).
+- **Files Modified**:
+  - `src/features/products/{live-actions.ts,live-actions.test.ts,types.ts}`, `src/hooks/use-live-products.ts`, `src/features/settings/queries.ts`
+  - `src/components/store/{live-cart.ts,cart-drawer.tsx,cart-view.tsx,checkout-form.tsx,wishlist-view.tsx,page-views.tsx}`, `src/app/(store)/{layout.tsx,cart/*,checkout/*,wishlist/*}`
+  - `src/components/admin/{products-infinite-list.tsx,admin-views.module.css}`
+  - `docs/ui-patterns.md`, `docs/admin.md`, `CLAUDE.md`, `README.md`, `DEVELOPMENT_LOG.md`
+
+### 2026-12-10 IST - Admin Products: table replaced by a grid list
+- **User Prompt**: "product page pe table format hata ke list format me kar sakte h kaya, ya koi or best approch apply karo"
+- **Root cause**: the shared admin table container is a scroll box; any table there can scroll inside the page and strand the infinite-scroll sentinel.
+- **Fix**: `ProductsInfiniteList` renders ARIA-table CSS-grid rows (`.productList`/`.productRow`) instead of `<Table>`; columns follow list width via `@container products`; phones show name + meta line. Table CSS overrides removed. `docs/ui-patterns.md` updated.
+- **Files**: `src/components/admin/products-infinite-list.tsx`, `src/components/admin/admin-views.module.css`, `docs/ui-patterns.md`.
+- **Verified**: tsc, lint, tests (59 files / 1139); Chrome 1280px (24 idle rows, no inner scroll box, page scroll loads more, header pinned at 56px, filter reset 24) and 360px (no overflow, 24 rows).
+
+### 2026-12-10 IST - Deep audit of the product-list scaling work
+- **User Prompt**: "cart checkout wishlist 360px check ... deep audit ... precommit ... commit push"
+- **Findings fixed**: bad/stale saved id no longer fails the whole live lookup (client filters uuids, max 200, retries only network errors); cart drawer refetches only when it opens; "Load more" keeps focus (disabled instead of unmounted); a toggle patches rows in place instead of resetting the loaded pages, in-flight loads for a reset list are ignored; PGRST103 past the last page returns an empty page (no loop); `fetchAllPages` throws instead of truncating and `getActiveProducts` dedupes by id; ARIA `aria-rowcount`/`aria-rowindex` on the products list; stale "<100 items" comment. Regression test for the page guard.
+- **Deferred**: chip counts ignore the search text; 10 queries per `router.refresh()`; no rate limit on public `getLiveProducts` (needs a new `check_rate_limit` scope migration).
+- **Verified**: 360px /cart /checkout /wishlist no overflow; admin list toggle keeps 48 loaded rows; tsc, lint, tests (59 files / 1139).

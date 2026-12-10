@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { ArrowRightIcon, ShoppingBagIcon, SparklesIcon, Trash2Icon, TruckIcon } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import * as m from "motion/react-m"
@@ -11,7 +12,7 @@ import { formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { cartCount, cartLineKey, cartSubtotal, MAX_QTY_PER_ITEM, useCart, type CartItem } from "@/store/cart"
 import styles from "./cart.module.css"
-import { useLiveCart, type LiveProduct } from "./live-cart"
+import { useLiveCart } from "./live-cart"
 import { ProductImage } from "./product-image"
 import { QuantityStepper } from "./quantity-stepper"
 import { useStoreSettings } from "./store-settings-provider"
@@ -142,7 +143,7 @@ function DrawerItem({
  * The slide-in cart. A side panel on larger screens, a bottom sheet on phones.
  * It opens whenever something is added and highlights that item.
  */
-export function CartDrawer({ products }: { products?: LiveProduct[] }) {
+export function CartDrawer() {
   const items = useCart((s) => s.items)
   const isOpen = useCart((s) => s.isOpen)
   const lastAddedId = useCart((s) => s.lastAddedId)
@@ -150,8 +151,16 @@ export function CartDrawer({ products }: { products?: LiveProduct[] }) {
   const setQuantity = useCart((s) => s.setQuantity)
   const remove = useCart((s) => s.remove)
   const isPhone = useMediaQuery("(max-width: 639px)")
-  const hasLiveCatalogue = Boolean(products && products.length > 0)
-  const live = useLiveCart(products ?? [])
+  // re-check prices and stock every time the drawer opens
+  const [opens, setOpens] = useState(0)
+  const [wasOpen, setWasOpen] = useState(false)
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen)
+    if (isOpen) setOpens((n) => n + 1)
+  }
+  const live = useLiveCart({ refreshKey: opens })
+  // until the live answer arrives (or if it cannot), show the saved lines as they are: checkout re-checks everything
+  const hasLiveCatalogue = live.status === "ready"
   const displayLines = hasLiveCatalogue ? live.lines : items.map((item) => ({ ...item, available: true }))
   const subtotal = hasLiveCatalogue ? live.subtotal : cartSubtotal(items)
   const count = hasLiveCatalogue ? live.count : cartCount(items)

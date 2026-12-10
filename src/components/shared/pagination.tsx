@@ -23,6 +23,8 @@ function buildPageItems(current: number, total: number): PageItem[] {
 
 export interface PaginationProps {
   page: number
+  /** First page of the run on screen (scroll-loading appends pages); defaults to `page`. */
+  firstPage?: number
   totalPages: number
   totalItems: number
   pageSize: number
@@ -33,6 +35,7 @@ export interface PaginationProps {
 
 export function Pagination({
   page,
+  firstPage,
   totalPages,
   totalItems,
   pageSize,
@@ -44,7 +47,7 @@ export function Pagination({
 
   const safeTotalPages = Math.max(1, totalPages)
   const currentPage = Math.min(Math.max(1, page), safeTotalPages)
-  const from = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1
+  const from = totalItems === 0 ? 0 : (Math.min(firstPage ?? currentPage, currentPage) - 1) * pageSize + 1
   const to = Math.min(totalItems, currentPage * pageSize)
   const pageItems = buildPageItems(currentPage, safeTotalPages)
   const noun = totalItems === 1 ? itemName.singular : itemName.plural

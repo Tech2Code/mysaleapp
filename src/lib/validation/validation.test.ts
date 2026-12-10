@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { profileSchema } from "@/features/account/schema"
 import { createPromoCodeSchema } from "@/features/settings/schema"
-import { safeExternalUrl, safeNextPath } from "@/lib/safe-redirect"
+import { loginHref, safeExternalUrl, safeNextPath } from "@/lib/safe-redirect"
 import { toNumberOrUndefined } from "@/lib/zod-helpers"
 import { FIELD_KINDS, PATTERNS, addDays, todayIST, v } from "./index"
 
@@ -219,6 +219,14 @@ describe("urls, dates, quantities", () => {
   it("toNumberOrUndefined treats whitespace-only strings as undefined", () => {
     expect(toNumberOrUndefined("   ")).toBeUndefined()
     expect(toNumberOrUndefined("0")).toBe(0)
+  })
+  it("loginHref returns to the current page, keeps the query, never loops", () => {
+    expect(loginHref(null)).toBe("/login")
+    expect(loginHref("/")).toBe("/login")
+    expect(loginHref("/login", "next=/x")).toBe("/login")
+    expect(loginHref("/wishlist")).toBe("/login?next=%2Fwishlist")
+    expect(loginHref("/products", "?q=diya&page=2")).toBe(`/login?next=${encodeURIComponent("/products?q=diya&page=2")}`)
+    expect(loginHref("//evil.com")).toBe("/login")
   })
   it("safeNextPath and safeExternalUrl block loops and unsafe schemes", () => {
     expect(safeNextPath("/login")).toBe("/")

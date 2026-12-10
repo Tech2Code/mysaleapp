@@ -110,7 +110,7 @@ export function ThemeSettingsSection({
                 >
                   {brandInitial}
                 </span>
-                <span>{shopName || "Kalakriti"}</span>
+                <span>{shopName || "BixiBay"}</span>
               </span>
               <span
                 className={styles.miniPillBadge}

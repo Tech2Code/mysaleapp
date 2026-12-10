@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeletonize } from "@/components/shared/skeletonize"
 import { placeholderCards } from "@/features/products/placeholders"
+import { useLiveProducts } from "@/hooks/use-live-products"
 import { isBackInStock } from "@/features/products/types"
 import { useMounted } from "@/hooks/use-mounted"
 import { formatPrice } from "@/lib/format"
@@ -39,9 +40,11 @@ function writeSeenOosIds(ids: string[]) {
 }
 
 /** `preview`: render placeholder cards as-is; loading.tsx wraps it in <Skeletonize>. Before hydration it wraps itself. */
-export function WishlistView({ products, preview = false }: { products: ProductCardData[]; preview?: boolean }) {
+export function WishlistView({ preview = false }: { preview?: boolean }) {
   const mounted = useMounted()
   const ids = useWishlist((s) => s.ids)
+  // the saved products are fetched by id (no page carries the whole catalogue)
+  const { cards: products, status } = useLiveProducts(ids)
   const add = useCart((s) => s.add)
   const { user, ready: authReady } = useAuth()
   const [clientNow, setClientNow] = useState<number | undefined>(undefined)
@@ -64,11 +67,12 @@ export function WishlistView({ products, preview = false }: { products: ProductC
   }, [mounted, preview, saved])
 
   useEffect(() => {
-    if (!mounted || preview || products.length === 0) return
+    // only prune once the answer is for the CURRENT ids (a loading answer is missing the newest ones)
+    if (!mounted || preview || status !== "ready") return
     if (saved.length !== ids.length) {
       useWishlist.getState().replaceAll(saved.map((p) => p.id))
     }
-  }, [mounted, preview, products.length, saved, ids.length])
+  }, [mounted, preview, status, saved, ids.length])
 
   const backInStockItems = useMemo(() => {
     if (clientNow === undefined) return []
@@ -82,7 +86,7 @@ export function WishlistView({ products, preview = false }: { products: ProductC
     return [...saved.filter((p) => restockedSet.has(p.id)), ...saved.filter((p) => !restockedSet.has(p.id))]
   }, [saved, backInStockItems])
 
-  if (preview || !mounted) {
+  if (preview || !mounted || status === "loading") {
     // The saved list lives in the browser: show placeholder cards in the real grid meanwhile.
     const grid = <WishlistGrid products={placeholderCards(4)} />
     return preview ? grid : <Skeletonize>{grid}</Skeletonize>

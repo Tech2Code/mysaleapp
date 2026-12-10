@@ -184,6 +184,10 @@
 .tagChip .tagChipRemove:focus-visible { outline: none; box-shadow: var(--focusRing); }
 .tagChipRemove .tagChipIcon { width: 12px; height: 12px; flex-shrink: 0; }
 .tagInputWrap .tagInputControl { min-width: 140px; flex: 1 1 140px; height: 36px; border: 0; border-radius: 6px; background: transparent; padding: 0 4px; font-size: 16px; color: var(--foreground); outline: none; }
+/* Section: FileField */
+.fileInput { display: block; width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--border); border-radius: var(--radiusControl); background-color: var(--card); padding: 0 12px 0 0; font-size: 14px; line-height: 20px; color: var(--foreground); cursor: pointer; }
+.fileInput::file-selector-button { height: 100%; margin-right: 12px; border: 0; border-right: 1px solid var(--border); background-color: var(--muted); padding: 0 14px; font: inherit; font-weight: 600; color: var(--foreground); cursor: pointer; }
+.fileInput:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .fieldShell .controlBoxError { animation: none; }
 }

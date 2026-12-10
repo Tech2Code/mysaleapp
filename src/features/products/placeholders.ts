@@ -1,6 +1,7 @@
 import type { LiveCartLine } from "@/components/store/live-cart"
 import type { SearchDiscovery } from "./search-actions"
-import type { Category, Product, ProductCardData, ProductListItem, ProductReview } from "./types"
+import type { AdminProductCounts } from "./admin-filters"
+import type { AdminProductRow, Category, Product, ProductCardData, ProductListItem, ProductReview } from "./types"
 
 /**
  * Placeholder data for loading states (rendered inside `<Skeletonize>`; see components/shared/skeletonize.tsx).
@@ -72,6 +73,22 @@ export function placeholderProduct(i = 0): Product {
     updatedAt: "2026-01-01T00:00:00.000Z",
   }
 }
+
+/** Rows of the admin Products list while it loads. */
+export const placeholderAdminProducts = (n = 12): AdminProductRow[] =>
+  Array.from({ length: n }, (_, i) => ({
+    id: `ph-product-${i}`,
+    name: NAMES[i % NAMES.length],
+    slug: `ph-product-${i}`,
+    price: 1299,
+    stock: 12,
+    image: null,
+    isActive: true,
+    isFeatured: false,
+    categoryName: CATEGORIES[i % CATEGORIES.length],
+  }))
+
+export const placeholderAdminProductCounts = (): AdminProductCounts => ({ all: 12, active: 10, hidden: 2, featured: 3, "low-stock": 2, "sold-out": 1 })
 
 export const placeholderProducts = (n = 8): Product[] => Array.from({ length: n }, (_, i) => placeholderProduct(i))
 

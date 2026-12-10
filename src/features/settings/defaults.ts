@@ -24,22 +24,14 @@ export const DEFAULT_PROMO_CODES: PromoCode[] = [
  * Safe to import from client components.
  */
 export const DEFAULT_SETTINGS: StoreSettings = {
-  shopName: "Kalakriti",
-  tagline: "Handmade gifts & decor, crafted with love",
+  shopName: "BixiBay",
+  tagline: "Home, kitchen, gifts & everyday finds, all in one place",
   description:
-    "Shop handmade gifts, home decor, candles and wall art crafted by Indian artisans. Pay securely by UPI with fast delivery across India.",
-  keywords: [
-    "handmade gifts",
-    "handmade home decor",
-    "handcrafted gifts online India",
-    "artisan decor",
-    "personalised gifts",
-    "scented candles",
-    "wall art",
-  ],
+    "BixiBay is your one-stop online store for home and kitchen essentials, décor, gifts, lifestyle and everyday finds. Easy UPI payment, careful packing and delivery across India.",
+  keywords: ["online shopping India", "home and kitchen products", "home decor", "kitchen essentials", "gifts online India", "lifestyle products", "daily essentials", "home organisers"],
   announcement: null,
-  highlightLine: "Handmade by skilled artisans",
-  heroBadge: "Handmade in India · Made to be gifted",
+  highlightLine: "Carefully checked and packed before it ships",
+  heroBadge: "Everyday essentials · Delivered across India",
   priceNote: null,
 
   gstRegistered: false,

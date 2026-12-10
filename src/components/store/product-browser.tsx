@@ -6,6 +6,7 @@ import { SearchField, SelectField } from "@/components/form"
 import { Pagination } from "@/components/shared/pagination"
 import { SegmentedTabs } from "@/components/shared/segmented-tabs"
 import { Skeletonize } from "@/components/shared/skeletonize"
+import { useLoadMoreSentinel } from "@/hooks/use-load-more-sentinel"
 import { parseSearchQuery, priceDistanceToQuery, scoreProductSearch, type Category, type ProductListItem } from "@/features/products/types"
 import { LIMITS } from "@/lib/validation"
 import styles from "./product-browser.module.css"
@@ -84,11 +85,19 @@ function ProductBrowserBody({
   const [category, setCategory] = useState(params.get("category") ?? "all")
   const [sort, setSort] = useState<SortKey>(sortFrom(params))
   const [page, setPage] = useState<number>(pageFrom(params))
+  // First page of the shown run: a page button or filter starts a run here, scrolling appends the next pages to it.
+  const [startPage, setStartPage] = useState<number>(pageFrom(params))
+  const autoLoadRef = useRef(false)
+  const resetPage = useCallback(() => {
+    setPage(1)
+    setStartPage(1)
+  }, [])
   const [pageTransitioning, setPageTransitioning] = useState(false)
   const pageTransitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const handlePageChange = useCallback((nextPage: number) => {
     setPage(nextPage)
+    setStartPage(nextPage)
     setPageTransitioning(true)
     if (pageTransitionTimerRef.current) clearTimeout(pageTransitionTimerRef.current)
     pageTransitionTimerRef.current = setTimeout(() => {
@@ -125,6 +134,7 @@ function ProductBrowserBody({
     setCategory(next[1])
     setSort(next[2])
     setPage(next[3])
+    setStartPage(next[3])
   }, [paramsKey])
 
   // state -> URL. Unrelated params (utm_* …) are kept, and nothing is written when it would be a no-op.
@@ -179,10 +189,16 @@ function ProductBrowserBody({
 
   const totalPages = Math.max(1, Math.ceil(visible.length / PRODUCTS_PER_PAGE))
   const currentPage = Math.min(Math.max(1, page), totalPages)
+  const firstShownPage = Math.min(Math.max(1, startPage), currentPage)
   const paginatedProducts = useMemo(
-    () => visible.slice((currentPage - 1) * PRODUCTS_PER_PAGE, currentPage * PRODUCTS_PER_PAGE),
-    [visible, currentPage]
+    () => visible.slice((firstShownPage - 1) * PRODUCTS_PER_PAGE, currentPage * PRODUCTS_PER_PAGE),
+    [visible, firstShownPage, currentPage]
   )
+  const hasMore = currentPage < totalPages
+  const loadMoreRef = useLoadMoreSentinel(hasMore && !pageTransitioning, paginatedProducts.length, () => {
+    autoLoadRef.current = true
+    setPage(currentPage + 1)
+  })
 
   useEffect(() => {
     if (filterKey(query, category, sort, currentPage) === synced.current) {
@@ -245,6 +261,11 @@ function ProductBrowserBody({
     if (prev.filters === filters && prev.page === currentPage) return
     const pageChanged = prev.page !== currentPage && prev.filters === filters
     lastStateRef.current = { filters, page: currentPage }
+    // Scrolling loaded the next page by itself: the reader is already there, do not move them.
+    if (autoLoadRef.current) {
+      autoLoadRef.current = false
+      return
+    }
     const bar = barRef.current
     const list = listRef.current
     if (!bar || !list) return
@@ -272,11 +293,11 @@ function ProductBrowserBody({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
-              setPage(1)
+              resetPage()
             }}
             onClear={() => {
               setQuery("")
-              setPage(1)
+              resetPage()
             }}
             placeholder="Search candles, vases, gifts…"
           />
@@ -289,7 +310,7 @@ function ProductBrowserBody({
             value={sort}
             onValueChange={(next) => {
               setSort(next as SortKey)
-              setPage(1)
+              resetPage()
             }}
             options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))}
           />
@@ -302,7 +323,7 @@ function ProductBrowserBody({
           value={category}
           onChange={(next) => {
             setCategory(next)
-            setPage(1)
+            resetPage()
           }}
           items={chips.map((c) => ({
             value: c.slug,
@@ -327,7 +348,7 @@ function ProductBrowserBody({
             value={sort}
             onValueChange={(next) => {
               setSort(next as SortKey)
-              setPage(1)
+              resetPage()
             }}
             options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))}
           />
@@ -344,7 +365,7 @@ function ProductBrowserBody({
                 onClick={() => {
                   setQuery("")
                   setCategory("all")
-                  setPage(1)
+                  resetPage()
                 }}
                 className={styles.clearFiltersBtn}
               >
@@ -398,9 +419,11 @@ function ProductBrowserBody({
                 ))}
               </div>
             )}
+            {hasMore && <div ref={loadMoreRef} aria-hidden="true" />}
             {totalPages > 1 && (
               <Pagination
                 page={currentPage}
+                firstPage={firstShownPage}
                 totalPages={totalPages}
                 totalItems={visible.length}
                 pageSize={PRODUCTS_PER_PAGE}

@@ -20,8 +20,9 @@ import { QuantityStepper } from "./quantity-stepper"
 import { useStoreSettings } from "./store-settings-provider"
 
 /** `preview`: render the placeholder cart as-is; loading.tsx wraps it in <Skeletonize> (the browser cart is not known yet). Before hydration it wraps itself. */
-export function CartView({ products, preview = false }: { products: LiveProduct[]; preview?: boolean }) {
-  const { ready, lines, hasUnavailable, subtotal, charges } = useLiveCart(products)
+/** `picks` = a few in-stock products shown when the cart is empty (chosen on the server, so the page needs no catalogue). */
+export function CartView({ picks, preview = false }: { picks: LiveProduct[]; preview?: boolean }) {
+  const { ready, lines, hasUnavailable, subtotal, charges } = useLiveCart()
   const settings = useStoreSettings()
   const setQuantity = useCart((s) => s.setQuantity)
   const remove = useCart((s) => s.remove)
@@ -34,7 +35,6 @@ export function CartView({ products, preview = false }: { products: LiveProduct[
 
   if (lines.length === 0) {
     // Empty cart: offer a few in-stock products instead of a dead end
-    const picks = products.filter((p) => p.stock > 0).slice(0, 4)
     return (
       <div className={styles.cartEmptyBox}>
         <div className={styles.emptyIconCircle}>

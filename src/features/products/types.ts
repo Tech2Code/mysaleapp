@@ -188,6 +188,48 @@ export type CategoryRow = {
 
 export const PRODUCT_SELECT = "*, category:categories(name, slug, review_aspects)"
 
+/** Slim columns for the admin Products list (no descriptions/specs/SEO): the list only needs these. */
+export const ADMIN_PRODUCT_SELECT = "id, name, slug, price, stock, images, is_active, is_featured, created_at, category:categories(name, slug)"
+
+export type AdminProductRow = {
+  id: string
+  name: string
+  slug: string
+  price: number
+  stock: number
+  /** First photo only. */
+  image: string | null
+  isActive: boolean
+  isFeatured: boolean
+  categoryName: string | null
+}
+
+export type AdminProductDbRow = {
+  id: string
+  name: string
+  slug: string
+  price: number | string
+  stock: number
+  images: string[] | null
+  is_active: boolean
+  is_featured: boolean
+  category: { name: string; slug: string } | null
+}
+
+export function mapAdminProduct(row: AdminProductDbRow): AdminProductRow {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    price: Number(row.price),
+    stock: row.stock,
+    image: row.images?.[0] ?? null,
+    isActive: row.is_active,
+    isFeatured: row.is_featured,
+    categoryName: row.category?.name ?? null,
+  }
+}
+
 function normalizeVariants(raw: unknown): ProductVariant[] {
   if (!Array.isArray(raw)) return []
   const out: ProductVariant[] = []
@@ -747,4 +789,31 @@ export function priceDistanceToQuery(price: number, parsed: ParsedSearchQuery): 
   if (parsed.minPrice !== null && price < parsed.minPrice) return parsed.minPrice - price
   if (parsed.maxPrice !== null && price > parsed.maxPrice) return price - parsed.maxPrice
   return 0
+}
+
+/** What the cart, drawer and checkout need to re-check a saved line against the live catalogue (first photo only). */
+export type LiveProduct = {
+  id: string
+  price: number
+  stock: number
+  name: string
+  images: string[]
+  slug: string
+  weightGrams: number
+  shippingClass: ShippingClass
+  variants?: ProductVariant[]
+}
+
+export function toLiveProduct(p: Product): LiveProduct {
+  return {
+    id: p.id,
+    price: p.price,
+    stock: p.stock,
+    name: p.name,
+    images: p.images.slice(0, 1),
+    slug: p.slug,
+    weightGrams: p.weightGrams,
+    shippingClass: p.shippingClass,
+    variants: p.variants,
+  }
 }

@@ -191,6 +191,9 @@
 /* Section: Admin Page Header & Page Views */
 .pageHeader { margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
 .pageHeader .headerTextCol { min-width: 0; }
+.pageHeaderWithPrimary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+.pageHeaderWithPrimary .headerActionsRow { grid-column: 1 / -1; }
+.pageHeaderWithPrimary .headerPrimaryAction { display: flex; }
 .headerTextCol .headerEyebrow { margin: 0 0 2px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: var(--primary); text-transform: uppercase; }
 .headerTextCol .headerTitle { margin: 0; font-family: var(--font-heading); font-size: 24px; font-weight: 600; letter-spacing: -0.4px; text-wrap: balance; color: var(--foreground); }
 .headerTextCol .headerDesc { margin: 4px 0 0 0; font-size: 12px; color: var(--muted-foreground); text-wrap: pretty; }
@@ -430,6 +433,10 @@
   .headerTextCol .headerTitle { font-size: 26px; }
   .headerTextCol .headerDesc { font-size: 14px; }
   .pageHeader .headerActionsRow { flex-shrink: 0; }
+  .pageHeaderWithPrimary { display: flex; align-items: flex-end; }
+  .pageHeaderWithPrimary .headerTextCol { flex: 1 1 auto; }
+  .pageHeaderWithPrimary .headerActionsRow { order: 1; }
+  .pageHeaderWithPrimary .headerPrimaryAction { order: 2; }
   .accountCard .accountCardHeader { padding: 16px 24px; }
   .cardHeaderTitleCol .cardTitle { font-size: 17px; }
   .cardHeaderTitleCol .cardDesc { font-size: 14px; }

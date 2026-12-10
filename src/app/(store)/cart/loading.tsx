@@ -4,7 +4,7 @@ import { CartPageView } from "@/components/store/page-views"
 export default function Loading() {
   return (
     <Skeletonize>
-      <CartPageView products={[]} preview />
+      <CartPageView picks={[]} preview />
     </Skeletonize>
   )
 }

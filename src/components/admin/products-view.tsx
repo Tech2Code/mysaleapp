@@ -1,45 +1,80 @@
 "use client"
 
-import { BellRingIcon, CheckIcon, LayoutGridIcon, ListIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { BellRingIcon, CheckIcon, LayoutGridIcon, ListIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useMemo, useState, useTransition } from "react"
+import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react"
 import { toast } from "sonner"
 import { AdminPageHeader } from "@/components/admin/admin-page-header"
-import { ProductFlagSwitch, ProductRowActions } from "@/components/admin/product-row-actions"
-import { SearchField } from "@/components/form"
+import { ProductImportDialog } from "@/components/admin/product-import-dialog"
+import { ProductsInfiniteList } from "@/components/admin/products-infinite-list"
+import { SearchField, SelectField } from "@/components/form"
 import { WhatsAppIcon } from "@/components/store/brand-icons"
 import { ProductImage } from "@/components/store/product-image"
 import { SegmentedTabs } from "@/components/shared/segmented-tabs"
+import { Skeletonize } from "@/components/shared/skeletonize"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { siteConfig } from "@/config/site"
 import { whatsappLink } from "@/features/orders/whatsapp"
 import { deleteStockAlert, markStockAlertNotified } from "@/features/products/actions"
-import type { Product, StockAlert } from "@/features/products/types"
-import { formatDate, formatPrice } from "@/lib/format"
+import {
+  productFiltersSignature,
+  productFiltersToSearchParams,
+  sanitizeProductSearch,
+  type AdminProductCounts,
+  type AdminProductFilters,
+  type ProductStockFilter,
+} from "@/features/products/admin-filters"
+import { placeholderAdminProducts } from "@/features/products/placeholders"
+import type { AdminProductRow, StockAlert } from "@/features/products/types"
+import { useFilterNavigation } from "@/hooks/use-filter-navigation"
+import { revealTop } from "@/hooks/use-reveal-on-change"
+import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { matchesAllTokens, searchTokens } from "@/lib/search-tokens"
 import styles from "./admin-views.module.css"
 
-type StockFilter = "all" | "active" | "hidden" | "featured" | "low-stock" | "sold-out"
+const CHIP_LABELS: { id: ProductStockFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "active", label: "Active" },
+  { id: "hidden", label: "Hidden" },
+  { id: "featured", label: "Featured" },
+  { id: "low-stock", label: "Low stock (≤5)" },
+  { id: "sold-out", label: "Sold out" },
+]
+const ALL_CATEGORIES = "__all__"
 
 const EMPTY_STOCK_ALERTS: StockAlert[] = []
 
-/** The admin products page. The page passes real data; loading.tsx passes placeholders inside <Skeletonize>. */
+/**
+ * The admin products page. The page passes real data (page 1 of the filtered list); loading.tsx passes placeholders
+ * inside <Skeletonize>. Search, chips and category are server-side filters (URL), more rows load as you scroll.
+ */
 export function ProductsView({
   products,
+  total,
+  counts,
+  categories,
+  filters,
   stockAlerts = EMPTY_STOCK_ALERTS,
   shopName = "our store",
 }: {
-  products: Product[]
+  products: AdminProductRow[]
+  total: number
+  counts: AdminProductCounts
+  categories: { id: string; name: string }[]
+  filters: AdminProductFilters
   stockAlerts?: StockAlert[]
   shopName?: string
 }) {
   const router = useRouter()
   const [viewMode, setViewMode] = useState<"tiles" | "table">("table")
-  const [search, setSearch] = useState("")
-  const [filter, setFilter] = useState<StockFilter>("all")
+  const { loading, navigate } = useFilterNavigation(productFiltersSignature(filters))
+  const [applied, setApplied] = useOptimistic<AdminProductFilters, Partial<AdminProductFilters>>(filters, (state, next) => ({ ...state, ...next }))
+  const [query, setQuery] = useState(filters.q)
+  // Searches this box sent that the server has not answered yet: an answer for one of them must never overwrite
+  // what the admin typed since (same guard as the admin orders search).
+  const sentQueries = useRef<string[]>([])
+  const [importOpen, setImportOpen] = useState(false)
   const [alerts, setAlerts] = useState<StockAlert[]>(stockAlerts)
   const [prevStockAlerts, setPrevStockAlerts] = useState<StockAlert[]>(stockAlerts)
   if (stockAlerts !== prevStockAlerts) {
@@ -129,38 +164,57 @@ export function ProductsView({
     } catch {}
   }
 
-  const filterChips = useMemo(
-    () =>
-      [
-        { id: "all", label: "All", count: products.length },
-        { id: "active", label: "Active", count: products.filter((p) => p.isActive).length },
-        { id: "hidden", label: "Hidden", count: products.filter((p) => !p.isActive).length },
-        { id: "featured", label: "Featured", count: products.filter((p) => p.isFeatured).length },
-        { id: "low-stock", label: "Low stock (≤5)", count: products.filter((p) => p.stock > 0 && p.stock <= 5).length },
-        { id: "sold-out", label: "Sold out", count: products.filter((p) => p.stock === 0).length },
-      ] as const,
-    [products]
-  )
+  useEffect(() => {
+    const sent = sentQueries.current.indexOf(filters.q)
+    if (sent !== -1) {
+      sentQueries.current.splice(0, sent + 1)
+      return
+    }
+    // the URL changed from outside (browser Back, a link): follow it
+    setQuery(filters.q)
+  }, [filters.q])
 
-  const filteredProducts = useMemo(() => {
-    const tokens = searchTokens(search)
-    return products.filter((p) => {
-      if (filter === "active" && !p.isActive) return false
-      if (filter === "hidden" && p.isActive) return false
-      if (filter === "featured" && !p.isFeatured) return false
-      if (filter === "low-stock" && !(p.stock > 0 && p.stock <= 5)) return false
-      if (filter === "sold-out" && p.stock !== 0) return false
-      if (!matchesAllTokens(`${p.name} ${p.slug} ${p.category?.name ?? ""}`, tokens)) return false
-      return true
-    })
-  }, [products, filter, search])
+  const go = (next: Partial<AdminProductFilters>, options?: { quiet?: boolean }) => {
+    const merged = { ...applied, ...next }
+    if (next.q !== undefined) sentQueries.current.push(next.q)
+    const sp = productFiltersToSearchParams(merged)
+    // a new filter shortens the list: bring its top into view, or the reader stays at the bottom and every page loads in a row
+    revealTop()
+    navigate(`/admin/products${sp.size ? `?${sp}` : ""}`, () => setApplied(next), { quiet: options?.quiet })
+  }
+  const goRef = useRef(go)
+  useEffect(() => {
+    goRef.current = go
+  })
+
+  // Search as you type: wait for a short pause (and at least 2 characters, or empty to clear), then update the list.
+  useEffect(() => {
+    // same cleaning as the server, so what we compare is what the URL will carry
+    const typed = sanitizeProductSearch(query)
+    if (typed.length === 1) return
+    if (typed === applied.q) return
+    const timer = setTimeout(() => goRef.current({ q: typed }, { quiet: true }), 350)
+    return () => clearTimeout(timer)
+  }, [query, applied.q])
+
+  const categoryName = categories.find((c) => c.id === applied.category)?.name
+  const hasFilters = applied.filter !== "all" || Boolean(applied.category) || Boolean(applied.q)
+  const neverHadProducts = counts.all === 0 && !applied.category && !applied.q && applied.filter === "all"
+  const categoryOptions = useMemo(
+    () => [{ value: ALL_CATEGORIES, label: "All categories" }, ...categories.map((c) => ({ value: c.id, label: c.name }))],
+    [categories]
+  )
 
   return (
     <>
       <AdminPageHeader
         eyebrow="Catalogue"
         title="Products"
-        description={`${products.length} product${products.length === 1 ? "" : "s"} · ${products.filter((p) => p.isActive).length} visible in store`}
+        description={
+          categoryName
+            ? `${counts.all} in ${categoryName} · ${counts.active} visible in store`
+            : `${counts.all} product${counts.all === 1 ? "" : "s"} · ${counts.active} visible in store`
+        }
         actions={
           <div className={styles.headerActions}>
             <SegmentedTabs
@@ -174,12 +228,21 @@ export function ProductsView({
                 { value: "tiles", label: "Tiles", icon: LayoutGridIcon, ariaLabel: "Tile view" },
               ]}
             />
-            <Link href="/admin/products/new" prefetch={true} className={cn(buttonVariants({ size: "sm" }), styles.addProductBtn)}>
-              <PlusIcon className={styles.iconSm} /> Add product
+            <Button type="button" variant="outline" size="sm" className={styles.addProductBtn} onClick={() => setImportOpen(true)}>
+              <UploadIcon className={styles.iconSm} /> Import CSV
+            </Button>
+          </div>
+        }
+        primaryAction={
+          <div className={styles.primaryActionWrap}>
+            <Link href="/admin/products/new" prefetch={true} aria-label="Add product" className={cn(buttonVariants({ size: "sm" }), styles.addProductBtn)}>
+              <PlusIcon className={styles.iconSm} /> Add
             </Link>
           </div>
         }
       />
+
+      <ProductImportDialog open={importOpen} onOpenChange={setImportOpen} />
 
       {waitingAlerts.length > 0 && (
         <section aria-label="Back in stock customer alerts" className={cn("adminCard", styles.restockAlertsCard)}>
@@ -265,166 +328,86 @@ export function ProductsView({
         </section>
       )}
 
-      {products.length > 0 && (
-        <div className={cn("adminCard", styles.filterBar)}>
+      {(!neverHadProducts || loading) && (
+        <div data-reveal-top className={cn("adminCard", styles.filterBar)}>
           <SegmentedTabs
             variant="pills"
             role="group"
             size="sm"
             ariaLabel="Filter products"
-            value={filter}
-            onChange={setFilter}
-            items={filterChips.map((chip) => ({
-              value: chip.id,
-              label: chip.label,
-              count: chip.count,
-            }))}
+            value={applied.filter}
+            onChange={(chip) => go({ filter: chip })}
+            items={CHIP_LABELS.map((chip) => ({ value: chip.id, label: chip.label, count: counts[chip.id] }))}
           />
-          <div className={styles.searchWrap}>
-            <SearchField
-              label="Search products"
-              fieldSize="md"
-              placeholder="Search products or category…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onClear={search ? () => setSearch("") : undefined}
-            />
+          <div className={styles.filterInputs}>
+            <div className={styles.searchWrap}>
+              <SearchField
+                label="Search products"
+                fieldSize="md"
+                placeholder="Search by name or slug…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onClear={query ? () => setQuery("") : undefined}
+              />
+            </div>
+            {categories.length > 0 && (
+              <div className={styles.categoryWrap}>
+                <SelectField
+                  label="Category"
+                  hideLabel
+                  fieldSize="md"
+                  noErrorSpace
+                  prefix="Category:"
+                  options={categoryOptions}
+                  value={applied.category ?? ALL_CATEGORIES}
+                  activeFilter={Boolean(applied.category)}
+                  onValueChange={(v) => go({ category: v === ALL_CATEGORIES ? null : v })}
+                />
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {products.length === 0 ? (
+      {neverHadProducts ? (
         <div className={styles.emptyState}>
           <p className={styles.emptyTitle}>No products yet</p>
           <p className={styles.emptySubtitle}>Add your first product to start selling.</p>
         </div>
-      ) : filteredProducts.length === 0 ? (
+      ) : loading ? (
+        <div aria-busy="true">
+          <Skeletonize>
+            <ProductsInfiniteList initialProducts={placeholderAdminProducts(12)} total={12} filters={applied} viewMode={viewMode} waitingByProduct={waitingByProduct} />
+          </Skeletonize>
+        </div>
+      ) : total === 0 ? (
         <div className={styles.emptyState}>
           <p className={styles.emptyTitle}>No products match your search or filter</p>
           <p className={styles.emptySubtitle}>Try clearing the search query or switching to All products.</p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setFilter("all")
-              setSearch("")
-            }}
-            className={styles.showAllBtn}
-          >
-            Show all products
-          </Button>
-        </div>
-      ) : viewMode === "tiles" ? (
-        <div className={styles.tilesGrid}>
-          {filteredProducts.map((p) => (
-            <div
-              key={p.id}
-
-              className={cn("adminCardInteractive", styles.productTile)}
+          {hasFilters && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setQuery("")
+                go({ filter: "all", category: null, q: "" })
+              }}
+              className={styles.showAllBtn}
             >
-              <div className={styles.tileBody}>
-                <div className={styles.tileImageWrap}>
-                  <ProductImage src={p.images[0]} alt={p.name} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
-                  <div className={styles.stockBadgeWrap}>
-                    {(waitingByProduct.get(p.id) ?? 0) > 0 && (
-                      <span className={styles.waitingAlertBadge} title={`${waitingByProduct.get(p.id)} waiting for restock`}>
-                        <BellRingIcon className={styles.iconXs} aria-hidden /> {waitingByProduct.get(p.id)}
-                      </span>
-                    )}
-                    <span
-                      className={cn(
-                        styles.stockBadge,
-                        p.stock === 0 ? styles.stockBadgeOut : p.stock <= 5 ? styles.stockBadgeLow : styles.stockBadgeNormal
-                      )}
-                    >
-                      {p.stock === 0 ? "Sold out" : `${p.stock} in stock`}
-                    </span>
-                  </div>
-                </div>
-
-                <div className={styles.tileMeta}>
-                  <div className={styles.tileMetaHeader}>
-                    <span className={styles.tileCategory}>{p.category?.name ?? "Uncategorized"}</span>
-                    <span className={styles.tilePrice}>{formatPrice(p.price)}</span>
-                  </div>
-                  <Link
-                    href={`/admin/products/${encodeURIComponent(p.slug)}`}
-                    className={styles.tileTitleLink}
-                  >
-                    {p.name}
-                  </Link>
-                </div>
-              </div>
-
-              <div className={styles.tileFooter}>
-                <div className={styles.tileSwitches}>
-                  <div className={styles.switchItem} title="Store visibility">
-                    <ProductFlagSwitch productId={p.id} flag="isActive" value={p.isActive} label={`Show ${p.name} in store`} />
-                    <span className={styles.switchLabel}>Active</span>
-                  </div>
-                  <div className={styles.switchItem} title="Home page feature">
-                    <ProductFlagSwitch productId={p.id} flag="isFeatured" value={p.isFeatured} label={`Feature ${p.name} on home page`} />
-                    <span className={styles.switchLabel}>Featured</span>
-                  </div>
-                </div>
-                <ProductRowActions productId={p.id} productSlug={p.slug} name={p.name} />
-              </div>
-            </div>
-          ))}
+              Show all products
+            </Button>
+          )}
         </div>
       ) : (
-        <div
-
-          tabIndex={0}
-          role="region"
-          aria-label="Products table"
-          className={cn("adminCard", styles.tableCard)}
-        >
-          <Table>
-            <TableHeader className={styles.tableHeaderSticky}>
-              <TableRow>
-                <TableHead className={styles.cellPl}>Product</TableHead>
-                <TableHead className={styles.cellHiddenMd}>Category</TableHead>
-                <TableHead className={styles.cellRight}>Price</TableHead>
-                <TableHead className={styles.cellHiddenSmRight}>Stock</TableHead>
-                <TableHead className={styles.cellCenter}>Active</TableHead>
-                <TableHead className={styles.cellHiddenSmCenter}>Featured</TableHead>
-                <TableHead className={styles.cellPrRight}>
-                  <span className={styles.srOnly}>Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredProducts.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell className={styles.cellPl}>
-                    <Link href={`/admin/products/${encodeURIComponent(p.slug)}`} className={styles.productCellLink}>
-                      <span className={styles.productThumb}>
-                        <ProductImage src={p.images[0]} alt={p.name} sizes="44px" />
-                      </span>
-                      <span className={styles.productName}>{p.name}</span>
-                    </Link>
-                  </TableCell>
-                  <TableCell className={styles.cellCategory}>{p.category?.name ?? "—"}</TableCell>
-                  <TableCell className={styles.cellPrice}>{formatPrice(p.price)}</TableCell>
-                  <TableCell className={cn(styles.cellHiddenSmRight, p.stock === 0 && styles.cellStockOut)}>
-                    {p.stock === 0 ? "Sold out" : p.stock}
-                  </TableCell>
-                  <TableCell className={styles.cellCenter}>
-                    <ProductFlagSwitch productId={p.id} flag="isActive" value={p.isActive} label={`Show ${p.name} in store`} />
-                  </TableCell>
-                  <TableCell className={styles.cellHiddenSmCenter}>
-                    <ProductFlagSwitch productId={p.id} flag="isFeatured" value={p.isFeatured} label={`Feature ${p.name} on home page`} />
-                  </TableCell>
-                  <TableCell className={styles.cellPr}>
-                    <ProductRowActions productId={p.id} productSlug={p.slug} name={p.name} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <ProductsInfiniteList
+          key={productFiltersSignature(filters)}
+          initialProducts={products}
+          total={total}
+          filters={filters}
+          viewMode={viewMode}
+          waitingByProduct={waitingByProduct}
+        />
       )}
     </>
   )

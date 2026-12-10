@@ -2,7 +2,7 @@
 @keyframes quickAddSquash { 0% { transform: scale(1, 1); } 24% { transform: scale(1.18, 0.82); } 54% { transform: scale(0.9, 1.14); } 78% { transform: scale(1.04, 0.97); } 100% { transform: scale(1, 1); } }
 @keyframes heartRingBurst { 0% { transform: scale(0.55); opacity: 0.9; } 100% { transform: scale(1.55); opacity: 0; } }
 @keyframes heartSparkleFly { 0% { transform: rotate(var(--spark-angle, 0deg)) translateY(0) scale(0.4); opacity: 1; } 70% { opacity: 0.95; } 100% { transform: rotate(var(--spark-angle, 0deg)) translateY(-18px) scale(0); opacity: 0; } }
-.productGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 32px; }
+.productGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 16px; }
 .productCarouselSlide { width: 45%; flex-shrink: 0; scroll-snap-align: start; list-style: none; }
 /* Section: Product Card Container (Borderless Tonal Elevation + Spring Hover Lift) */
 .productCard { position: relative; display: flex; height: 100%; flex-direction: column; border-radius: var(--radiusCard); border: 0; background-color: var(--card); padding: 8px; box-shadow: var(--store-elevation-sm); transition: box-shadow 260ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), transform 260ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)); }

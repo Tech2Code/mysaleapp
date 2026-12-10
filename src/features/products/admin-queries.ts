@@ -2,10 +2,16 @@ import "server-only"
 import { z } from "zod"
 import { requireAdmin } from "@/features/auth/guards"
 import { getServerSupabase } from "@/lib/supabase/server"
+import { searchTokens, tokenOrFilter } from "@/lib/search-tokens"
+import { ADMIN_PRODUCTS_PAGE_SIZE, PRODUCT_STOCK_FILTERS, type AdminProductCounts, type AdminProductFilters, type ProductStockFilter } from "./admin-filters"
 import {
+  ADMIN_PRODUCT_SELECT,
+  mapAdminProduct,
   mapCategory,
   mapProduct,
   PRODUCT_SELECT,
+  type AdminProductDbRow,
+  type AdminProductRow,
   type Category,
   type CategoryRow,
   type Product,
@@ -13,20 +19,85 @@ import {
   type StockAlert,
 } from "./types"
 
-/** Admin reads are uncached and include inactive products (RLS allows admins). */
-export async function listAllProducts(): Promise<Product[]> {
+/** The few builder methods the chip needs; each returns the same kind of builder. */
+interface ChipBuilder {
+  eq(column: string, value: string | boolean | number): ChipBuilder
+  gt(column: string, value: number): ChipBuilder
+  lte(column: string, value: number): ChipBuilder
+}
+
+/** Applies the stock/visibility chip and the category to a `products` query (shared by the list and the chip counts). */
+function applyChip<Q>(query: Q, filter: ProductStockFilter, category: string | null): Q {
+  // Cast: constraining Q to the PostgREST builder types makes TS give up ("excessively deep").
+  let q = query as unknown as ChipBuilder
+  if (category) q = q.eq("category_id", category)
+  if (filter === "active") q = q.eq("is_active", true)
+  else if (filter === "hidden") q = q.eq("is_active", false)
+  else if (filter === "featured") q = q.eq("is_featured", true)
+  else if (filter === "low-stock") q = q.gt("stock", 0).lte("stock", 5)
+  else if (filter === "sold-out") q = q.eq("stock", 0)
+  return q as unknown as Q
+}
+
+/**
+ * One page of the admin Products list: uncached, includes hidden products (RLS allows admins), filtered and
+ * searched in the database so a big catalogue never loads at once. Page 1 is rendered by the server page; the
+ * following pages come from `loadMoreAdminProducts`.
+ */
+export async function listAdminProducts(
+  filters: AdminProductFilters,
+  page: number
+): Promise<{ products: AdminProductRow[]; total: number; page: number }> {
+  const adminCheck = requireAdmin()
+  const supabase = await getServerSupabase()
+  const safePage = Math.max(1, Math.trunc(page) || 1)
+  const from = (safePage - 1) * ADMIN_PRODUCTS_PAGE_SIZE
+
+  const tokens = searchTokens(filters.q)
+  const run = async () => {
+    let query = applyChip(supabase.from("products").select(ADMIN_PRODUCT_SELECT, { count: "exact" }), filters.filter, filters.category)
+    // every word must match name or slug, in any order (same rule as the global admin search)
+    for (const token of tokens) query = query.or(tokenOrFilter(token, ["name", "slug"]))
+    return query
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true }) // tiebreak: stable pages while scrolling
+      .range(from, from + ADMIN_PRODUCTS_PAGE_SIZE - 1)
+      .returns<AdminProductDbRow[]>()
+  }
+  const [, { data, error, count }] = await Promise.all([adminCheck, run()])
+  // PGRST103: the page is past the last one (the list shrank while scrolling) -> an empty page, the client stops
+  if (error?.code === "PGRST103" && safePage > 1) return { products: [], total: 0, page: safePage }
+  if (error) throw new Error(error.message)
+  return { products: (data ?? []).map(mapAdminProduct), total: count ?? 0, page: safePage }
+}
+
+/** Numbers on the filter chips, narrowed by the chosen category. Six cheap head-only count queries, no rows. */
+export async function getAdminProductCounts(category: string | null): Promise<AdminProductCounts> {
+  const adminCheck = requireAdmin()
+  const supabase = await getServerSupabase()
+  const results = await Promise.all([
+    adminCheck,
+    ...PRODUCT_STOCK_FILTERS.map((chip) => applyChip(supabase.from("products").select("id", { count: "exact", head: true }), chip, category)),
+  ])
+  const counts = {} as AdminProductCounts
+  PRODUCT_STOCK_FILTERS.forEach((chip, i) => {
+    const res = results[i + 1] as { count: number | null; error: { message: string } | null }
+    if (res.error) throw new Error(res.error.message)
+    counts[chip] = res.count ?? 0
+  })
+  return counts
+}
+
+/** Id + name of every category, for the Products category filter. */
+export async function listProductCategoryOptions(): Promise<{ id: string; name: string }[]> {
   const adminCheck = requireAdmin()
   const supabase = await getServerSupabase()
   const [, { data, error }] = await Promise.all([
     adminCheck,
-    supabase
-      .from("products")
-      .select(PRODUCT_SELECT)
-      .order("created_at", { ascending: false })
-      .returns<ProductRow[]>(),
+    supabase.from("categories").select("id, name").order("sort").returns<{ id: string; name: string }[]>(),
   ])
   if (error) throw new Error(error.message)
-  return data.map(mapProduct)
+  return data ?? []
 }
 
 export async function getProductForEdit(idOrSlug: string): Promise<Product | null> {

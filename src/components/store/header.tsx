@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRightIcon, ChevronDownIcon, HeartIcon, MenuIcon, SearchIcon, ShoppingBagIcon } from "lucide-react"
+import { ArrowRightIcon, ChevronDownIcon, ChevronRightIcon, HeartIcon, MenuIcon, SearchIcon, ShoppingBagIcon } from "lucide-react"
 import { AnimatePresence, useMotionValueEvent, useScroll } from "motion/react"
 import * as m from "motion/react-m"
 import Link from "next/link"
@@ -8,9 +8,9 @@ import { ScrollLink } from "@/components/shared/scroll-link"
 import { usePathname } from "next/navigation"
 import { Suspense, useEffect, useRef, useState } from "react"
 import { Logo } from "@/components/shared/logo"
-import { ThemeToggle } from "@/components/shared/theme-toggle"
+import { ThemeSegmentedControl, ThemeToggle } from "@/components/shared/theme-toggle"
 import { buttonVariants } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useMounted } from "@/hooks/use-mounted"
 import { cn } from "@/lib/utils"
 import { cartCount, useCart } from "@/store/cart"
@@ -22,6 +22,7 @@ import { SearchDialog } from "./search-dialog"
 export type NavCategory = { name: string; slug: string; count?: number }
 type NavLinkItem = { href: string; label: string }
 
+const MOBILE_COLLECTIONS_MAX = 6
 const PRIMARY_NAV_LINKS: NavLinkItem[] = [
   { href: "/products", label: "Shop all" },
   { href: "/about", label: "Our story" },
@@ -209,60 +210,63 @@ function MobileNavItems({
   categories,
   pathname,
   onNavigate,
+  onBrowseAll,
 }: {
   links: NavLinkItem[]
   categories: NavCategory[]
   pathname: string | null
   onNavigate: () => void
+  onBrowseAll: () => void
 }) {
+  // Order by use: shop (+ collections) first, then help/info. Items reuse one renderer.
+  const [shop, ...info] = links
+  const item = (href: string, label: string, i: number, count?: number) => {
+    const active = isActive(pathname, href)
+    return (
+      <m.div key={href} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.03 * i }}>
+        <ScrollLink
+          href={href}
+          onClick={onNavigate}
+          aria-current={active ? "page" : undefined}
+          className={cn(styles.mobileNavLink, active && styles.mobileNavLinkActive)}
+        >
+          <span>{label}</span>
+          {typeof count === "number" && <span className={styles.mobileCountPill}>{count}</span>}
+        </ScrollLink>
+      </m.div>
+    )
+  }
+  // Cap the drawer list so "Help & info" stays within reach with hundreds of collections; the full list lives in Search.
+  const shown = categories.slice(0, MOBILE_COLLECTIONS_MAX) // already ranked by popularity in the store layout
+  const current = categories.find((c) => isActive(pathname, `/category/${c.slug}`))
+  if (current && !shown.includes(current)) shown[shown.length - 1] = current
+  const hiddenCount = categories.length - shown.length
   return (
     <>
-      {links.map((l, i) => (
-        <m.div key={l.href} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }}>
-          <ScrollLink
-            href={l.href}
-            onClick={onNavigate}
-            aria-current={isActive(pathname, l.href) ? "page" : undefined}
-            className={cn(styles.mobileNavLink, isActive(pathname, l.href) && styles.mobileNavLinkActive)}
-          >
-            <span>{l.label}</span>
-          </ScrollLink>
-        </m.div>
-      ))}
+      {shop && item(shop.href, shop.label, 0)}
       {categories.length > 0 && (
         <>
-          <p className={styles.mobileNavSectionLabel}>Collections</p>
-          {categories.map((c, i) => {
-            const href = `/category/${c.slug}`
-            const active = isActive(pathname, href)
-            return (
-              <m.div
-                key={href}
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.04 * (links.length + i) }}
-              >
-                <ScrollLink
-                  href={href}
-                  onClick={onNavigate}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(styles.mobileNavLink, active && styles.mobileNavLinkActive)}
-                >
-                  <span>{c.name}</span>
-                  {typeof c.count === "number" && (
-                    <span className={styles.mobileCountPill}>{c.count}</span>
-                  )}
-                </ScrollLink>
-              </m.div>
-            )
-          })}
+          <p className={styles.mobileNavSectionLabel}>Top collections</p>
+          {shown.map((c, i) => item(`/category/${c.slug}`, c.name, i + 1, c.count))}
+          {hiddenCount > 0 && (
+            <button type="button" className={cn(styles.mobileNavLink, styles.mobileNavMore)} onClick={onBrowseAll}>
+              <span>Browse all {categories.length} collections</span>
+              <ChevronRightIcon aria-hidden className={styles.mobileNavMoreIcon} />
+            </button>
+          )}
+        </>
+      )}
+      {info.length > 0 && (
+        <>
+          <p className={styles.mobileNavSectionLabel}>Help &amp; info</p>
+          {info.map((l, i) => item(l.href, l.label, shown.length + i + 1))}
         </>
       )}
     </>
   )
 }
 
-function MobileNavWithPath(props: { links: NavLinkItem[]; categories: NavCategory[]; onNavigate: () => void }) {
+function MobileNavWithPath(props: { links: NavLinkItem[]; categories: NavCategory[]; onNavigate: () => void; onBrowseAll: () => void }) {
   return <MobileNavItems {...props} pathname={usePathname()} />
 }
 
@@ -351,6 +355,10 @@ export function Header({ categories }: { categories: NavCategory[] }) {
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 12))
 
   const closeMobile = () => setMobileOpen(false)
+  const browseAll = () => {
+    setMobileOpen(false)
+    setSearchOpen(true)
+  }
 
   return (
     <>
@@ -378,12 +386,17 @@ export function Header({ categories }: { categories: NavCategory[] }) {
                     categories={categories}
                     pathname={null}
                     onNavigate={closeMobile}
+                    onBrowseAll={browseAll}
                   />
                 }
               >
-                <MobileNavWithPath links={PRIMARY_NAV_LINKS} categories={categories} onNavigate={closeMobile} />
+                <MobileNavWithPath links={PRIMARY_NAV_LINKS} categories={categories} onNavigate={closeMobile} onBrowseAll={browseAll} />
               </Suspense>
             </nav>
+            <SheetFooter className={styles.mobileSheetFooter}>
+              <p className={styles.mobileNavSectionLabel}>Appearance</p>
+              <ThemeSegmentedControl />
+            </SheetFooter>
           </SheetContent>
         </Sheet>
 
