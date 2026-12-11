@@ -103,6 +103,7 @@ export function placeholderDashboard(): DashboardData {
     days,
     revenue: { current: 125000, previous: 98000 },
     orders: { current: 84, previous: 70 },
+    unpaid: 6,
     averageOrder: { current: 1488, previous: 1400 },
     byStatus: Object.fromEntries(ORDER_STATUSES.map((s, i) => [s, 10 + i])) as Record<OrderStatus, number>,
     attention: { toVerify: 2, awaitingPayment: 3, toFulfil: 4, returnRequests: 1, returnsToReceive: 1, refundsToSend: 1 },

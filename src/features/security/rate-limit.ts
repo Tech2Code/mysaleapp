@@ -20,7 +20,7 @@ const FALLBACK_SALT =
         console.warn("[rate-limit] RATE_LIMIT_SALT is not set; using a per-instance random salt. Set RATE_LIMIT_SALT in the environment.")
         return randomBytes(32).toString("hex")
       })()
-    : "mysaleapp-rl-v1"
+    : "bixibay-rl-v1"
 
 const hash = (value: string) =>
   createHash("sha256")

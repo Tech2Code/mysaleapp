@@ -1,13 +1,13 @@
 import { RefundSummary } from "@/components/shared/refund-summary"
-import { OrderItemThumbs } from "@/components/shared/order-item-thumbs"
 import { OrderStatusBadge } from "@/components/shared/order-status-badge"
-import { ArrowLeftIcon, ChevronRightIcon, PackageIcon, ReceiptTextIcon } from "lucide-react"
+import { ArrowLeftIcon, PackageIcon, ReceiptTextIcon } from "lucide-react"
 import Link from "next/link"
 import { AddressBook } from "@/components/account/address-book"
 import { ProfileOrSettingsView } from "@/components/account/account-nav"
 import { DeactivateSection, PasswordSection, PersonalDetailsSection, PrivacySection, ProfileAuthSync } from "@/components/account/profile-form"
 import { ProfileHub, ProfileSectionShell, ProfileSectionTabs, type ProfileSectionSlug } from "@/components/account/profile-sections"
-import { CustomerOrdersFilterBar, type CustomerOrderFilters, type CustomerOrderRenderItem } from "@/components/account/customer-orders-filter"
+import { CustomerOrdersFilterBar } from "@/components/account/customer-orders-filter"
+import { MyOrderCard } from "@/components/account/my-order-card"
 import { CancellationNotice } from "@/components/shared/cancellation-notice"
 import { CopyButton } from "@/components/shared/copy-button"
 import { InvoiceDocument } from "@/components/shared/invoice-document"
@@ -22,16 +22,16 @@ import { RequestReturn, ReturnRequestsPanel } from "@/components/store/request-r
 import { buttonVariants } from "@/components/ui/button"
 import type { Profile } from "@/features/account/schema"
 import type { Address } from "@/features/addresses/types"
-import { describeHours, formatDeadline, paymentDeadline } from "@/features/orders/deadline"
-import { resolveCustomerPeriod } from "@/features/orders/customer-period"
-import { PLACEHOLDER_TODAY, placeholderOrders } from "@/features/orders/placeholders"
+import type { MyOrdersFilters } from "@/features/orders/my-orders-filters"
+import { placeholderOrders } from "@/features/orders/placeholders"
+import type { MyOrdersData } from "@/features/orders/queries"
 import { canRequestAgain, customerStatusLine, stageInputOf } from "@/features/orders/returns"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
-import { isAwaitingPayment, STATUS_META, type Order, type OrderWithHistory } from "@/features/orders/types"
+import { STATUS_META, type Order, type OrderWithHistory } from "@/features/orders/types"
 import type { StoreSettings } from "@/features/settings/types"
 import type { AddressChangeRequest } from "@/features/orders/address-change"
 import { DELIVERY_CHANGE_REQUESTABLE, DELIVERY_EDITABLE_BY_CUSTOMER } from "@/features/orders/transitions"
-import { formatDate, formatPrice } from "@/lib/format"
+import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import styles from "./account.module.css"
 
@@ -41,47 +41,6 @@ import styles from "./account.module.css"
  */
 
 // ---------------------------------------------------------------- my orders
-
-function MyOrderCard({ o, shop }: { o: Order; shop: StoreSettings }) {
-  return (
-    <Link
-      href={`/account/orders/${o.orderCode}`}
-      className={styles.myOrderCard}
-    >
-      <div className={styles.orderCardHead}>
-        <div className={styles.orderCardId}>
-          <span className={styles.orderCodeMono}>{o.orderCode}</span>
-          <span className={styles.orderDateNote}>{formatDate(o.createdAt)}</span>
-        </div>
-        <span className={styles.orderTotalAmount}>{formatPrice(o.total)}</span>
-      </div>
-      <div className={styles.orderCardBody}>
-        <OrderItemThumbs items={o.items} size="md" />
-        <p className={styles.orderItemsTrunc}>
-          {o.items.map((i) => `${i.name} × ${i.quantity}`).join(", ")}
-        </p>
-      </div>
-      {o.returnStage?.badge && o.returnStage.active && (
-        <p className={styles.returnStageNote}>{o.returnStage.customerDetail}</p>
-      )}
-      {isAwaitingPayment(o) && shop.unpaidOrderExpiryHours > 0 && (
-        <p className={styles.deadlineWarning}>
-          {shop.paymentMode === "gateway"
-            ? `Complete payment by ${formatDeadline(paymentDeadline(o.createdAt, shop.unpaidOrderExpiryHours, o.updatedAt)!)} · unpaid orders are cancelled automatically after ${describeHours(shop.unpaidOrderExpiryHours)}`
-            : o.paymentStatus === "failed"
-              ? `Update UTR by ${formatDeadline(paymentDeadline(o.createdAt, shop.unpaidOrderExpiryHours, o.updatedAt)!)} · orders with a rejected payment are cancelled automatically after ${describeHours(shop.unpaidOrderExpiryHours)}`
-              : `Submit UTR by ${formatDeadline(paymentDeadline(o.createdAt, shop.unpaidOrderExpiryHours, o.updatedAt)!)} · unpaid orders are cancelled automatically after ${describeHours(shop.unpaidOrderExpiryHours)}`}
-        </p>
-      )}
-      <div className={styles.orderCardFoot}>
-        <OrderStatusBadge status={o.status} returnStage={o.returnStage} paymentStatus={o.paymentStatus} audience="customer" />
-        <span className={styles.viewDetailsHint} aria-hidden="true">
-          View details <ChevronRightIcon className={styles.viewDetailsIcon} />
-        </span>
-      </div>
-    </Link>
-  )
-}
 
 function MyOrdersEmpty({
   isFiltered,
@@ -121,72 +80,13 @@ function MyOrdersEmpty({
   )
 }
 
-export function MyOrdersView({
-  orders,
-  shop,
-  filters,
-}: {
-  orders: Order[]
-  shop: StoreSettings
-  filters?: CustomerOrderFilters
-}) {
-  const isPeriodFiltered = filters?.period !== "all"
-  const period = resolveCustomerPeriod({ period: filters?.period }, filters?.today ?? PLACEHOLDER_TODAY)
-  const items: CustomerOrderRenderItem[] = orders.map((o) => {
-    const cancelRefundDue = o.status === "cancelled" && (o.paymentStatus === "paid" || o.paymentStatus === "submitted")
-    const hasRefund =
-      o.paymentStatus === "refunded" ||
-      (o.refundedAmount ?? 0) > 0 ||
-      Boolean(o.returnStage) ||
-      cancelRefundDue
-    const refundPending = Boolean(o.returnStage?.active) || cancelRefundDue
-    const searchText = [
-      o.orderCode,
-      ...o.items.map((i) => `${i.name} ${i.slug}`),
-      o.customerName,
-      o.phone,
-      o.address,
-      o.city,
-      o.pincode,
-      o.note,
-      String(o.total),
-      formatPrice(o.total),
-      formatDate(o.createdAt),
-      o.shipping?.carrier,
-      o.shipping?.trackingNumber,
-      o.paymentReference,
-      o.paymentNote,
-      o.cancellation?.refundReference,
-      o.cancellation?.reason,
-      STATUS_META[o.status].label,
-      o.returnStage?.customerLabel,
-      o.returnStage?.customerDetail,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase()
-
-    const created = Date.parse(o.createdAt)
-    const outsidePeriod =
-      o.status !== "delivered" && o.status !== "cancelled" &&
-      ((period.startIso !== null && created < Date.parse(period.startIso)) ||
-        (period.endIso !== null && created >= Date.parse(period.endIso)))
-
-    return {
-      id: o.id,
-      category: o.status === "delivered" ? "delivered" : o.status === "cancelled" ? "cancelled" : "active",
-      outsidePeriod,
-      hasRefund,
-      refundPending,
-      searchText,
-      node: <MyOrderCard o={o} shop={shop} />,
-    }
-  })
+export function MyOrdersView({ data, filters }: { data: MyOrdersData; filters: MyOrdersFilters }) {
+  const isPeriodFiltered = filters.period !== "all"
   const skeletonNode = (
     <ul className={styles.ordersSkeletonList}>
       {placeholderOrders(3).map((o) => (
         <li key={o.id}>
-          <MyOrderCard o={o} shop={shop} />
+          <MyOrderCard o={o} />
         </li>
       ))}
     </ul>
@@ -196,10 +96,8 @@ export function MyOrdersView({
     <section>
       <h2 className={styles.ordersHeading}>My orders</h2>
       <CustomerOrdersFilterBar
-        period={filters?.period}
-        status={filters?.status}
-        today={filters?.today}
-        items={items}
+        filters={filters}
+        data={data}
         emptyPeriodNode={<MyOrdersEmpty isFiltered={isPeriodFiltered} showAllTimeButton={isPeriodFiltered} />}
         emptyTabNode={<MyOrdersEmpty isFiltered={true} showAllTimeButton={isPeriodFiltered} />}
         skeletonNode={skeletonNode}

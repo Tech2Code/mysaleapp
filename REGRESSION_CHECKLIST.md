@@ -1,4 +1,4 @@
-# Regression & QA Checklist — Kalakriti (MySaleApp)
+# Regression & QA Checklist — BixiBay
 
 Use this checklist before every major release, database migration, payment/auth change, or UI refactor.
 

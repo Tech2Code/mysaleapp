@@ -1,6 +1,6 @@
 # Separate Development & Live (Production) Supabase Database Setup Guide
 
-Abhi aap **Development (`localhost:3000`)** aur **Live (`https://mysaleapp-one.vercel.app`)** dono jagah ek hi Supabase database (`nepfgwfunxebhsfrfxeb`) use kar rahe hain.
+Abhi aap **Development (`localhost:3000`)** aur **Live (`https://bixibay.vercel.app`)** dono jagah ek hi Supabase database (`nepfgwfunxebhsfrfxeb`) use kar rahe hain.
 
 Jab aap future me **Live Production App ke liye alag Supabase Database** banana chahenge (taaki local testing ke dummy orders/products live site par na dikhein aur live customer data 100% safe rahe), tab niche diye gaye **8 exact steps** follow karein.
 
@@ -9,14 +9,14 @@ Jab aap future me **Live Production App ke liye alag Supabase Database** banana 
 ## Architecture Overview: Separate Dev & Live DB Kaise Kaam Karta Hai?
 
 Aapke code me kisi bhi file me Supabase URL hardcode nahi hai:
-- **Supabase Config**: [`src/lib/supabase/config.ts`](file:///d:/nextApps/mysaleapp/src/lib/supabase/config.ts) — `NEXT_PUBLIC_SUPABASE_URL` aur `NEXT_PUBLIC_SUPABASE_ANON_KEY` read karta hai.
-- **Image & CSP Whitelist**: [`next.config.ts`](file:///d:/nextApps/mysaleapp/next.config.ts#L3-L61) — Build time par `NEXT_PUBLIC_SUPABASE_URL` se automatic naye Supabase project ka hostname nikal kar Content-Security-Policy (`img-src`, `connect-src`) aur Next.js Image Optimization (`remotePatterns`) me allow kar deta hai.
-- **Database Schema**: [`supabase/migrations/`](file:///d:/nextApps/mysaleapp/supabase/migrations) — Aapki saari tables, RLS policies, triggers, storage buckets (`products`), aur RPC functions `0001_init.sql` se `0081_promo_discount_whole_rupee.sql` me saved hain.
+- **Supabase Config**: [`src/lib/supabase/config.ts`](file:///d:/nextApps/bixibay-ecommerce/src/lib/supabase/config.ts) — `NEXT_PUBLIC_SUPABASE_URL` aur `NEXT_PUBLIC_SUPABASE_ANON_KEY` read karta hai.
+- **Image & CSP Whitelist**: [`next.config.ts`](file:///d:/nextApps/bixibay-ecommerce/next.config.ts#L3-L61) — Build time par `NEXT_PUBLIC_SUPABASE_URL` se automatic naye Supabase project ka hostname nikal kar Content-Security-Policy (`img-src`, `connect-src`) aur Next.js Image Optimization (`remotePatterns`) me allow kar deta hai.
+- **Database Schema**: [`supabase/migrations/`](file:///d:/nextApps/bixibay-ecommerce/supabase/migrations) — Aapki saari tables, RLS policies, triggers, storage buckets (`products`), aur RPC functions `0001_init.sql` se `0081_promo_discount_whole_rupee.sql` me saved hain.
 
 | Environment | Kahan Chalta Hai? | Kaunsa Env Use Hota Hai? | Kaunsa Supabase DB? |
 |---|---|---|---|
 | **Development** | Aapke PC par (`http://localhost:3000`) | Local `.env.local` file | Purana/Dev Supabase DB (`nepfgwfunxebhsfrfxeb`) |
-| **Production (Live)** | Vercel (`https://mysaleapp-one.vercel.app` ya Custom Domain) | Vercel Dashboard → Environment Variables | **Naya Production Supabase DB** |
+| **Production (Live)** | Vercel (`https://bixibay.vercel.app` ya Custom Domain) | Vercel Dashboard → Environment Variables | **Naya Production Supabase DB** |
 
 ---
 
@@ -25,7 +25,7 @@ Aapke code me kisi bhi file me Supabase URL hardcode nahi hai:
 1. **[Supabase Dashboard](https://supabase.com/dashboard/projects)** kholein.
 2. **"New project"** button par click karein:
    - **Organization**: Apni organization chunein.
-   - **Name**: `mysaleapp-prod` (ya apne brand ka naam + `-prod`).
+   - **Name**: `bixibay-prod` (ya apne brand ka naam + `-prod`).
    - **Database Password**: **"Generate a password"** par click karein aur is password ko kisi safe jagah copy karke save kar lein *(CLI se migrations push karte waqt iski zaroorat padegi)*.
    - **Region**: **`South Asia (Mumbai) [ap-south-1]`** chunein *(India ke users ke liye sabse fast response milega)*.
 3. **"Create new project"** par click karein (project ready hone me 1–2 minute lagenge).
@@ -40,15 +40,15 @@ Jab naya project ready ho jaye:
 2. Left sidebar me **Project Settings (⚙️)** → **API** (ya top bar me **Connect** button) par jayein:
    - **Project URL**: Copy karein (e.g., `https://abcdefghijklmno12345.supabase.co`).
    - **Project API Keys → `anon` `public` (ya `publishable` key)**: Copy karein.
-   - *(Note: `service_role` secret key aapko sirf tab dalni hogi jab aap future me Payment Gateway mode ON karein — detail steps [`payment-gateway-setup.md`](file:///d:/nextApps/mysaleapp/payment-gateway-setup.md) me hain).*
+   - *(Note: `service_role` secret key aapko sirf tab dalni hogi jab aap future me Payment Gateway mode ON karein — detail steps [`payment-gateway-setup.md`](file:///d:/nextApps/bixibay-ecommerce/payment-gateway-setup.md) me hain).*
 
 ---
 
 ## STEP 3: Saari 62 SQL Migrations Naye Production DB me Push Karein
 
-Aapko naye database me ek bhi table ya function haath se banane ki zaroorat nahi hai! [`supabase/migrations/`](file:///d:/nextApps/mysaleapp/supabase/migrations) folder me `0001` se `0081` tak sab kuch maujood hai.
+Aapko naye database me ek bhi table ya function haath se banane ki zaroorat nahi hai! [`supabase/migrations/`](file:///d:/nextApps/bixibay-ecommerce/supabase/migrations) folder me `0001` se `0081` tak sab kuch maujood hai.
 
-Apne VS Code terminal (`d:\nextApps\mysaleapp`) me yeh commands ek-ek karke chalayein:
+Apne VS Code terminal (`d:\nextApps\bixibay-ecommerce`) me yeh commands ek-ek karke chalayein:
 
 ### 3.1 Supabase CLI Login Check Karein
 ```powershell
@@ -81,7 +81,7 @@ npm run db:push
   100% automatic create ho jayenge!
 
 > **Tip (`package.json` Script)**:
-> [`package.json`](file:///d:/nextApps/mysaleapp/package.json#L11-L15) me aap chahein to do alag scripts rakh sakte hain:
+> [`package.json`](file:///d:/nextApps/bixibay-ecommerce/package.json#L11-L15) me aap chahein to do alag scripts rakh sakte hain:
 > - `"db:link:dev": "supabase link --project-ref nepfgwfunxebhsfrfxeb"`
 > - `"db:link:prod": "supabase link --project-ref YOUR_NEW_PROD_PROJECT_REF"`
 > Taaki jab dev DB par kaam karna ho to `npm run db:link:dev` aur jab live DB par migration bhejni ho to `npm run db:link:prod` chala sakein!
@@ -115,12 +115,12 @@ Naye Production Supabase Dashboard me:
 1. Left sidebar me **Authentication** → **URL Configuration** par jayein.
 2. **Site URL** me apni live site ka URL dalein:
    ```text
-   https://mysaleapp-one.vercel.app
+   https://bixibay.vercel.app
    ```
    *(Ya agar custom domain le liya hai to `https://www.yourbrand.com`)*.
 3. **Redirect URLs** me **"Add URL"** par click karke yeh add karein:
    ```text
-   https://mysaleapp-one.vercel.app/**
+   https://bixibay.vercel.app/**
    ```
    *(Aur agar custom domain bhi hai to `https://www.yourbrand.com/**` aur `https://yourbrand.com/**`)*.
 4. **Save changes** par click karein.
@@ -141,9 +141,9 @@ Jab Supabase project badalta hai, to uska Google OAuth callback URL bhi badal ja
 
 ## STEP 6: Vercel Par Naya Production Database Connect Karein
 
-Ab aapka naya Production DB poori tarah ready hai. Use live app (`https://mysaleapp-one.vercel.app`) se jodne ke liye:
+Ab aapka naya Production DB poori tarah ready hai. Use live app (`https://bixibay.vercel.app`) se jodne ke liye:
 
-1. **[Vercel Dashboard](https://vercel.com/dashboard)** → apna project **`mysaleapp-one`** → **Settings** → **Environment Variables** kholein.
+1. **[Vercel Dashboard](https://vercel.com/dashboard)** → apna project **`bixibay`** → **Settings** → **Environment Variables** kholein.
 2. Sirf **`Production`** environment ke liye yeh variables update karein:
    - **`NEXT_PUBLIC_SUPABASE_URL`**:
      ```text
@@ -155,10 +155,10 @@ Ab aapka naya Production DB poori tarah ready hai. Use live app (`https://mysale
      ```
    - **`RATE_LIMIT_SALT`**: Koi bhi lambi random string (e.g. 32+ characters).
    - **`CRON_SECRET`**: Koi bhi lambi random string (unpaid orders auto-expiry cron ke liye).
-   - **`NEXT_PUBLIC_SITE_URL`**: `https://mysaleapp-one.vercel.app` (ya aapka custom domain).
+   - **`NEXT_PUBLIC_SITE_URL`**: `https://bixibay.vercel.app` (ya aapka custom domain).
 3. **Save** karein.
 4. **Redeploy Karein (Mandatory)**:
-   - Vercel me `NEXT_PUBLIC_*` variables build time par bundle hote hain aur [`next.config.ts`](file:///d:/nextApps/mysaleapp/next.config.ts#L3-L61) naye Supabase URL se CSP aur image hostnames banata hai.
+   - Vercel me `NEXT_PUBLIC_*` variables build time par bundle hote hain aur [`next.config.ts`](file:///d:/nextApps/bixibay-ecommerce/next.config.ts#L3-L61) naye Supabase URL se CSP aur image hostnames banata hai.
    - Isliye **Deployments** tab me jayein → latest deployment ke `⋮` menu par click karein → **Redeploy** kar dein!
 
 ---
@@ -175,8 +175,8 @@ Ab aapka naya Production DB poori tarah ready hai. Use live app (`https://mysale
 ## STEP 8: Live Site Par Final Launch Verification Checklist
 
 Vercel Redeploy complete hone ke baad:
-1. [https://mysaleapp-one.vercel.app/admin/login](https://mysaleapp-one.vercel.app/admin/login) kholein aur Step 4 me banaye gaye naye Admin Email & Password se login karein.
-2. [https://mysaleapp-one.vercel.app/admin/launch](https://mysaleapp-one.vercel.app/admin/launch) (**Data & launch** page) kholein — yeh page aapko ek hi jagah dikha dega ki naye Production DB me kaun-kaun si settings baaki hain:
+1. [https://bixibay.vercel.app/admin/login](https://bixibay.vercel.app/admin/login) kholein aur Step 4 me banaye gaye naye Admin Email & Password se login karein.
+2. [https://bixibay.vercel.app/admin/launch](https://bixibay.vercel.app/admin/launch) (**Data & launch** page) kholein — yeh page aapko ek hi jagah dikha dega ki naye Production DB me kaun-kaun si settings baaki hain:
    - [ ] **Admin → Settings** (`/admin/settings`) me ja kar Shop Name, Tagline, Description, WhatsApp Number, UPI ID (`upiId`), Contact Email/Phone, City, aur Delivery/Shipping charges save karein.
    - [ ] **Admin → Categories** (`/admin/categories`) me apni real categories add karein.
    - [ ] **Admin → Products** (`/admin/products/new`) me ek real product photo ke saath upload karke check karein ki photo upload aur storefront display dono smooth chal rahe hain.
@@ -185,7 +185,7 @@ Vercel Redeploy complete hone ke baad:
 
 ## STEP 9: Future me Nayi SQL Migrations Dono DBs (Dev + Prod) me Automatic Kaise Chalayein?
 
-Sabse pehle yeh samjhein ki **roz-roz har UI/code change par migration chalane ki zaroorat nahi hoti** — migration sirf tab chalti hai jab aap [`supabase/migrations/`](file:///d:/nextApps/mysaleapp/supabase/migrations) me koi nayi `.sql` file (jaise `0047_...sql`) banate hain.
+Sabse pehle yeh samjhein ki **roz-roz har UI/code change par migration chalane ki zaroorat nahi hoti** — migration sirf tab chalti hai jab aap [`supabase/migrations/`](file:///d:/nextApps/bixibay-ecommerce/supabase/migrations) me koi nayi `.sql` file (jaise `0047_...sql`) banate hain.
 
 Jab bhi nayi SQL migration bane, aapko manually do-do baar mehnat na karni pade, uske liye yeh **3 options** hain:
 
@@ -247,8 +247,8 @@ jobs:
 
 ---
 
-### Option B: [`package.json`](file:///d:/nextApps/mysaleapp/package.json) me 1-Click Commands (Terminal Control)
-Agar aap terminal se ek hi command me Dev ya Prod (ya dono) par migration push karna chahte hain, to [`package.json`](file:///d:/nextApps/mysaleapp/package.json#L11-L15) ke `"scripts"` section me yeh scripts rakh sakte hain:
+### Option B: [`package.json`](file:///d:/nextApps/bixibay-ecommerce/package.json) me 1-Click Commands (Terminal Control)
+Agar aap terminal se ek hi command me Dev ya Prod (ya dono) par migration push karna chahte hain, to [`package.json`](file:///d:/nextApps/bixibay-ecommerce/package.json#L11-L15) ke `"scripts"` section me yeh scripts rakh sakte hain:
 
 ```json
 "db:link:dev": "supabase link --project-ref nepfgwfunxebhsfrfxeb",

@@ -514,11 +514,11 @@ function StoreSettingsFormInner({
           // Apply theme immediately on the active document so the Admin Panel updates without a hard reload
           if (typeof document !== "undefined") {
             document.documentElement.dataset.theme = values.themePreset
-            let customStyleEl = document.getElementById("kalakriti-custom-theme")
+            let customStyleEl = document.getElementById("bixibay-custom-theme")
             if (values.themePreset === "custom" && values.themeCustom) {
               if (!customStyleEl) {
                 customStyleEl = document.createElement("style")
-                customStyleEl.id = "kalakriti-custom-theme"
+                customStyleEl.id = "bixibay-custom-theme"
                 document.head.appendChild(customStyleEl)
               }
               customStyleEl.textContent = buildCustomThemeCss(values.themeCustom)

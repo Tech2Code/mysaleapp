@@ -1,14 +1,23 @@
-import { Suspense } from "react"
-import { Skeletonize } from "@/components/shared/skeletonize"
 import { PageHeader } from "@/components/store/page-header"
-import { PagedProductGrid } from "@/components/store/paged-product-grid"
-import { placeholderCards } from "@/features/products/placeholders"
-import { toCardData, type Category, type ProductCardData } from "@/features/products/types"
-import { ProductGrid } from "./product-grid"
+import type { ShopFilters, ShopPageResult } from "@/features/products/shop-query"
+import type { Category } from "@/features/products/types"
+import { ShopBrowser } from "./shop-browser"
 import styles from "./page-views.module.css"
 
 /** A category page body (no JSON-LD). The page passes real data; loading.tsx passes placeholders inside <Skeletonize>. */
-export function CategoryView({ category, products }: { category: Pick<Category, "name" | "description">; products: ProductCardData[] }) {
+export function CategoryView({
+  category,
+  slug,
+  filters,
+  result,
+  preview = false,
+}: {
+  category: Pick<Category, "name" | "description">
+  slug: string
+  filters: ShopFilters
+  result: ShopPageResult
+  preview?: boolean
+}) {
   return (
     <>
       <PageHeader
@@ -17,21 +26,11 @@ export function CategoryView({ category, products }: { category: Pick<Category, 
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Shop all", href: "/products" }, { name: category.name }]}
       />
       <div className={styles.pageBodyContainer}>
-        {products.length ? (
-          // PagedProductGrid reads ?page= (useSearchParams), which must sit inside a Suspense boundary
-          <Suspense
-            fallback={
-              <Skeletonize>
-                <ProductGrid products={placeholderCards(12)} />
-              </Skeletonize>
-            }
-          >
-            <PagedProductGrid products={products.map(toCardData)} />
-          </Suspense>
+        {/* the shop query falls back to popular picks when nothing matches: for a category that means it has no products */}
+        {result.fallback ? (
+          <p className={styles.emptyCollectionBox}>New products for this category are coming soon. Check back shortly!</p>
         ) : (
-          <p className={styles.emptyCollectionBox}>
-            New products for this category are coming soon. Check back shortly!
-          </p>
+          <ShopBrowser basePath={`/category/${slug}`} categories={null} filters={filters} result={result} preview={preview} />
         )}
       </div>
     </>

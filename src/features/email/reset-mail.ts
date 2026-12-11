@@ -1,6 +1,7 @@
 import { siteConfig } from "@/config/site"
 import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { fail } from "@/lib/action-result"
+import { runInBackground } from "@/lib/background"
 import { buildPasswordChangedEmail, buildPasswordResetEmail } from "@/features/email/templates"
 import { generateResetToken, getServerRpcSecret, hashResetToken } from "@/features/email/crypto"
 import { resolveMailerPayload, sendEmailWithGmailSmtp, type EncryptedMailerPayload } from "@/features/email/mailer"
@@ -52,11 +53,14 @@ export async function trySendResetEmailViaSmtp(
     scope: opts.scope,
     expiresMinutes: RESET_TTL_MINUTES,
   })
-  const sent = await sendEmailWithGmailSmtp(
-    { ...smtp, senderName: smtp.senderName || shop.shopName, replyTo: smtp.replyTo || shop.email || smtp.gmailUser },
-    { to: res.email, subject: doc.subject, html: doc.html, text: doc.text }
-  )
-  if (!sent.ok) console.error(`[${opts.scope}-reset] reset email could not be sent; check the Gmail App Password`)
+  const recipientEmail = res.email
+  await runInBackground(async () => {
+    const sent = await sendEmailWithGmailSmtp(
+      { ...smtp, senderName: smtp.senderName || shop.shopName, replyTo: smtp.replyTo || shop.email || smtp.gmailUser },
+      { to: recipientEmail, subject: doc.subject, html: doc.html, text: doc.text }
+    )
+    if (!sent.ok) console.error(`[${opts.scope}-reset] reset email could not be sent; check the Gmail App Password`)
+  })
   return true
 }
 
@@ -120,21 +124,20 @@ export async function sendPasswordChangedMail(opts: {
 }): Promise<void> {
   const smtp = resolveMailerPayload(opts.mailer)
   if (!smtp) return
-  try {
-    const [shop, origin] = await Promise.all([getStoreSettings(), opts.origin()])
-    const doc = buildPasswordChangedEmail({
-      shopName: shop.shopName,
-      recipientName: opts.recipientName,
-      scope: opts.scope,
-      loginUrl: opts.loginUrl(origin ?? siteConfig.url),
-    })
+  const [shop, origin] = await Promise.all([getStoreSettings().catch(() => null), opts.origin().catch(() => null)])
+  if (!shop) return
+  const doc = buildPasswordChangedEmail({
+    shopName: shop.shopName,
+    recipientName: opts.recipientName,
+    scope: opts.scope,
+    loginUrl: opts.loginUrl(origin ?? siteConfig.url),
+  })
+  await runInBackground(async () => {
     await sendEmailWithGmailSmtp(
       { ...smtp, senderName: smtp.senderName || shop.shopName, replyTo: smtp.replyTo || shop.email || smtp.gmailUser },
       { to: opts.to, subject: doc.subject, html: doc.html, text: doc.text }
     )
-  } catch {
-    // Non-blocking: the password is already updated.
-  }
+  })
 }
 
 /** Legacy recovery-session flow: sets the password, mapping Supabase's "same password" answers to one message. Returns a failure result or null. */

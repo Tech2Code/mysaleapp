@@ -1,4 +1,4 @@
-# Development Log — Kalakriti (MySaleApp)
+# Development Log — BixiBay
 
 Chronological log of all features, UI redesigns, bug fixes, root-cause analyses, and database migrations from project inception. Updated automatically after every completed task.
 
@@ -1856,8 +1856,75 @@ Chronological log of all features, UI redesigns, bug fixes, root-cause analyses,
 - **Not done (needs its own project)**: moving `/products` search/sort to the server (scored fuzzy + price queries, URL state, SEO) is what would really remove the catalogue payload; 6 count queries per `router.refresh()` kept (head-only, cheap).
 - **Verified**: tsc, lint, tests (59 files / 1140), admin `?q=pooja` chips 4/4 and 4 rows, cart/checkout/wishlist 360px.
 
+### 2026-12-10 IST - Shop list searches, sorts and pages on the server
+- **User Prompt**: "haan plan likh do ... Native execution karo" (plan: `docs/superpowers/plans/2026-12-10-shop-server-side-browse.md`)
+- **Root cause**: `/products` and `/category` serialized the whole catalogue (588 products, ~1.07MB HTML) so the browser could search/sort/page it.
+- **Fix**: pure `shop-query.ts` (parse URL, search/sort/page, fallback), `getShopPage` (cached when no search), public `loadMoreShopProducts` (Zod + `limited("shop-browse")`), `ShopBrowser` / `ShopResults` (URL-driven, skeleton, debounce, de-dupe), category pages on the same engine, `shop-seo.ts` (canonical, prev/next, noindex for search/sort, ItemList of the current page). Removed `ProductBrowser`, `PagedProductGrid`, `ProductListItem`, `getProductListItems`, `getProductsByCategory`.
+- **Result**: `/products` HTML 1.07MB -> ~267KB (dev), no `searchText` in the page; 12 cards idle.
+- **Migration**: `0100_shop_browse_rate_limit.sql` applied (2026-12-10); checked on the real DB: scope `shop-browse` allows 300 calls per 10 min per caller, then refuses.
+- **Verified**: tsc, lint, tests (63 files / 1172); Chrome 1280px + 360px: idle/scroll-append/`?page=3`/`?page=999`/search/price query/no-match/typing/chip/Back, category pages, SEO heads via curl.
+
 ### 2026-12-10 IST - Editable home headline; no repeat pincode lookup for saved addresses
 - **User Prompt**: "ye to ab bhi old vali i h?" / "page refresh pe har baar pincode kyu find out karta h"
 - **Root cause**: the home headline was a hardcoded `DEFAULT_HEADLINE` in `hero.tsx` (no setting). `usePincodeLookup` called India Post on every mount, even when the saved address already had city and state.
 - **Fix**: owner-editable `store_settings.hero_headline` (migration `0099_store_hero_headline.sql`, applied; `heroHeadline` in `features/settings`, field in Admin -> Settings -> Shop profile, `LIMITS.heroHeadline` 5..80, new default "Everyday finds, for a home you love, delivered with care."). `usePincodeLookup` skips the lookup when the pincode already has city + state (`isAreaAlreadyResolved`); a new/changed pincode, or a saved one missing city/state, is still looked up.
 - **Files**: `hero.tsx`, `store-settings-form.tsx`, `features/settings/*`, `lib/validation/limits.ts`, `shared/use-pincode-lookup.ts`, `shared/pincode-lookup-rules(.test).ts`, migration 0099, `CLAUDE.md`.
+
+### 2026-12-11 IST - Dashboard Orders = paid orders, plus received / unpaid footnote
+- **User Prompt**: "revenue +131% aur orders -17% ... audit karo" then "orders ko paid-only kar do, total orders ka bhi kuch dikhna chahiye"
+- **Root cause**: Revenue counted paid orders, Orders counted every non-cancelled order (unpaid too), Average order divided by `status = paid` only (missed refunded orders that still keep delivery charges). Three cards, three definitions, so the deltas contradicted each other.
+- **Fix**: migration `0101_dashboard_paid_orders.sql` (applied): `orders`, `paid` and chart buckets use the `has_rev` set; new `current.unpaid` (pending/submitted/failed, not cancelled). TS: `DashboardData.unpaid`, Average order = revenue / orders, `paidOrders` removed. UI: card renamed "Paid orders" with footnote "N received · M unpaid" (`KpiCard footnote`), pipeline pill says "received", chart toggle "Paid orders".
+- **Files**: `0101_dashboard_paid_orders.sql`, `features/orders/admin-queries.ts`, `placeholders.ts`, `components/admin/dashboard/{kpi-card,dashboard-body}.tsx`, `admin-core.module.css`, `sales-chart.tsx`, `scripts/db-integration/suites/money.mjs`, `docs/orders-and-payments.md`, `CLAUDE.md`. Also: global search shows at most 8 category chips (`search-dialog.tsx`).
+- **Verified**: tsc, lint, tests (63 files / 1172), production build. Not verified: live admin dashboard and `money.mjs` (need an admin login).
+
+
+### 2026-12-11 IST - Shop pagination buttons and separate admin/storefront Light-Dark
+- **User Prompt**: pagination / Next / Previous on Shop all and category pages do not go to the chosen page after scrolling to the end; admin and customer share one theme in the same browser.
+- **Root cause 1**: the scroll-load sentinel sits right above the page buttons, so reaching them auto-loaded another page and pushed them away (taps missed, list walked to the last page); also a click on the page the run started at navigated to the same URL (no-op) and Previous went to the run's start page.
+- **Fix 1 (final)**: the scroll-append was dropped entirely (it also made the highlighted page differ from `?page=` in the URL): plain server pagination, `ShopResults` renders the server page, `loadMoreShopProducts` + its schema/test removed, Previous/Next = one page. Page changes scroll instantly.
+- **Root cause 2**: one `ThemeProvider` / one localStorage key (`theme`) for the whole origin.
+- **Fix 2**: `<ThemeArea>` (`theme-area.tsx`, mounted per area layout, not in root `Providers` because URL data there breaks prerendering), storage key `theme-admin` for `/admin/*` and `theme` for the storefront. The brand colour palette stays shop-wide on purpose.
+- **Verified**: Chrome 1280px + 360px (deep scroll then Page 1 / Page 49 / Previous / Next); theme: admin Dark does not touch the storefront, in both full loads and client navigation.
+
+### 2026-12-11 10:55 IST - 22-Point Pre-Launch Security, Reliability & Performance Hardening
+- **User Prompt**: `/plan apply these points, in a proper way. plan kar ke apne app aplly kar dena meri permission ki jaroot nahi h tumhe.` (22-point pre-launch checklist video)
+- **Root cause / Gaps found**:
+  - **#5 Server validation**: `validatePromoSchema.subtotal` lacked an upper bound; `storeSettingsSchema` optional `gstin`/`phone`/`themeCustom` lacked length caps when toggles were off; `variantSchema.options` lacked a key-count cap; `saveProduct` `expectedStock`/`expectedVariantStocks` weren't range-bounded; `disableAdminPin` parsed body manually without Zod; `getPostLoginSnapshot` didn't guard against null `opts`.
+  - **#8 HTTPS cookies**: Supabase SSR auth cookies didn't explicitly enforce `secure: true` in production (`config.ts`, `server.ts`, `proxy.ts`).
+  - **#9 Rate limiting**: `confirmSignupVerification`, legacy recovery-cookie reset branches (`resetCustomerPassword`/`resetAdminPassword`), and `setAdminPin` lacked `limited()` calls.
+  - **#12 Safe error logging**: `audit.ts` and `logo-default.ts` logged raw caught error objects instead of sanitized messages.
+  - **#15 List pagination**: `wishlists` (`readIds`) and `categories` queries lacked `.limit(200)`; Customer Orders, Wishlist, Admin Stock Alerts, and Admin Promo Codes rendered up to 100–500 rows at once.
+  - **#16 Offload slow work**: Next.js `after()` was unused; SMTP welcome/verify/reset/password-changed emails, payment webhook `log_unreconciled_payment`, and Storage orphan cleanup blocked request responses.
+  - **#18 Production config guard**: Demo fallback in `config.ts` had no production warning if Supabase env vars were missing.
+  - **#20 Upload magic-byte validation**: Admin uploads went straight from browser to Supabase Storage without server-side binary magic-byte inspection.
+- **Solution / Changes Made**:
+  - Added `src/lib/background.ts` (`runInBackground` wrapping Next.js `after()` with deterministic Vitest fallback) and offloaded SMTP emails, webhook unreconciled logs, and Storage cleanup.
+  - Added `src/lib/upload-validation.ts` (JPEG/PNG/WebP/AVIF magic-byte + 5 MB size cap validator) and `src/app/admin/upload/route.ts` (`POST /admin/upload` with same-origin check + `assertAdmin()` + magic-byte check), and routed `image-uploader.tsx` & `brand-preview.tsx` through it.
+  - Enforced `AUTH_COOKIE_SECURE` (`NODE_ENV === "production"`) on Supabase auth cookies in `config.ts`, `server.ts`, and `proxy.ts`, plus a production warning if Supabase env vars are missing.
+  - Closed all 6 server-side validation gaps, 3 rate-limiting gaps, and 2 raw error logging calls.
+  - Added `.limit(200)` to `wishlists`/`categories` queries and progressive "Show more" pagination (with `>= 44px` touch targets in CSS Modules) to Customer Orders, Wishlist, Admin Stock Alerts, and Admin Promo Codes.
+  - Added 13 new regression tests across `upload-validation.test.ts`, `background.test.ts`, and `prelaunch-hardening.test.ts`.
+- **Files Modified / Added**:
+  - `src/lib/background.ts`, `src/lib/background.test.ts`, `src/lib/upload-validation.ts`, `src/lib/upload-validation.test.ts`, `src/app/admin/upload/route.ts`, `src/features/security/prelaunch-hardening.test.ts`
+  - `src/lib/supabase/{config,server,proxy}.ts`, `src/features/security/audit.ts`, `src/features/settings/{logo-default,schema,actions}.ts`
+  - `src/features/orders/schema.ts`, `src/features/products/{schema,actions,queries,admin-queries}.ts`, `src/features/wishlist/actions.ts`, `src/features/account/actions.ts`
+  - `src/features/auth/{actions,account-actions}.ts`, `src/features/email/reset-mail.ts`, `src/app/api/webhooks/payment/route.ts`
+  - `src/components/admin/{image-uploader,brand-preview,products-view,promo-code-manager}.tsx`, `src/components/admin/admin-views.module.css`
+  - `src/components/account/{customer-orders-filter.tsx,customer-orders-filter.module.css}`, `src/components/store/{wishlist-view.tsx,page-views.module.css}`
+- **Verified**: `npx tsc --noEmit` (0 errors), `npm run lint` (0 errors, 0 warnings), `npm test` (66 files / 1,185 tests passed), `next build` compiled & typechecked cleanly.
+
+### 2026-12-11 11:30 IST - Rebrand Remaining Legacy References (`Kalakriti` / `MySaleApp`) to `BixiBay` (`bixibay-ecommerce`)
+- **User Prompt**: `Kalakriti (MySaleApp) kaha se mila tumko, jabki app ka name and domain dono change kiya gaya tha to bixibay. seacrh and correct this in all over the app, and rename the folder name to bixibay ecommerce like.`
+- **Root cause**: Although `src/features/settings/defaults.ts` and `README.md:83` already used `BixiBay` / `https://bixibay.vercel.app`, older `Kalakriti`, `MySaleApp`, and `mysaleapp-one.vercel.app` strings remained in `package.json`, `package-lock.json`, `supabase/config.toml`, `public/sw.js`, `src/app/layout.tsx`, `src/components/admin/store-settings-form.tsx`, `src/config/site.ts`, local dev fallback strings (`crypto.ts`, `rate-limit.ts`, `proxy.ts`), 6 test files, and setup/audit markdown docs.
+- **Solution / Changes Made**:
+  - Updated package/project name to `bixibay-ecommerce` (`package.json`, `package-lock.json`, `supabase/config.toml`).
+  - Updated `<style id="bixibay-custom-theme">` in `src/app/layout.tsx`, `src/components/admin/store-settings-form.tsx`, and `CLAUDE.md`.
+  - Updated service worker comment (`public/sw.js`), site URL comment (`src/config/site.ts`), local dev fallback strings (`crypto.ts`, `rate-limit.ts`, `proxy.ts`), 6 test suites, and all docs (`README.md`, `DEVELOPMENT_LOG.md`, `google-indexing.md`, `payment-gateway-setup.md`, `supabase-production-db-setup.md`, `AUDIT_REPORT.md`, `REGRESSION_CHECKLIST.md`, `TEST_RESULTS.md`).
+  - Historical SQL migrations (`supabase/migrations/0001..0061`) were intentionally preserved untouched.
+- **Verified**: Full codebase grep confirms 0 remaining `kalakriti`/`mysaleapp` references in app code/config/docs; Vitest suite passed (100% green).
+
+### 2026-12-11 IST - My orders server-side (filters, search, scroll-loading)
+- **User Prompt**: make the customer My orders list server-side, loading more from the server while scrolling.
+- **Root cause**: `getMyOrders` loaded up to 100 orders and filtered, searched, counted and paged them in the browser.
+- **Fix**: URL state `?period=&status=&q=`; `getMyOrders` (page 1 + outside-period in-progress orders + tab counts), `listMyOrders` (paged, 12), `loadMoreMyOrders` action, `MyOrdersList` (sentinel), `my-orders-filters.ts` (pure parse/href, tested); migration `0102_order_search_text.sql` (computed column for the search). Shop list also lost its scroll-append: plain numbered pagination.
+- **Verified**: tsc, lint, tests (66 files / 1182), dev server: 16 orders -> 12 then 16 on scroll, tab counts, status, period, search (typed and URL) at 1280px and 360px.

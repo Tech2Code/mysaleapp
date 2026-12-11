@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import { CookieBanner } from "@/components/shared/cookie-banner"
+import { ThemeArea } from "@/components/shared/theme-area"
 import { JsonLd } from "@/components/shared/json-ld"
 import { AnnouncementBar } from "@/components/store/announcement-bar"
 import { CartDrawer } from "@/components/store/cart-drawer"
@@ -19,7 +20,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
   const nav = rankByPopularity(categories).map(({ name, slug, count }) => ({ name, slug, count }))
 
   return (
-    <>
+    <ThemeArea area="store">
       <a
         href="#main"
         className={styles.skipLink}
@@ -40,6 +41,6 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       </Suspense>
       <CookieBanner />
       <JsonLd data={organizationJsonLd(settings)} />
-    </>
+    </ThemeArea>
   )
 }

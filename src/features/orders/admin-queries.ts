@@ -313,7 +313,7 @@ export async function getOrderById(idOrCode: string): Promise<OrderWithHistory |
 }
 
 /** One bar/point of the chart: a day, or a whole month for long ranges. */
-export type DayPoint = { date: string; label: string; revenue: number; orders: number; paidOrders?: number }
+export type DayPoint = { date: string; label: string; revenue: number; orders: number }
 
 export type TopProduct = { productId: string; name: string; image: string | null; quantity: number; revenue: number }
 
@@ -328,9 +328,11 @@ export type DashboardData = {
   hasPrevious: boolean
   /** Chart points over the range, oldest first (India time). */
   days: DayPoint[]
-  /** Totals for the range and for the equally long period before it. */
+  /** Totals for the range and for the equally long period before it. `orders` = PAID orders (the set revenue is made of), so averageOrder = revenue / orders. */
   revenue: { current: number; previous: number }
   orders: { current: number; previous: number }
+  /** Orders placed in the range that are still unpaid (pending / submitted / failed, not cancelled). */
+  unpaid: number
   averageOrder: { current: number; previous: number }
   /** Orders in the range by status. */
   byStatus: Record<OrderStatus, number>
@@ -347,9 +349,9 @@ const monthLabel = (d: Date) => d.toLocaleDateString("en-IN", { month: "short", 
 
 type StatNumber = number | string
 type DashboardStats = {
-  buckets: { key: string; revenue: StatNumber; orders: StatNumber; paidOrders?: StatNumber }[]
-  current: { revenue: StatNumber; orders: StatNumber; paid: StatNumber }
-  previous: { revenue: StatNumber; orders: StatNumber; paid: StatNumber }
+  buckets: { key: string; revenue: StatNumber; orders: StatNumber }[]
+  current: { revenue: StatNumber; orders: StatNumber; unpaid?: StatNumber }
+  previous: { revenue: StatNumber; orders: StatNumber }
   byStatus: Partial<Record<OrderStatus, StatNumber>>
   topProducts: { productId: string; name: string; image: string | null; quantity: StatNumber; revenue: StatNumber }[]
 }
@@ -401,7 +403,7 @@ export async function getDashboard(range: DashboardRange): Promise<DashboardData
     const d = new Date(t)
     const key = bucketKey(d)
     if (index.has(key)) continue
-    const point: DayPoint = { date: key, label: range.bucket === "month" ? monthLabel(d) : dayLabel(d), revenue: 0, orders: 0, paidOrders: 0 }
+    const point: DayPoint = { date: key, label: range.bucket === "month" ? monthLabel(d) : dayLabel(d), revenue: 0, orders: 0 }
     days.push(point)
     index.set(key, point)
   }
@@ -410,12 +412,11 @@ export async function getDashboard(range: DashboardRange): Promise<DashboardData
     if (point) {
       point.revenue = Number(b.revenue)
       point.orders = Number(b.orders)
-      point.paidOrders = Number(b.paidOrders ?? b.orders)
     }
   }
 
   const byStatus = Object.fromEntries(ORDER_STATUSES.map((s) => [s, Number(stats.byStatus[s] ?? 0)])) as Record<OrderStatus, number>
-  const totals = (p: DashboardStats["current"]) => ({ revenue: Number(p.revenue), orders: Number(p.orders), paid: Number(p.paid) })
+  const totals = (p: DashboardStats["previous"]) => ({ revenue: Number(p.revenue), orders: Number(p.orders) })
   const cur = totals(stats.current)
   const prev = totals(stats.previous)
 
@@ -431,9 +432,10 @@ export async function getDashboard(range: DashboardRange): Promise<DashboardData
     days,
     revenue: { current: cur.revenue, previous: prev.revenue },
     orders: { current: cur.orders, previous: prev.orders },
+    unpaid: Number(stats.current.unpaid ?? 0), // 0 until migration 0101 is applied
     averageOrder: {
-      current: cur.paid ? cur.revenue / cur.paid : 0,
-      previous: prev.paid ? prev.revenue / prev.paid : 0,
+      current: cur.orders ? cur.revenue / cur.orders : 0,
+      previous: prev.orders ? prev.revenue / prev.orders : 0,
     },
     byStatus,
     attention: {

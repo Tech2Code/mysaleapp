@@ -102,7 +102,7 @@
 /* Section: "Need to fix something?" action list (verifying panel) */
 .verifyingBox .fixActions { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; border-top: 1px solid var(--tone-warning-border); padding-top: 12px; }
 .fixActions .fixActionsLabel { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted-foreground); }
-.fixActions .fixActionBtn { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 10px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 6px 10px; text-align: left; color: var(--foreground); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease; }
+.fixActions .fixActionBtn { display: flex; width: 100%; min-height: var(--controlHXl); align-items: center; gap: 10px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); padding: 6px 10px; text-align: left; color: var(--foreground); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease; }
 .fixActions .fixActionBtn:hover { border-color: color-mix(in oklab, var(--primary) 45%, transparent); background-color: color-mix(in oklab, var(--primary) 5%, var(--card)); }
 .fixActions .fixActionBtn:active { transform: scale(0.99); }
 .fixActions .fixActionBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

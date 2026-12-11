@@ -1,4 +1,4 @@
-/* Kalakriti service worker — fast launch & offline support for the installable app.
+/* BixiBay service worker — fast launch & offline support for the installable app.
  * Strategy:
  *  - Pre-cache: /, /?source=pwa, and /offline on install for instant PWA launch.
  *  - Static build assets (/_next/static): cache-first (they are content-hashed).

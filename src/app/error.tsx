@@ -3,6 +3,7 @@
 import { RotateCcwIcon } from "lucide-react"
 import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
+import { ThemeArea } from "@/components/shared/theme-area"
 import styles from "@/app/(store)/store-layout.module.css"
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -11,6 +12,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error])
 
   return (
+    <ThemeArea area="store">
     <main className={styles.errorCenterMain}>
       <div>
         <h1 className={styles.statusPageTitle}>Something went wrong</h1>
@@ -20,5 +22,6 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         </Button>
       </div>
     </main>
+    </ThemeArea>
   )
 }

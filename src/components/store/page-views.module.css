@@ -106,3 +106,6 @@
 @media (min-width: 1280px) {
   .wishlistGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+.loadMoreRow { display: flex; justify-content: center; padding-top: 24px; }
+.loadMoreRow .loadMoreBtn { min-height: var(--controlHLg); padding: 0 24px; border-radius: var(--radiusControl); }
+.loadMoreBtn .loadMoreIcon { width: 16px; height: 16px; }

@@ -1,6 +1,6 @@
 "use client"
 
-import { HeartIcon, ShoppingBagIcon, SparklesIcon } from "lucide-react"
+import { ChevronDownIcon, HeartIcon, ShoppingBagIcon, SparklesIcon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -185,12 +185,31 @@ export function WishlistView({ preview = false }: { preview?: boolean }) {
   )
 }
 
+const WISHLIST_PAGE_SIZE = 12
+
 function WishlistGrid({ products }: { products: ProductCardData[] }) {
+  const [visibleCount, setVisibleCount] = useState(WISHLIST_PAGE_SIZE)
+  const shown = products.slice(0, visibleCount)
+  const remaining = products.length - shown.length
   return (
-    <div className={styles.wishlistGrid}>
-      {products.map((p) => (
-        <ProductCard key={p.id} product={p} />
-      ))}
-    </div>
+    <>
+      <div className={styles.wishlistGrid}>
+        {shown.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
+      </div>
+      {remaining > 0 && (
+        <div className={styles.loadMoreRow}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setVisibleCount((n) => n + WISHLIST_PAGE_SIZE)}
+            className={styles.loadMoreBtn}
+          >
+            <ChevronDownIcon className={styles.loadMoreIcon} aria-hidden="true" /> Show more saved items ({remaining} remaining)
+          </Button>
+        </div>
+      )}
+    </>
   )
 }

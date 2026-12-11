@@ -14,7 +14,7 @@
 .monoStrong { font-family: var(--font-mono); font-weight: 600; color: var(--foreground); }
 /* Products View Header & Switcher */
 .headerActions { display: flex; flex: 1 1 100%; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.headerActions .addProductBtn, .primaryActionWrap .addProductBtn, .topActionRow .addCategoryBtn { min-height: 44px; border-radius: var(--radiusControl); padding-left: 14px; padding-right: 14px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.headerActions .addProductBtn, .primaryActionWrap .addProductBtn, .topActionRow .addCategoryBtn { min-height: var(--controlHLg); border-radius: var(--radiusControl); padding-left: 14px; padding-right: 14px; font-size: 13px; line-height: 18px; font-weight: 600; }
 /* Products Filter Bar */
 .filterBar { margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 12px; border: 1px solid var(--border); padding: 12px; }
 .filterBar > * { min-width: 0; max-width: 100%; }
@@ -125,7 +125,7 @@
 .draftBanner .draftBannerMeta { display: block; font-size: 13px; color: var(--muted-foreground); }
 .draftBanner .draftBannerWarn { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--tone-warning-fg); }
 .draftBanner .draftBannerActions { display: flex; flex-wrap: wrap; gap: 8px; }
-.draftBanner .draftBannerBtn { min-height: 44px; flex: 1 1 140px; border-radius: var(--radiusControl); gap: 6px; }
+.draftBanner .draftBannerBtn { min-height: var(--controlHLg); flex: 1 1 140px; border-radius: var(--radiusControl); gap: 6px; }
 .draftBanner .draftBannerBtn svg { width: 16px; height: 16px; }
 .productFormGrid { display: grid; gap: 16px; }
 .productFormGrid .formColumn { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
@@ -185,7 +185,7 @@
 .categoryCard .categoryStats { display: flex; flex-wrap: wrap; gap: 6px; }
 .categoryStats .categoryStat { border-radius: 9999px; background-color: var(--muted); padding: 2px 10px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--muted-foreground); }
 .categoryCard .categoryActions { display: flex; gap: 8px; margin-top: auto; border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent); padding-top: 12px; }
-.categoryActions .categoryActionBtn { flex: 1 1 0%; min-height: 40px; border-radius: var(--radiusControl); }
+.categoryActions .categoryActionBtn { flex: 1 1 0%; min-height: var(--controlHMd); border-radius: var(--radiusControl); }
 .categoryActions .deleteBtn { color: var(--destructive); }
 .categoryActions .deleteBtn:hover { background-color: color-mix(in oklab, var(--destructive) 10%, transparent); }
 .categoryGrid.categoryListMode { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -244,7 +244,7 @@
 .settingsWorkspace .settingsPaneCol { display: none; min-width: 0; flex-direction: column; gap: 16px; }
 .settingsPaneCol .settingsUnsavedBanner, .settingsNavCol .settingsHubUnsavedBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid var(--tone-warning-border); background-color: var(--tone-warning-bg-soft); padding: 12px 14px; }
 .settingsUnsavedBanner .settingsUnsavedText, .settingsHubUnsavedBar .settingsUnsavedText { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tone-warning-fg-strong); }
-.settingsUnsavedBanner .settingsUnsavedBtn, .settingsHubUnsavedBar .settingsUnsavedBtn { min-height: 44px; border-radius: var(--radiusControl); }
+.settingsUnsavedBanner .settingsUnsavedBtn, .settingsHubUnsavedBar .settingsUnsavedBtn { min-height: var(--controlHLg); border-radius: var(--radiusControl); }
 .settingsPaneCol .settingsSectionStack { display: flex; flex-direction: column; gap: 16px; animation: settingsFadeIn 180ms ease; }
 .settingsPaneCol .settingsSectionStack[hidden], .settingsPaneCol .settingsPanelHidden { display: none; }
 /* Section: Settings hub on a phone: ?section= open shows only the section (with a Back button), closed shows only the list */
@@ -303,6 +303,8 @@
 .promoActions .togglePromoBtn { position: relative; min-height: 40px; border-radius: var(--radiusControlSm); padding-left: 12px; padding-right: 12px; }
 .promoActions .togglePromoBtn::after { content: ""; position: absolute; inset: -2px 0; }
 .createSubmitBtn { border-radius: var(--radiusControl); padding-left: 20px; padding-right: 20px; }
+.listLoadMoreRow { display: flex; justify-content: center; padding-top: 12px; }
+.listLoadMoreRow .listLoadMoreBtn { min-height: var(--controlHLg); padding: 0 20px; border-radius: var(--radiusControl); }
 /* Launch Panel */
 .launchCard { display: flex; flex-direction: column; gap: 16px; border-radius: 12px; border: 1px solid var(--border); padding: 16px; }
 .launchCardDanger { border-color: color-mix(in oklab, var(--destructive) 30%, transparent); }

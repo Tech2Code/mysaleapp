@@ -1,7 +1,8 @@
 import type { LiveCartLine } from "@/components/store/live-cart"
 import type { SearchDiscovery } from "./search-actions"
 import type { AdminProductCounts } from "./admin-filters"
-import type { AdminProductRow, Category, Product, ProductCardData, ProductListItem, ProductReview } from "./types"
+import type { ShopPageResult } from "./shop-query"
+import type { AdminProductRow, Category, Product, ProductCardData, ProductReview } from "./types"
 
 /**
  * Placeholder data for loading states (rendered inside `<Skeletonize>`; see components/shared/skeletonize.tsx).
@@ -40,8 +41,8 @@ export const placeholderSearchDiscovery = (): SearchDiscovery => ({
 
 export const placeholderCards = (n = 8): ProductCardData[] => Array.from({ length: n }, (_, i) => placeholderCard(i))
 
-export const placeholderListItems = (n = 8): ProductListItem[] =>
-  placeholderCards(n).map((c, i) => ({ ...c, isFeatured: false, createdAt: "2026-01-01T00:00:00.000Z", searchText: `${c.name} ${i}`.toLowerCase() }))
+/** The shop list while it loads (one full page of cards). */
+export const placeholderShopResult = (n = 12): ShopPageResult => ({ cards: placeholderCards(n), total: n, totalPages: 1, page: 1, fallback: false })
 
 /** A 1x1 inline image: gives photo grids (uploader, gallery) their real number of tiles without a network request. */
 const BLANK_IMAGE = "data:image/gif;base64,R0lGODlhAQABAAAAACw="

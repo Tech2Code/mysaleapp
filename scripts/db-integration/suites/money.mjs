@@ -222,7 +222,7 @@ export async function run(ctx) {
         const k = bucket === "month" ? d.slice(0, 7) : d.slice(0, 10)
         const b = (buckets[k] ||= { revenue: 0, orders: 0 })
         if (hasRev(o)) b.revenue += net(o)
-        if (o.status !== "cancelled") b.orders++
+        if (hasRev(o)) b.orders++ // Orders = paid orders (same set as revenue, migration 0101)
       })
       // top products: units kept (sold minus returned, exchanges excluded) x unit price, scaled to what was really paid
       // for the items (discounts come off every line in proportion, charges are not part of an item's revenue)
@@ -242,7 +242,7 @@ export async function run(ctx) {
         }
       })
       const top = Object.entries(lines).map(([pid, l]) => ({ pid, qty: l.qty, rev: l.rev })).filter((t) => t.qty > 0).sort((a, b) => b.rev - a.rev || (a.pid < b.pid ? -1 : 1))
-      return { rev: sum(cur.filter(hasRev)), orders: cur.filter((o) => o.status !== "cancelled").length, paid: cur.filter(paid).length, prevRev: sum(prev.filter(hasRev)), prevOrders: prev.filter((o) => o.status !== "cancelled").length, byStatus, buckets, top }
+      return { rev: sum(cur.filter(hasRev)), orders: cur.filter(hasRev).length, paid: cur.filter(hasRev).length, unpaid: cur.filter((o) => o.status !== "cancelled" && ["pending", "submitted", "failed"].includes(o.payment_status)).length, prevRev: sum(prev.filter(hasRev)), prevOrders: prev.filter(hasRev).length, byStatus, buckets, top }
     }
     const check = async (label, s, e, ps, pe, bucket) => {
       const res = await call(admin, s, e, ps, pe, bucket)
@@ -253,6 +253,7 @@ export async function run(ctx) {
       if (!eqn(d.current.revenue, x.rev)) probs.push(["revenue", d.current.revenue, x.rev])
       if (d.current.orders != x.orders) probs.push(["orders", d.current.orders, x.orders])
       if (d.current.paid != x.paid) probs.push(["paid", d.current.paid, x.paid])
+      if (d.current.unpaid != x.unpaid) probs.push(["unpaid", d.current.unpaid, x.unpaid])
       if (!eqn(d.previous.revenue, x.prevRev)) probs.push(["prevRevenue", d.previous.revenue, x.prevRev])
       if (d.previous.orders != x.prevOrders) probs.push(["prevOrders", d.previous.orders, x.prevOrders])
       for (const k of new Set([...Object.keys(d.byStatus), ...Object.keys(x.byStatus)])) if ((d.byStatus[k] || 0) != (x.byStatus[k] || 0)) probs.push(["status " + k, d.byStatus[k], x.byStatus[k]])

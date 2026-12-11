@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react"
+import type { ReactNode } from "react"
 import styles from "@/components/admin/admin-core.module.css"
 import { Sparkline } from "@/components/admin/charts"
 import { cn } from "@/lib/utils"
@@ -20,6 +21,7 @@ export function KpiCard({
   showDelta,
   series,
   seriesLabel,
+  footnote,
 }: {
   label: string
   period: string
@@ -30,6 +32,8 @@ export function KpiCard({
   showDelta: boolean
   series: number[]
   seriesLabel: string
+  /** Optional extra line under the period, e.g. "51 received · 9 unpaid". */
+  footnote?: ReactNode
 }) {
   return (
     <div
@@ -51,6 +55,7 @@ export function KpiCard({
           {period}
           {showDelta && " · vs prev"}
         </p>
+        {footnote && <p className={styles.kpiFootnoteText}>{footnote}</p>}
       </div>
       <Sparkline data={series} label={seriesLabel} className={cn(styles.kpiSparkline, KPI_TONES[tone])} />
     </div>

@@ -1,4 +1,4 @@
-# Kalakriti: Universal Direct-to-Consumer Online Store
+# BixiBay: Universal Direct-to-Consumer Online Store
 
 A fast, installable (PWA with branded animated splash) niche-agnostic online store where customers pay via **UPI** (with zero gateway fees) or optional payment gateways and receive order updates on **WhatsApp**. It includes an admin panel for products (with multi-option Color × Size × custom variants, smart pricing rules, and per-variant stock/SKU), categories, orders, returns/exchanges, refunds, promo codes/coupons, back-in-stock alerts, and store settings (with a 7-day admin session + 12-hour 4-digit Quick PIN lock), verified customer product reviews & star ratings, email/password & Google login for customers (with password change/reset and self-service account deactivation + automatic recovery on login), saved addresses, a synced wishlist, guest & account order tracking (with fixed order-prefix input), GST-ready printable invoices, and built-in SEO. Everything runs on free tiers (₹0/month).
 
@@ -31,7 +31,7 @@ Open http://localhost:3000. Without Supabase keys the app runs in **demo mode**:
    - `CRON_SECRET`: a long random string for the keep-alive cron endpoint
    - `RATE_LIMIT_SALT`: a long random string used to hash IPs for rate limiting
    - `COOKIE_SECRET`: a long random string (different from the others) that signs the admin PIN-unlock and password-reset cookies. Changing it signs admins out of the PIN lock
-3. Apply the database migrations (`supabase/migrations/0001_init.sql` through `0099_store_hero_headline.sql`) using the CLI below, and optionally run `supabase/seed.sql` for sample products.
+3. Apply the database migrations (`supabase/migrations/0001_init.sql` through `0100_shop_browse_rate_limit.sql`) using the CLI below, and optionally run `supabase/seed.sql` for sample products.
 4. Restart `npm run dev`.
 
 ### Apply database changes from the terminal (no copy-paste)
@@ -165,7 +165,7 @@ src/
   components/
     ui/               Base UI primitives (Button, Checkbox, Dialog, Sheet, Select, DropdownMenu, Tabs, Table, Sonner…) + ui.module.css
     form/             Shared form inputs (TextField, TextAreaField, SelectField, FormSelectField, SearchField, SwitchField, CheckboxField, DateField) + form.module.css
-    store/            Storefront views & components (Header, Hero, ProductBrowser + category PagedProductGrid (12-per-page Pagination + scroll-loading), Cart, Checkout, OrderPlaced, Reviews…) + *.module.css
+    store/            Storefront views & components (Header, Hero, ShopBrowser (server-paged shop list: 12-per-page Pagination + scroll-loading), Cart, Checkout, OrderPlaced, Reviews…) + *.module.css
     admin/            Admin panel views (Dashboard, Orders, Products, Categories, Settings, Account, Launch) + admin-*.module.css
     account/          Customer account views (MyOrders, ProfileForm, AddressBook, AccountNav) + account.module.css
     shared/           Shared components (Pagination, Skeletonize, BusyOverlay, ConfirmDialog, InvoiceDocument, ScrollReset…) + shared.module.css & pagination.module.css
@@ -173,7 +173,7 @@ src/
   store/              Client state (cart, wishlist, auth) with Zustand
   styles/             Independent Light & Dark CSS variable theme files (`theme-store.css`, `theme-admin.css`)
   config/site.ts      Deployment constants only (site URL, locale). Shop details live in Admin → Settings
-supabase/             SQL migrations (0001..0099) + seed
+supabase/             SQL migrations (0001..0100) + seed
 public/sw.js          Service worker (offline support)
 ```
 
@@ -187,7 +187,7 @@ public/sw.js          Service worker (offline support)
 | `npm run build` | Production build (also type-checks) |
 | `npm run start` | Run the production build |
 | `npm run lint` | ESLint |
-| `npm test` | Run the Vitest unit test suite (59 test files, 1140 tests) |
+| `npm test` | Run the Vitest unit test suite (66 test files, 1182 tests) |
 | `npm run db:dry` | Dry-run pending Supabase migrations against the linked remote project |
 | `npm run db:push` | Push pending Supabase migrations to the linked remote project |
 

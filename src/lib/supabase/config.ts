@@ -9,6 +9,12 @@ export const isSupabaseConfigured = Boolean(
   url && anonKey && !url.includes("your-project")
 )
 
+if (typeof window === "undefined" && process.env.NODE_ENV === "production" && !isSupabaseConfigured) {
+  console.warn("[supabase] NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are missing in production; falling back to demo data.")
+}
+
+export const AUTH_COOKIE_SECURE = process.env.NODE_ENV === "production"
+
 export const supabaseConfig = { url, anonKey } as const
 
 const supabaseHost = (() => {
@@ -40,11 +46,11 @@ export function parseAuthArea(raw: string | null | undefined): AuthArea {
   return raw === "admin" ? "admin" : "customer"
 }
 
-/** `undefined` keeps Supabase's default cookie name (customer). */
-export function authCookieOptions(area: AuthArea): { name: string } | undefined {
-  if (area !== "admin") return undefined
+/** Preserves Supabase's default cookie name for customers while enforcing `secure` in production for both areas. */
+export function authCookieOptions(area: AuthArea): { name?: string; secure: boolean } {
+  if (area !== "admin") return { secure: AUTH_COOKIE_SECURE }
   const ref = supabaseHost?.split(".")[0] || "local"
-  return { name: `sb-${ref}-admin-auth-token` }
+  return { name: `sb-${ref}-admin-auth-token`, secure: AUTH_COOKIE_SECURE }
 }
 
 /**

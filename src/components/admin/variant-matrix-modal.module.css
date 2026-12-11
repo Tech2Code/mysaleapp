@@ -27,10 +27,10 @@
 .ruleValCol .ruleValCount { font-size: 11px; color: var(--muted-foreground); }
 .ruleGridRow .ruleInputsRow { display: grid; flex: 1 1 220px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .bulkBar .bulkField { flex: 1 1 90px; min-width: 84px; }
-.bulkBar .bulkApplyBtn { height: 44px; border-radius: var(--radiusControlSm); padding: 0 14px; font-size: 12.5px; font-weight: 600; }
+.bulkBar .bulkApplyBtn { height: var(--controlHLg); border-radius: var(--radiusControlSm); padding: 0 14px; font-size: 12.5px; font-weight: 600; }
 /* Section: Compact number/text inputs (shared TextField with a smaller height) */
-.groupNameField .miniField { font-size: 16px; font-weight: 600; height: 44px; }
-.monoField { height: 44px; font-family: var(--font-mono); font-size: 16px; }
+.groupNameField .miniField { font-size: 16px; font-weight: 600; height: var(--controlHLg); }
+.monoField { height: var(--controlHLg); font-family: var(--font-mono); font-size: 16px; }
 .combosList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .combosList .comboRowCard { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; border: 1px solid var(--border); background-color: var(--card); padding: 12px; }
 .comboRowCard .comboHeaderRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

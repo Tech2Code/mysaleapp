@@ -15,7 +15,7 @@ function resolveSiteUrl(): string {
   if (configured && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured)) {
     return configured
   }
-  // On Vercel, automatically use the production domain (e.g. https://mysaleapp-one.vercel.app) even if NEXT_PUBLIC_SITE_URL was left blank or localhost
+  // On Vercel, automatically use the production domain (e.g. https://bixibay.vercel.app) even if NEXT_PUBLIC_SITE_URL was left blank or localhost
   if (vercelProd) return `https://${vercelProd.replace(/^https?:\/\//, "").replace(/\/$/, "")}`
   if (vercelUrl) return `https://${vercelUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}`
   return configured || "http://localhost:3000"

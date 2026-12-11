@@ -1,6 +1,6 @@
 # Complete Ecommerce Application — Deep Audit Report
 
-**Project:** Kalakriti / MySaleApp (`d:\nextApps\mysaleapp`)
+**Project:** BixiBay (`d:\nextApps\bixibay-ecommerce`)
 **Audit Date:** 2026-11-28 (IST)
 **Git Branch:** `audit-production-readiness` (branched from `main` at `c11d057`, preserving all uncommitted working-tree work)
 **Stack:** Next.js 16.4.5 (App Router, Turbopack, Cache Components, Partial Prefetching), React 19.3, TypeScript 5, Supabase (Auth, Postgres, RLS, Storage, RPCs), Plain CSS Modules (`*.module.css`, zero Tailwind), Vitest 5.1

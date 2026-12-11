@@ -14,7 +14,7 @@ function getBaseServerSecret(): string {
   if (process.env.NODE_ENV === "production") {
     throw new Error("Missing server secret (set EMAIL_ENCRYPTION_KEY, COOKIE_SECRET, RATE_LIMIT_SALT, or CRON_SECRET).")
   }
-  return "kalakriti-local-dev-email-key"
+  return "bixibay-local-dev-email-key"
 }
 
 /**

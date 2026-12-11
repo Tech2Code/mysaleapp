@@ -69,8 +69,8 @@ vi.mock("@/features/security/rate-limit", () => ({
 
 vi.mock("@/features/settings/queries", () => ({
   getStoreSettings: vi.fn(async () => ({
-    shopName: "Kalakriti",
-    email: "hello@kalakriti.in",
+    shopName: "BixiBay",
+    email: "hello@bixibay.in",
   })),
 }))
 
@@ -117,8 +117,8 @@ describe("end-to-end Gmail SMTP forgot & reset password flows", () => {
         mailer: {
           gmailUser: "shop@gmail.com",
           gmailAppPasswordEnc: enc,
-          senderName: "Kalakriti",
-          replyTo: "help@kalakriti.in",
+          senderName: "BixiBay",
+          replyTo: "help@bixibay.in",
         },
       },
       error: null,
@@ -178,7 +178,7 @@ describe("end-to-end Gmail SMTP forgot & reset password flows", () => {
         mailer: {
           gmailUser: "shop@gmail.com",
           gmailAppPasswordEnc: enc,
-          senderName: "Kalakriti",
+          senderName: "BixiBay",
           replyTo: null,
         },
       },
@@ -231,12 +231,12 @@ describe("end-to-end Gmail SMTP forgot & reset password flows", () => {
       data: {
         smtpEnabled: true,
         found: true,
-        email: "admin@kalakriti.in",
+        email: "admin@bixibay.in",
         recipientName: "Owner",
         mailer: {
           gmailUser: "shop@gmail.com",
           gmailAppPasswordEnc: enc,
-          senderName: "Kalakriti",
+          senderName: "BixiBay",
           replyTo: null,
         },
       },
@@ -244,7 +244,7 @@ describe("end-to-end Gmail SMTP forgot & reset password flows", () => {
     })
     sendEmailMock.mockResolvedValueOnce({ ok: true, messageId: "<m3>" })
 
-    const reqRes = await requestPasswordReset({ email: "admin@kalakriti.in" })
+    const reqRes = await requestPasswordReset({ email: "admin@bixibay.in" })
     expect(reqRes).toEqual({ ok: true })
     expect(sendEmailMock.mock.calls[0][1].text).toContain("/admin/reset-password?token=")
 
@@ -253,19 +253,19 @@ describe("end-to-end Gmail SMTP forgot & reset password flows", () => {
       data: {
         ok: true,
         userId: "admin-1",
-        email: "admin@kalakriti.in",
+        email: "admin@bixibay.in",
         recipientName: "Owner",
         mailer: {
           gmailUser: "shop@gmail.com",
           gmailAppPasswordEnc: enc,
-          senderName: "Kalakriti",
+          senderName: "BixiBay",
           replyTo: null,
         },
       },
       error: null,
     })
     signInWithPasswordMock.mockResolvedValueOnce({
-      data: { user: { id: "admin-1", email: "admin@kalakriti.in", user_metadata: {} } },
+      data: { user: { id: "admin-1", email: "admin@bixibay.in", user_metadata: {} } },
       error: null,
     })
     sendEmailMock.mockResolvedValueOnce({ ok: true, messageId: "<m4>" })
@@ -301,7 +301,7 @@ describe("end-to-end Gmail SMTP forgot & reset password flows", () => {
         mailer: {
           gmailUser: "shop@gmail.com",
           gmailAppPasswordEnc: enc,
-          senderName: "Kalakriti",
+          senderName: "BixiBay",
           replyTo: null,
         },
       },
@@ -319,7 +319,7 @@ describe("end-to-end Gmail SMTP forgot & reset password flows", () => {
     })
     expect(signUpRes.ok).toBe(true)
     expect(sendEmailMock).toHaveBeenCalledTimes(1)
-    expect(sendEmailMock.mock.calls[0][1].subject).toBe("Welcome to Kalakriti!")
+    expect(sendEmailMock.mock.calls[0][1].subject).toBe("Welcome to BixiBay!")
 
     // Verify customer login works smoothly with the created credentials
     signInWithPasswordMock.mockResolvedValueOnce({
@@ -355,7 +355,7 @@ describe("end-to-end Gmail SMTP forgot & reset password flows", () => {
         mailer: {
           gmailUser: "shop@gmail.com",
           gmailAppPasswordEnc: enc,
-          senderName: "Kalakriti",
+          senderName: "BixiBay",
           replyTo: null,
         },
       },
@@ -373,7 +373,7 @@ describe("end-to-end Gmail SMTP forgot & reset password flows", () => {
     })
     expect(signUpRes).toEqual({ ok: true, data: { needsEmailConfirmation: true } })
     expect(sendEmailMock).toHaveBeenCalledTimes(1)
-    expect(sendEmailMock.mock.calls[0][1].subject).toContain("Verify your Kalakriti email")
+    expect(sendEmailMock.mock.calls[0][1].subject).toContain("Verify your BixiBay email")
     expect(sendEmailMock.mock.calls[0][1].text).toContain("/login?mode=verify-email&token=")
   })
 })

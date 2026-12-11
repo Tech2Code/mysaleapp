@@ -47,7 +47,7 @@ export const storeSettingsSchema = z.object({
   gstRegistered: z.boolean(),
   gstin: z.preprocess(
     (x) => (typeof x === "string" ? x.trim().toUpperCase() || null : x),
-    z.string().nullable()
+    z.string().max(32, "Too long").nullable()
   ),
   gstRate: v.money(LIMITS.gstRate.max, "Enter the GST rate, e.g. 12"),
   legalName: v.optionalText(LIMITS.legalName.max),
@@ -66,7 +66,7 @@ export const storeSettingsSchema = z.object({
   email: v.optionalEmail(),
   phone: z.preprocess(
     (x) => (typeof x === "string" ? x.trim() || null : x),
-    z.string().nullable()
+    z.string().max(LIMITS.displayPhone.max, "Too long").nullable()
   ),
   city: v.optionalText(LIMITS.city.max),
   region: v.optionalText(LIMITS.region.max),
@@ -113,9 +113,9 @@ export const storeSettingsSchema = z.object({
   themePreset: z.enum(THEME_PRESET_IDS).default(DEFAULT_THEME_PRESET),
   themeCustom: z
     .object({
-      primary: z.string().trim(),
-      background: z.string().trim(),
-      foreground: z.string().trim(),
+      primary: z.string().trim().max(16),
+      background: z.string().trim().max(16),
+      foreground: z.string().trim().max(16),
     })
     .nullable()
     .optional()

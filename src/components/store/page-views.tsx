@@ -2,14 +2,13 @@ import { ArrowRightIcon, HandHeartIcon, LeafIcon, MailIcon, MapPinIcon, PhoneIco
 import Link from "next/link"
 import { Suspense, type ComponentType, type ReactNode, type SVGProps } from "react"
 import { FadeIn } from "@/components/shared/motion"
-import { Skeletonize } from "@/components/shared/skeletonize"
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/store/brand-icons"
 import { CartView } from "@/components/store/cart-view"
 import { CheckoutForm } from "@/components/store/checkout-form"
 import { GoogleSignIn } from "@/components/store/google-sign-in"
 import { OrderPlaced } from "@/components/store/order-placed"
 import { PageHeader } from "@/components/store/page-header"
-import { ProductBrowser } from "@/components/store/product-browser"
+import { ShopBrowser } from "@/components/store/shop-browser"
 import { TrackOrder } from "@/components/store/track-order"
 import { WishlistView } from "@/components/store/wishlist-view"
 import type { LiveProduct } from "@/components/store/live-cart"
@@ -17,7 +16,8 @@ import { buttonVariants } from "@/components/ui/button"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
 import type { Profile } from "@/features/account/schema"
 import type { Address } from "@/features/addresses/types"
-import type { Category, ProductListItem } from "@/features/products/types"
+import type { ShopFilters, ShopPageResult } from "@/features/products/shop-query"
+import type { Category } from "@/features/products/types"
 import { gstActive } from "@/features/settings/tax"
 import type { StoreSettings } from "@/features/settings/types"
 import { safeExternalUrl } from "@/lib/safe-redirect"
@@ -89,12 +89,14 @@ export function WishlistPageView({ preview }: { preview?: boolean }) {
 }
 
 export function ProductsPageView({
-  items,
+  filters,
+  result,
   categories,
   preview = false,
 }: {
-  items: ProductListItem[]
-  categories: Pick<Category, "id" | "name" | "slug">[]
+  filters: ShopFilters
+  result: ShopPageResult
+  categories: Pick<Category, "name" | "slug">[]
   preview?: boolean
 }) {
   return (
@@ -105,19 +107,7 @@ export function ProductsPageView({
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Shop all" }]}
       />
       <Body>
-        {preview ? (
-          <ProductBrowser products={items} categories={categories} preview />
-        ) : (
-          <Suspense
-            fallback={
-              <Skeletonize>
-                <ProductBrowser products={items} categories={categories} preview />
-              </Skeletonize>
-            }
-          >
-            <ProductBrowser products={items} categories={categories} />
-          </Suspense>
-        )}
+        <ShopBrowser basePath="/products" categories={categories} filters={filters} result={result} preview={preview} />
       </Body>
     </>
   )

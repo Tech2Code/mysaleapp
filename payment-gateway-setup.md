@@ -1,4 +1,4 @@
-# Complete Payment Gateway Integration Guide (`mysaleapp`)
+# Complete Payment Gateway Integration Guide (`bixibay-ecommerce`)
 
 Abhi aapka store **Direct UPI (`₹0 gateway fee`)** par chal raha hai — aur saath hi app me **Plug-and-Play Payment Gateway Architecture** pehle se ready rakha gaya hai!
 
@@ -16,13 +16,13 @@ Iska matlab:
 | **`Payment Gateway`** | Scale hone par (Cards, Netbanking, Auto-UPI) | Checkout popup (Razorpay/etc.) khulta hai → pay karte hi **instant Confirmed** | **Zero manual verification** (Webhook + HMAC auto-confirm) | ~2% (Gateway charges) |
 
 ### Connected Code & Database Files
-- **Database Schema & RPCs**: [`supabase/migrations/0062_payment_gateway_ready.sql`](file:///d:/nextApps/mysaleapp/supabase/migrations/0062_payment_gateway_ready.sql) — `store_settings` (`payment_mode`, `payment_gateway`), `orders` (`payment_gateway`, `gateway_order_id`, 64-char `payment_reference`), aur `service_role`-only RPCs (`get_order_for_gateway`, `record_gateway_session`, `confirm_gateway_payment`, `record_gateway_failure`).
-- **Gateway Adapter Layer**: [`src/features/orders/payment-gateway.ts`](file:///d:/nextApps/mysaleapp/src/features/orders/payment-gateway.ts) — Pluggable `PaymentGatewayAdapter` interface (Razorpay adapter 100% built-in + Cashfree/PhonePe/Stripe ready stubs).
-- **Client SDK Loader**: [`src/features/orders/gateway-client.ts`](file:///d:/nextApps/mysaleapp/src/features/orders/gateway-client.ts) — Gateway script sirf tab load hoti hai jab `paymentMode === "gateway"` ho (Direct UPI mode me 0 extra bytes).
-- **Server Actions**: [`src/features/orders/actions.ts`](file:///d:/nextApps/mysaleapp/src/features/orders/actions.ts) — `createGatewayCheckoutSession`, `createGatewayRetrySession`, `verifyGatewayPayment`.
-- **Webhook Endpoint**: [`src/app/api/webhooks/payment/route.ts`](file:///d:/nextApps/mysaleapp/src/app/api/webhooks/payment/route.ts) — Raw signature verify karke order confirm karta hai (agar customer pay karne ke turant baad browser band kar de tab bhi payment miss nahi hogi).
-- **Security CSP & Env**: [`next.config.ts`](file:///d:/nextApps/mysaleapp/next.config.ts) & [`.env.example`](file:///d:/nextApps/mysaleapp/.env.example) — Gateway env vars set hote hi Content-Security-Policy automatic SDK aur iframe origins allow kar deti hai.
-- **UI**: [`src/components/admin/store-settings-form.tsx`](file:///d:/nextApps/mysaleapp/src/components/admin/store-settings-form.tsx), [`src/components/store/checkout-form.tsx`](file:///d:/nextApps/mysaleapp/src/components/store/checkout-form.tsx), [`src/components/store/payment-panel.tsx`](file:///d:/nextApps/mysaleapp/src/components/store/payment-panel.tsx), aur [`src/components/admin/payment-control.tsx`](file:///d:/nextApps/mysaleapp/src/components/admin/payment-control.tsx).
+- **Database Schema & RPCs**: [`supabase/migrations/0062_payment_gateway_ready.sql`](file:///d:/nextApps/bixibay-ecommerce/supabase/migrations/0062_payment_gateway_ready.sql) — `store_settings` (`payment_mode`, `payment_gateway`), `orders` (`payment_gateway`, `gateway_order_id`, 64-char `payment_reference`), aur `service_role`-only RPCs (`get_order_for_gateway`, `record_gateway_session`, `confirm_gateway_payment`, `record_gateway_failure`).
+- **Gateway Adapter Layer**: [`src/features/orders/payment-gateway.ts`](file:///d:/nextApps/bixibay-ecommerce/src/features/orders/payment-gateway.ts) — Pluggable `PaymentGatewayAdapter` interface (Razorpay adapter 100% built-in + Cashfree/PhonePe/Stripe ready stubs).
+- **Client SDK Loader**: [`src/features/orders/gateway-client.ts`](file:///d:/nextApps/bixibay-ecommerce/src/features/orders/gateway-client.ts) — Gateway script sirf tab load hoti hai jab `paymentMode === "gateway"` ho (Direct UPI mode me 0 extra bytes).
+- **Server Actions**: [`src/features/orders/actions.ts`](file:///d:/nextApps/bixibay-ecommerce/src/features/orders/actions.ts) — `createGatewayCheckoutSession`, `createGatewayRetrySession`, `verifyGatewayPayment`.
+- **Webhook Endpoint**: [`src/app/api/webhooks/payment/route.ts`](file:///d:/nextApps/bixibay-ecommerce/src/app/api/webhooks/payment/route.ts) — Raw signature verify karke order confirm karta hai (agar customer pay karne ke turant baad browser band kar de tab bhi payment miss nahi hogi).
+- **Security CSP & Env**: [`next.config.ts`](file:///d:/nextApps/bixibay-ecommerce/next.config.ts) & [`.env.example`](file:///d:/nextApps/bixibay-ecommerce/.env.example) — Gateway env vars set hote hi Content-Security-Policy automatic SDK aur iframe origins allow kar deti hai.
+- **UI**: [`src/components/admin/store-settings-form.tsx`](file:///d:/nextApps/bixibay-ecommerce/src/components/admin/store-settings-form.tsx), [`src/components/store/checkout-form.tsx`](file:///d:/nextApps/bixibay-ecommerce/src/components/store/checkout-form.tsx), [`src/components/store/payment-panel.tsx`](file:///d:/nextApps/bixibay-ecommerce/src/components/store/payment-panel.tsx), aur [`src/components/admin/payment-control.tsx`](file:///d:/nextApps/bixibay-ecommerce/src/components/admin/payment-control.tsx).
 
 ---
 
@@ -37,7 +37,7 @@ Razorpay, Cashfree, ya PhonePe PG par merchant account approve karwane ke liye w
    - `/refund-policy` (Refund, Return & Shipping Policy)
    - `/contact` (Contact Us & Business Address)
 3. Kam se kam 3–5 real products unki photos aur INR prices ke saath active hon.
-4. *(Tip)* Agar aapne Gateway mode chalu karne ke baad Terms/Privacy text me gateway provider ka naam (e.g. "Razorpay") mention karna ho, to [`src/components/store/legal-view.tsx`](file:///d:/nextApps/mysaleapp/src/components/store/legal-view.tsx) ke Subprocessors table me ek row add kar sakte hain.
+4. *(Tip)* Agar aapne Gateway mode chalu karne ke baad Terms/Privacy text me gateway provider ka naam (e.g. "Razorpay") mention karna ho, to [`src/components/store/legal-view.tsx`](file:///d:/nextApps/bixibay-ecommerce/src/components/store/legal-view.tsx) ke Subprocessors table me ek row add kar sakte hain.
 
 ---
 
@@ -58,7 +58,7 @@ Razorpay adapter code me pehle se bana hua hai. Jab aapka Razorpay account ready
    ```text
    https://YOUR-DOMAIN.com/api/webhooks/payment?provider=razorpay
    ```
-   *(e.g., `https://mysaleapp-one.vercel.app/api/webhooks/payment?provider=razorpay`)*
+   *(e.g., `https://bixibay.vercel.app/api/webhooks/payment?provider=razorpay`)*
 3. **Secret**: Koi bhi strong random string dalein (e.g. 24+ characters) aur usko copy karke save kar lein — yahi `RAZORPAY_WEBHOOK_SECRET` banega.
 4. **Active Events** me yeh 3 events tick karein:
    - `payment.captured`
@@ -82,7 +82,7 @@ RAZORPAY_KEY_SECRET=your-razorpay-key-secret
 RAZORPAY_WEBHOOK_SECRET=your-razorpay-webhook-secret
 ```
 
-- Vercel me save karne ke baad **Deployments → Redeploy** zaroor karein taaki [`next.config.ts`](file:///d:/nextApps/mysaleapp/next.config.ts) build-time CSP me Razorpay (`checkout.razorpay.com` aur `api.razorpay.com`) automatic allow ho jaye.
+- Vercel me save karne ke baad **Deployments → Redeploy** zaroor karein taaki [`next.config.ts`](file:///d:/nextApps/bixibay-ecommerce/next.config.ts) build-time CSP me Razorpay (`checkout.razorpay.com` aur `api.razorpay.com`) automatic allow ho jaye.
 
 ### 2.5 Admin Panel Se Gateway Mode ON Karein
 1. Apni site ka **Admin → Settings** (`/admin/settings`) kholein.
@@ -104,7 +104,7 @@ RAZORPAY_WEBHOOK_SECRET=your-razorpay-webhook-secret
 
 ## STEP 3: Future me Koi Doosra Gateway (Cashfree / PhonePe / Stripe) Kaise Add Karein?
 
-App ka [`PaymentGatewayAdapter`](file:///d:/nextApps/mysaleapp/src/features/orders/payment-gateway.ts) interface provider-agnostic hai. Naya gateway jodne ke liye sirf **3 jagah** code add karna hota hai:
+App ka [`PaymentGatewayAdapter`](file:///d:/nextApps/bixibay-ecommerce/src/features/orders/payment-gateway.ts) interface provider-agnostic hai. Naya gateway jodne ke liye sirf **3 jagah** code add karna hota hai:
 
 1. **Server Adapter (`src/features/orders/payment-gateway.ts`)**:
    - `GATEWAY_ADAPTERS.<provider>` stub ko replace karein:
@@ -116,7 +116,7 @@ App ka [`PaymentGatewayAdapter`](file:///d:/nextApps/mysaleapp/src/features/orde
    - Agar gateway redirect-based hai (jaise PhonePe PayPage ya Stripe Checkout), to `createOrderSession` me `checkoutUrl` bhej dein — `openGatewayCheckout` pehle se `checkoutUrl` redirect handle karta hai!
    - Agar gateway JS SDK modal use karta hai (jaise Cashfree `payment_session_id`), to `openGatewayCheckout` me uske SDK script URL ke liye ek `if (session.provider === "cashfree")` block add kar dein.
 3. **CSP & Env Vars**:
-   - `.env.local` / Vercel me provider ki API keys ke saath `NEXT_PUBLIC_PAYMENT_GATEWAY_ORIGINS=https://sdk.example.com` daal kar Redeploy kar dein (ya [`next.config.ts`](file:///d:/nextApps/mysaleapp/next.config.ts) ke `gatewayCspOrigins` me check add kar dein).
+   - `.env.local` / Vercel me provider ki API keys ke saath `NEXT_PUBLIC_PAYMENT_GATEWAY_ORIGINS=https://sdk.example.com` daal kar Redeploy kar dein (ya [`next.config.ts`](file:///d:/nextApps/bixibay-ecommerce/next.config.ts) ke `gatewayCspOrigins` me check add kar dein).
 
 ---
 

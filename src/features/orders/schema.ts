@@ -66,7 +66,7 @@ export const validatePromoSchema = z.object({
     .toUpperCase()
     .min(1, "Enter a promo code")
     .regex(/^[A-Z0-9_-]{3,24}$/, "Enter a valid promo code"),
-  subtotal: z.number().nonnegative(),
+  subtotal: z.number().nonnegative().max(LIMITS.paymentAmount.max),
 })
 
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>

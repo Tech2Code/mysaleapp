@@ -7,6 +7,7 @@ import { isGatewayConfigured } from "@/features/orders/payment-gateway"
 import { PAYMENT_GATEWAY_LABEL } from "@/features/orders/types"
 import { logAdminAction } from "@/features/security/audit"
 import { fail, type ActionResult } from "@/lib/action-result"
+import { runInBackground } from "@/lib/background"
 import { changedColumns } from "@/lib/changed-columns"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { BRAND_LOGO_FOLDER, brandLogoStoragePath } from "./logo"
@@ -139,8 +140,10 @@ export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
     const oldPath = brandLogoStoragePath(typeof currentRow?.[column] === "string" ? (currentRow[column] as string) : null)
     if (oldPath && column in patch && oldPath !== brandLogoStoragePath(next)) staleBrandFiles.push(oldPath)
   }
-  if (staleBrandFiles.length) await supabase.storage.from("product-images").remove(staleBrandFiles)
-  await pruneOrphanBrandFiles(supabase, [s.logoUrl, s.faviconUrl])
+  await runInBackground(async () => {
+    if (staleBrandFiles.length) await supabase.storage.from("product-images").remove(staleBrandFiles)
+    await pruneOrphanBrandFiles(supabase, [s.logoUrl, s.faviconUrl])
+  })
 
   // The name, contact details etc. appear on every page, so refresh the whole site.
   updateTag(SETTINGS_TAG)

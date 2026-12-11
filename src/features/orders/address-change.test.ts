@@ -35,7 +35,7 @@ describe("address change schemas", () => {
 })
 
 describe("buildAddressChangeDecisionMessage", () => {
-  const shop = { shopName: "Kalakriti", whatsappNumber: "919999999999" }
+  const shop = { shopName: "BixiBay", whatsappNumber: "919999999999" }
   it("tells the customer the new address on approval", async () => {
     const { buildAddressChangeDecisionMessage } = await import("./whatsapp")
     const msg = buildAddressChangeDecisionMessage(shop, { orderCode: "KK-AB12CD", customerName: "Asha", approved: true, address: "12 MG Road, Bengaluru - 560038" })

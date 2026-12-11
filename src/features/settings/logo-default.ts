@@ -65,7 +65,7 @@ async function adminLogoPng(url: string): Promise<string | null> {
     adminPngCache.set(url, uri)
     return uri
   } catch (err) {
-    console.warn("[brand-logo] could not prepare the uploaded logo for icons, using the default instead:", err instanceof Error ? err.message : err)
+    console.warn("[brand-logo] could not prepare the uploaded logo for icons, using the default instead:", err instanceof Error ? err.message : "unknown error")
     return null
   }
 }

@@ -321,13 +321,6 @@ export type ProductCardData = Pick<
   "id" | "slug" | "name" | "price" | "compareAtPrice" | "images" | "stock" | "category" | "ratingAvg" | "reviewCount" | "restockedAt" | "variants"
 >
 
-/** What the client-side shop browser needs: card fields + sort keys + a precomputed lowercase search string. */
-export type ProductListItem = ProductCardData & {
-  isFeatured: boolean
-  createdAt: string
-  searchText: string
-}
-
 /** Picks only the card fields (so a full Product is never serialized to the client for a card). */
 export function toCardData(p: ProductCardData): ProductCardData {
   return {
@@ -360,20 +353,6 @@ export function buildSearchText(p: Product): string {
   ]
     .join("\n")
     .toLowerCase()
-}
-
-/** Cap on the per-product search text sent to the shop browser (588 products x full descriptions made /products 1.2MB). */
-const LIST_SEARCH_TEXT_MAX = 600
-
-export function toListItem(p: Product): ProductListItem {
-  return {
-    ...toCardData(p),
-    images: p.images.slice(0, 1), // cards show the first photo only
-    isFeatured: p.isFeatured,
-    createdAt: p.createdAt,
-    // the whole catalogue is serialized into /products: name, category and the start of the text are enough here (the header search is server-side and uses the full text)
-    searchText: buildSearchText(p).slice(0, LIST_SEARCH_TEXT_MAX),
-  }
 }
 
 const SEARCH_STOPWORDS = new Set([

@@ -22,6 +22,7 @@ const MIN_SEARCH_CHARS = 2
 const DEBOUNCE_MS = 300
 const RECENT_SEARCHES_KEY = "kk-recent-searches"
 const MAX_RECENT_SEARCHES = 5
+const SEARCH_CATEGORY_CHIPS_MAX = 8
 const searchCache = new Map<string, SearchResult>()
 let cachedDiscovery: SearchDiscovery | null = null
 
@@ -488,7 +489,7 @@ export function SearchDialog({ open, onOpenChange, categories }: { open: boolean
                         All products
                       </Link>
                     </li>
-                    {categories.map((c) => (
+                    {categories.slice(0, SEARCH_CATEGORY_CHIPS_MAX).map((c) => ( // already ranked by popularity in the store layout
                       <li key={c.slug}>
                         <Link
 

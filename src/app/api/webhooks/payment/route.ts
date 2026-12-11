@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache"
 import { connection } from "next/server"
 import { getGatewayAdapter, getServiceRoleSupabase } from "@/features/orders/payment-gateway"
 import { PAYMENT_GATEWAY_PROVIDERS, type PaymentGatewayProvider } from "@/features/orders/types"
+import { runInBackground } from "@/lib/background"
 
 const PERMANENT_PAYMENT_ERRORS = ["ORDER_NOT_FOUND", "ALREADY_PAID", "AMOUNT_MISMATCH", "DUPLICATE_REFERENCE", "INVALID_REFERENCE", "GATEWAY_MISMATCH"] as const
 const MAX_BODY_BYTES = 262_144
@@ -99,15 +100,17 @@ export async function POST(request: Request) {
       }
       if (permanent) {
         // Persist it so the admin sees "customer was charged but the order is not paid" (best effort, never blocks the 200).
-        const { error: logError } = await serviceSupabase.rpc("log_unreconciled_payment", {
-          p_provider: provider,
-          p_reason: permanent,
-          p_order_code: verified.orderCode ?? null,
-          p_gateway_order_id: verified.gatewayOrderId ?? null,
-          p_payment_reference: verified.paymentReference,
-          p_amount: verified.amountInr,
+        await runInBackground(async () => {
+          const { error: logError } = await serviceSupabase.rpc("log_unreconciled_payment", {
+            p_provider: provider,
+            p_reason: permanent,
+            p_order_code: verified.orderCode ?? null,
+            p_gateway_order_id: verified.gatewayOrderId ?? null,
+            p_payment_reference: verified.paymentReference,
+            p_amount: verified.amountInr,
+          })
+          if (logError) console.error(`[payment-webhook] could not store unreconciled payment: ${logError.message}`)
         })
-        if (logError) console.error(`[payment-webhook] could not store unreconciled payment: ${logError.message}`)
         console.error(`[payment-webhook] ${permanent}: order=${verified.orderCode ?? "?"} gatewayOrder=${verified.gatewayOrderId} payment=${verified.paymentReference} amount=${verified.amountInr}`)
         return Response.json({ ok: true, ignored: true })
       }

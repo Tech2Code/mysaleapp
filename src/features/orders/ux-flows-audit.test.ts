@@ -350,7 +350,7 @@ describe("8. Deep Universal Audit Hardening (2026-11-28)", () => {
     expect(launch).toContain('if (id !== "reset")')
   })
 
-  it("ProductBrowser mobileSortRow does not nest overflow-x: auto around PillTabs", () => {
+  it("Shop filter bar mobileSortRow does not nest overflow-x: auto around PillTabs", () => {
     const css = readFileSync(join(SRC, "components/store/product-browser.module.css"), "utf8")
     expect(css).not.toContain(".controlsRow .mobileSortRow { display: flex; align-items: center; gap: 6px; overflow-x: auto;")
   })
@@ -438,10 +438,12 @@ describe("9. Complete Production Audit Regression Guards (2026-11-28)", () => {
   it("Shop All Suspense fallback & pagination transitions use <Skeletonize>", () => {
     const pageViews = readFileSync(join(SRC, "components/store/page-views.tsx"), "utf8")
     expect(pageViews).toContain("<Skeletonize>")
-    expect(pageViews).toContain("<ProductBrowser products={items} categories={categories} preview />")
-    const browser = readFileSync(join(SRC, "components/store/product-browser.tsx"), "utf8")
-    expect(browser).toContain("pageTransitioning")
+    expect(pageViews).toContain("<ShopBrowser ")
+    const browser = readFileSync(join(SRC, "components/store/shop-browser.tsx"), "utf8")
+    expect(browser).toContain("useFilterNavigation")
     expect(browser).toContain("<Skeletonize>")
+    const loading = readFileSync(join(SRC, "app/(store)/products/(list)/loading.tsx"), "utf8")
+    expect(loading).toContain("preview")
   })
 
   it("Address 'Save as' uses icon SegmentedTabs across AddressBook, Checkout, and Return pickup forms", () => {

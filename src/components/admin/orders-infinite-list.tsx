@@ -1,6 +1,6 @@
 "use client"
 
-import { Loader2Icon, RefreshCwIcon } from "lucide-react"
+import { ChevronDownIcon, Loader2Icon, RefreshCwIcon } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { OrdersTable } from "@/components/admin/orders-table"
 import { Button } from "@/components/ui/button"
@@ -91,7 +91,7 @@ export function OrdersInfiniteList({
               </span>
               {!loading && (
                 <Button type="button" variant="outline" size="sm" className={styles.pillBtn} onClick={() => void loadNext()}>
-                  Load more
+                  <ChevronDownIcon className={styles.iconSm} aria-hidden /> Load more
                 </Button>
               )}
             </>

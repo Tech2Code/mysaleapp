@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { getStoreSettings } from "@/features/settings/queries"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
+import { ThemeArea } from "@/components/shared/theme-area"
 import styles from "@/app/(store)/store-layout.module.css"
 
 export const metadata: Metadata = { title: "You're offline", robots: { index: false } }
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "You're offline", robots: { index: fa
 export default async function OfflinePage() {
   const shop = await getStoreSettings()
   return (
+    <ThemeArea area="store">
     <main className={cn(styles.fullCenterHeroMain, "bg-hero")}>
       <div>
         <div className={styles.offlineCircle}>
@@ -27,5 +29,6 @@ export default async function OfflinePage() {
         </a>
       </div>
     </main>
+    </ThemeArea>
   )
 }

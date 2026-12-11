@@ -132,17 +132,19 @@ export function ImageUploader({
           fileType: "image/webp",
           useWebWorker: false, // the worker would load its library from a CDN; a 1600px photo compresses fast enough on the main thread
         })
-        const path = `${logo ? BRAND_LOGO_FOLDER : "products"}/${crypto.randomUUID()}.webp`
-        const { error } = await supabase.storage.from(BUCKET).upload(path, compressed, {
-          contentType: "image/webp",
-          cacheControl: "31536000",
-        })
-        if (error) throw error
+        const form = new FormData()
+        form.append("folder", logo ? BRAND_LOGO_FOLDER : "products")
+        form.append("file", new File([compressed], "upload.webp", { type: "image/webp" }))
+        const res = await fetch("/admin/upload", { method: "POST", body: form })
+        const body = (await res.json().catch(() => null)) as { ok?: boolean; path?: string; publicUrl?: string; error?: string } | null
+        if (!res.ok || !body?.ok || !body.path || !body.publicUrl) {
+          throw new Error(body?.error || "Could not upload image.")
+        }
+        const { path, publicUrl } = body
         if (!mountedRef.current) {
           void supabase.storage.from(BUCKET).remove([path])
           return
         }
-        const publicUrl = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
         sessionPaths.current.set(publicUrl, path)
         if (!logo) registerUpload(publicUrl, path) // lets the draft housekeeping find it if the form is abandoned
         urls.push(publicUrl)

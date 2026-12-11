@@ -59,7 +59,7 @@
 .previewModeGroup .previewModeBtnActive { background-color: var(--primary); color: var(--primary-foreground); }
 /* Section: Mobile-Only Segmented Preview Switcher */
 .previewStage .mobilePreviewTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: var(--radiusControl); border: 1px solid var(--border); background-color: var(--card); }
-.mobilePreviewTabs .mobilePreviewTabBtn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--radiusControl); background: transparent; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.mobilePreviewTabs .mobilePreviewTabBtn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--controlHLg); padding: 0 6px; border: 0; border-radius: var(--radiusControl); background: transparent; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .mobilePreviewTabs .mobilePreviewTabActive { background-color: var(--primary); color: var(--primary-foreground); }
 /* Section: Preview Cards Inside Stage */
 .previewStage .previewCanvas { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; background-color: var(--pv-canvas-bg); transition: background-color 180ms ease; }

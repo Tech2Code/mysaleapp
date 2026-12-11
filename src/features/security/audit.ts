@@ -27,7 +27,7 @@ export async function logAdminAction(supabase: SupabaseClient, entry: AuditEntry
     })
     if (error) console.error(`[audit] could not record ${entry.action} for ${entry.targetId ?? "-"}: ${error.message}`)
   } catch (e) {
-    console.error(`[audit] could not record ${entry.action}:`, e)
+    console.error(`[audit] could not record ${entry.action}: ${e instanceof Error ? e.message : "unknown error"}`)
   }
 }
 

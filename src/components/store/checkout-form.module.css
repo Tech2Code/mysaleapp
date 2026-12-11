@@ -85,7 +85,7 @@
 .recapStripTitleRow .recapHeading { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recapStripTitleRow .recapTag { border-radius: 9999px; background-color: var(--secondary); padding: 1px 8px; font-size: 11px; font-weight: 600; color: var(--foreground); }
 .recapStripBody .recapSubLine { margin: 0; font-size: 12px; line-height: 17px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.recapChangeBtn { position: relative; flex-shrink: 0; min-height: 40px; border-radius: var(--radiusControl); border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); background-color: color-mix(in oklab, var(--primary) 8%, var(--card)); padding: 0 14px; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.recapChangeBtn { position: relative; flex-shrink: 0; min-height: var(--controlHMd); border-radius: var(--radiusControl); border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); background-color: color-mix(in oklab, var(--primary) 8%, var(--card)); padding: 0 14px; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
 .recapChangeBtn::after { content: ""; position: absolute; inset: -2px; }
 .recapChangeBtn:hover { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 15%, var(--card)); }
 /* Section: Compact Delivery Address Card & Address Picker Modal */
@@ -157,7 +157,7 @@
 .upiDeepLinkBtn:hover { background-color: var(--store-accent-hover, color-mix(in oklab, var(--primary) 88%, var(--shade-solid))); transform: translateY(-1px); box-shadow: 0 10px 20px -4px color-mix(in oklab, var(--primary) 44%, transparent); }
 .upiDeepLinkBtn:active { transform: scale(0.98); }
 .upiDeepLinkBtn .phoneSvg { width: 16px; height: 16px; }
-.qrToggleBtn { display: flex; height: 44px; width: 100%; cursor: pointer; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radiusControl); border: 1px solid var(--input); background-color: var(--card); padding: 0 16px; font-size: 13px; font-weight: 600; color: var(--foreground); transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
+.qrToggleBtn { display: flex; height: var(--controlHLg); width: 100%; cursor: pointer; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radiusControl); border: 1px solid var(--input); background-color: var(--card); padding: 0 16px; font-size: 13px; font-weight: 600; color: var(--foreground); transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease; }
 .qrToggleBtn:hover { background-color: var(--muted); border-color: color-mix(in oklab, var(--foreground) 24%, transparent); }
 .qrToggleBtn:active { transform: scale(0.98); }
 .qrToggleBtn .qrSvg { width: 16px; height: 16px; color: var(--primary); }
@@ -258,7 +258,7 @@
 .mobileTotalValue { font-size: 18px; line-height: 22px; font-weight: 800; color: var(--foreground); font-variant-numeric: tabular-nums; }
 .mobileTotalLabel { font-size: 12px; line-height: 15px; font-weight: 500; color: var(--muted-foreground); }
 .mobileViewDetailsLink { font-size: 12px; line-height: 15px; font-weight: 600; color: var(--primary); }
-.mobileBottomBar .mobilePayBtn { height: 50px; min-width: 0; flex: 1 1 0%; border-radius: var(--radiusControl); padding: 0 20px; box-shadow: 0 8px 20px -4px color-mix(in oklab, var(--primary) 34%, transparent); }
+.mobileBottomBar .mobilePayBtn { height: var(--controlHXl); min-width: 0; flex: 1 1 0%; border-radius: var(--radiusControl); padding: 0 20px; box-shadow: 0 8px 20px -4px color-mix(in oklab, var(--primary) 34%, transparent); }
 .mobileBottomBar .mobilePayBtn:active { transform: scale(0.98); }
 .mobilePayCtaInner { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14.5px; font-weight: 700; }
 .mobilePayBusySpan { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }

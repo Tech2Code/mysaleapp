@@ -41,6 +41,7 @@ export function PromoCodeManager({ promoCodes }: { promoCodes: PromoCode[] }) {
   const [pending, startTransition] = useTransition()
   const [togglingId, setTogglingId] = useState<string | null>(null)
   const [today, setToday] = useState<string | undefined>(undefined)
+  const [visibleCount, setVisibleCount] = useState(12)
   useBlockWhile(pending)
   const later = useToastAfter(pending)
 
@@ -115,8 +116,9 @@ export function PromoCodeManager({ promoCodes }: { promoCodes: PromoCode[] }) {
           </p>
         </div>
       ) : (
-        <div className={viewStyles.promoGrid}>
-          {promoCodes.map((promo) => {
+        <>
+          <div className={viewStyles.promoGrid}>
+            {promoCodes.slice(0, visibleCount).map((promo) => {
             const lifecycle = today ? promoLifecycle(promo, today) : promo.isActive ? "active" : "disabled"
             const isExpired = lifecycle === "expired"
             const live = lifecycle === "active"
@@ -225,7 +227,21 @@ export function PromoCodeManager({ promoCodes }: { promoCodes: PromoCode[] }) {
               </div>
             )
           })}
-        </div>
+          </div>
+          {promoCodes.length > visibleCount && (
+            <div className={viewStyles.listLoadMoreRow}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setVisibleCount((n) => n + 12)}
+                className={viewStyles.listLoadMoreBtn}
+              >
+                Show more promo codes ({promoCodes.length - visibleCount} remaining)
+              </Button>
+            </div>
+          )}
+        </>
       )}
 
       <PromoFormDialog key="create" open={createOpen} onOpenChange={setCreateOpen} today={today} />

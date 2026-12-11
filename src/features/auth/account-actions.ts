@@ -17,6 +17,7 @@ import { getServerRpcSecret } from "@/features/email/crypto"
 import { consumeResetTokenAndSignIn, sendPasswordChangedMail, setPasswordForRecoverySession, trySendResetEmailViaSmtp } from "@/features/email/reset-mail"
 import { saveProfileFields } from "@/features/account/profile-row"
 import { fail, type ActionResult } from "@/lib/action-result"
+import { runInBackground } from "@/lib/background"
 import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getServerSupabase } from "@/lib/supabase/server"
@@ -202,8 +203,9 @@ export async function requestPasswordReset(input: unknown): Promise<ActionResult
     return { ok: true }
   }
 
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: origin ? `${origin}/auth/callback?flow=recovery&next=${encodeURIComponent("/admin/reset-password")}` : undefined,
+  const redirectTo = origin ? `${origin}/auth/callback?flow=recovery&next=${encodeURIComponent("/admin/reset-password")}` : undefined
+  await runInBackground(async () => {
+    await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo })
   })
   return { ok: true }
 }
@@ -248,6 +250,7 @@ export async function resetAdminPassword(
   const [user, admin] = await Promise.all([getCurrentUser(), isAdminUser()])
   if (!user) return fail("This reset link has expired. Please request a new one.")
   if (!admin) return fail("Not authorised")
+  if (await limited("password-reset", `legacy-admin:${user.id}`)) return fail(RATE_LIMIT_MESSAGE)
   if (!hasValidPasswordResetCookie(cookieStore.get("kk_pw_reset")?.value, "admin", user.id)) {
     return fail("This reset link has expired. Please request a new one.")
   }
@@ -293,6 +296,7 @@ export async function setAdminPin(input: unknown): Promise<ActionResult<{ unlock
   if (!auth.ok) return fail(auth.error)
   const parsed = setPinSchema.safeParse(input)
   if (!parsed.success) return fail("Please check the highlighted fields.", z.flattenError(parsed.error).fieldErrors)
+  if (await limited("login", auth.user.id)) return fail(RATE_LIMIT_MESSAGE)
 
   const supabase = await getServerSupabase()
   const { data: stateData } = await supabase.rpc("get_admin_pin_state")
@@ -371,13 +375,20 @@ export async function disableAdminPin(input?: unknown): Promise<ActionResult<{ u
 
   let currentPinForRpc: string | null = null
   if (state.mode === "enabled" && state.hasPin) {
-    const body = (input && typeof input === "object" ? input : {}) as {
-      currentPin?: unknown
-      password?: unknown
+    const disablePinSchema = z.object({
+      currentPin: z.string().trim().max(8).optional(),
+      password: z.string().max(128).optional(),
+    })
+    const parsed = disablePinSchema.safeParse(input && typeof input === "object" ? input : {})
+    if (!parsed.success) {
+      return fail("Enter your current PIN or account password to turn off PIN lock.")
     }
-    const pinCandidate = typeof body.currentPin === "string" ? body.currentPin.trim() : ""
-    const pwCandidate = typeof body.password === "string" ? body.password : ""
+    const pinCandidate = parsed.data.currentPin ?? ""
+    const pwCandidate = parsed.data.password ?? ""
     if (pinCandidate) {
+      if (!/^\d{4}$/.test(pinCandidate)) {
+        return fail("Enter your 4-digit PIN.", { currentPin: ["Enter your 4-digit PIN"] })
+      }
       const { data: verifyRes, error: verifyErr } = await supabase.rpc("verify_admin_pin", {
         p_pin: pinCandidate,
       })

@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr"
 import { cookies, headers } from "next/headers"
 import { connection } from "next/server"
 import { cache } from "react"
-import { AUTH_AREA_HEADER, authCookieOptions, parseAuthArea, supabaseConfig } from "./config"
+import { AUTH_AREA_HEADER, AUTH_COOKIE_SECURE, authCookieOptions, parseAuthArea, supabaseConfig } from "./config"
 
 /**
  * Request-scoped client that acts as the signed-in user (RLS applies).
@@ -26,7 +26,7 @@ export const getServerSupabase = cache(async () => {
       setAll(cookiesToSet) {
         try {
           for (const { name, value, options } of cookiesToSet) {
-            cookieStore.set(name, value, options)
+            cookieStore.set(name, value, { ...options, secure: AUTH_COOKIE_SECURE || options?.secure })
           }
         } catch {
           // Called from a Server Component: cookies are read-only there.

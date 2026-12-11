@@ -27,7 +27,6 @@ import { getBrowserSupabase } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import styles from "./brand-preview.module.css"
 
-const BUCKET = "product-images"
 const MAX_INPUT_BYTES = 25 * 1024 * 1024
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/avif"]
 const UNDO_MS = 6000
@@ -135,16 +134,17 @@ function BrandAssetSlot({
         fileType: "image/webp",
         useWebWorker: false,
       })
-      const path = `${BRAND_LOGO_FOLDER}/${crypto.randomUUID()}.webp`
-      const { error: uploadErr } = await supabase.storage.from(BUCKET).upload(path, compressed, {
-        contentType: "image/webp",
-        cacheControl: "31536000",
-      })
-      if (uploadErr) throw uploadErr
+      const form = new FormData()
+      form.append("folder", BRAND_LOGO_FOLDER)
+      form.append("file", new File([compressed], "brand.webp", { type: "image/webp" }))
+      const res = await fetch("/admin/upload", { method: "POST", body: form })
+      const body = (await res.json().catch(() => null)) as { ok?: boolean; publicUrl?: string; error?: string } | null
+      if (!res.ok || !body?.ok || !body.publicUrl) {
+        throw new Error(body?.error || "Could not upload image.")
+      }
       // Brand files are never deleted from the browser; saveStoreSettings prunes unused uploads on the server.
       if (!mountedRef.current) return
-      const publicUrl = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
-      onChange(publicUrl)
+      onChange(body.publicUrl)
       toast.success(`${noun === "logo" ? "Logo" : "Favicon"} uploaded`, {
         description: "Check the live preview, then click Save settings to publish.",
       })

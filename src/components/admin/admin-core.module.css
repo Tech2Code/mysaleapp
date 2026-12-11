@@ -237,8 +237,8 @@
 .saveStatusText .dotAmber { background-color: var(--tone-warning-solid); }
 .saveStatusText .dotEmerald { background-color: var(--tone-success-icon); }
 .stickySaveBar .saveActionsGroup { margin-left: auto; display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
-.saveActionsGroup .cancelBtn { min-height: 44px; border-radius: var(--radiusControl); padding: 0 16px; }
-.saveActionsGroup .saveBtn { min-height: 44px; border-radius: var(--radiusControl); padding: 0 20px; }
+.saveActionsGroup .cancelBtn { min-height: var(--controlHLg); border-radius: var(--radiusControl); padding: 0 16px; }
+.saveActionsGroup .saveBtn { min-height: var(--controlHLg); border-radius: var(--radiusControl); padding: 0 20px; }
 /* Section: Sparkline & Sales Chart */
 .sparklineSvg { height: 36px; width: 100%; color: var(--primary); }
 .salesChartWrap { display: flex; flex: 1 1 0%; flex-direction: column; gap: 16px; }
@@ -322,6 +322,8 @@
 .kpiLabelGroup .kpiLabelText { margin: 0; font-size: 12px; font-weight: 500; }
 .kpiBody .kpiValueText { margin: 12px 0 0 0; font-family: var(--font-heading); font-size: 24px; line-height: 1; font-weight: 600; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; color: var(--foreground); }
 .kpiBody .kpiPeriodText { margin: 6px 0 0 0; font-size: 11px; color: var(--muted-foreground); }
+.kpiBody .kpiFootnoteText { margin: 2px 0 0 0; font-size: 11px; line-height: 16px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.kpiFootnoteText .kpiFootnoteUnpaid { font-weight: 600; color: var(--foreground); }
 .kpiSparkline { height: 44px; }
 .kpiToneEmerald { color: var(--tone-success-icon); }
 .kpiToneSky { color: var(--tone-info-solid); }

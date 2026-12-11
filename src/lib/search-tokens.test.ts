@@ -12,7 +12,7 @@ describe("multi-word search tokens", () => {
   })
 
   it("matches when every word is present, in any order", () => {
-    const text = "Red Cotton Saree - Kalakriti"
+    const text = "Red Cotton Saree - BixiBay"
     expect(matchesAllTokens(text, searchTokens("red saree"))).toBe(true)
     expect(matchesAllTokens(text, searchTokens("saree red"))).toBe(true)
     expect(matchesAllTokens(text, searchTokens("red silk"))).toBe(false)

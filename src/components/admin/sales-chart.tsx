@@ -13,7 +13,7 @@ type ChartMode = "area" | "bars"
 
 const METRICS: { key: Metric; label: string }[] = [
   { key: "revenue", label: "Revenue" },
-  { key: "orders", label: "Orders" },
+  { key: "orders", label: "Paid orders" },
 ]
 
 /** Round the top of the axis up to a "nice" number so the gridlines read 0, 25%, 50%, 75%, 100%. */

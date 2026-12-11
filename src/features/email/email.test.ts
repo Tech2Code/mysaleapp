@@ -76,8 +76,8 @@ describe("email settings validation schemas", () => {
       enabled: true,
       gmailUser: "shop@gmail.com",
       gmailAppPassword: "abcd efgh ijkl mnop",
-      senderName: "Kalakriti",
-      replyTo: "help@kalakriti.in",
+      senderName: "BixiBay",
+      replyTo: "help@bixibay.in",
     })
     expect(parsed.success).toBe(true)
     if (parsed.success) {
@@ -112,7 +112,7 @@ describe("email settings validation schemas", () => {
       enabled: true,
       gmailUser: "shop@gmail.com",
       gmailAppPassword: "",
-      senderName: "Kalakriti",
+      senderName: "BixiBay",
       replyTo: "",
     })
     expect(parsed.success).toBe(true)
@@ -143,16 +143,16 @@ describe("email settings validation schemas", () => {
 describe("HTML email templates", () => {
   it("builds table-based, inline-styled password reset emails without flexbox/grid and escapes HTML", () => {
     const doc = buildPasswordResetEmail({
-      shopName: "Kalakriti <Crafts>",
+      shopName: "BixiBay <Crafts>",
       recipientName: "Aarav & Co",
       resetUrl: "https://example.com/login?mode=reset-password&token=abc123",
       scope: "customer",
       expiresMinutes: 30,
     })
-    expect(doc.subject).toContain("Reset your Kalakriti <Crafts> password")
+    expect(doc.subject).toContain("Reset your BixiBay <Crafts> password")
     expect(doc.html).toContain('cellpadding="0" cellspacing="0" border="0"')
     expect(doc.html).not.toMatch(/display:\s*(flex|grid)/i)
-    expect(doc.html).toContain("Kalakriti &lt;Crafts&gt;")
+    expect(doc.html).toContain("BixiBay &lt;Crafts&gt;")
     expect(doc.html).toContain("Hi Aarav &amp; Co,")
     expect(doc.html).toContain("https://example.com/login?mode=reset-password&amp;token=abc123")
     expect(doc.text).toContain("https://example.com/login?mode=reset-password&token=abc123")
@@ -160,7 +160,7 @@ describe("HTML email templates", () => {
 
   it("builds admin password reset, password changed, and test emails cleanly", () => {
     const adminReset = buildPasswordResetEmail({
-      shopName: "Kalakriti",
+      shopName: "BixiBay",
       recipientName: "Owner",
       resetUrl: "https://example.com/admin/reset-password?token=xyz",
       scope: "admin",
@@ -168,7 +168,7 @@ describe("HTML email templates", () => {
     expect(adminReset.subject).toContain("admin password")
 
     const changed = buildPasswordChangedEmail({
-      shopName: "Kalakriti",
+      shopName: "BixiBay",
       recipientName: "Owner",
       scope: "admin",
       loginUrl: "https://example.com/admin/login",
@@ -177,7 +177,7 @@ describe("HTML email templates", () => {
     expect(changed.html).not.toMatch(/display:\s*(flex|grid)/i)
 
     const testMail = buildTestEmail({
-      shopName: "Kalakriti",
+      shopName: "BixiBay",
       senderEmail: "shop@gmail.com",
       recipientEmail: "owner@gmail.com",
       testedAt: "27 Nov 2026, 4:30 pm IST",
@@ -187,21 +187,21 @@ describe("HTML email templates", () => {
     expect(testMail.html).not.toMatch(/display:\s*(flex|grid)/i)
 
     const welcomeMail = buildWelcomeEmail({
-      shopName: "Kalakriti",
+      shopName: "BixiBay",
       recipientName: "Meera",
       shopUrl: "https://example.com",
     })
-    expect(welcomeMail.subject).toBe("Welcome to Kalakriti!")
+    expect(welcomeMail.subject).toBe("Welcome to BixiBay!")
     expect(welcomeMail.html).toContain("Hi Meera,")
     expect(welcomeMail.html).not.toMatch(/display:\s*(flex|grid)/i)
 
     const verifyMail = buildSignupVerifyEmail({
-      shopName: "Kalakriti",
+      shopName: "BixiBay",
       recipientName: "Meera",
       verifyUrl: "https://example.com/login?mode=verify-email&token=tok123",
       expiresHours: 24,
     })
-    expect(verifyMail.subject).toContain("Verify your Kalakriti email")
+    expect(verifyMail.subject).toContain("Verify your BixiBay email")
     expect(verifyMail.html).toContain("mode=verify-email&amp;token=tok123")
     expect(verifyMail.html).not.toMatch(/display:\s*(flex|grid)/i)
   })
@@ -214,8 +214,8 @@ describe("Gmail SMTP mailer", () => {
     const config = resolveMailerPayload({
       gmailUser: "shop@gmail.com",
       gmailAppPasswordEnc: enc,
-      senderName: "Kalakriti",
-      replyTo: "support@kalakriti.in",
+      senderName: "BixiBay",
+      replyTo: "support@bixibay.in",
     })
     expect(config).not.toBeNull()
 
@@ -236,9 +236,9 @@ describe("Gmail SMTP mailer", () => {
     )
     expect(sendMailMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: '"Kalakriti" <shop@gmail.com>',
+        from: '"BixiBay" <shop@gmail.com>',
         to: "customer@gmail.com",
-        replyTo: "support@kalakriti.in",
+        replyTo: "support@bixibay.in",
         subject: "Test",
       })
     )

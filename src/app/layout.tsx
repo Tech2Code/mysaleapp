@@ -89,7 +89,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body suppressHydrationWarning className={styles.rootBody}>
         {customThemeCss && (
-          <style id="kalakriti-custom-theme" dangerouslySetInnerHTML={{ __html: customThemeCss }} />
+          <style id="bixibay-custom-theme" dangerouslySetInnerHTML={{ __html: customThemeCss }} />
         )}
         <script
           dangerouslySetInnerHTML={{

@@ -1,10 +1,12 @@
 import Link from "next/link"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { ThemeArea } from "@/components/shared/theme-area"
 import styles from "@/app/(store)/store-layout.module.css"
 
 export default function NotFound() {
   return (
+    <ThemeArea area="store">
     <main className={cn(styles.fullCenterHeroMain, "bg-hero")}>
       <div>
         <p className={cn(styles.code404Number, "text-gradient")}>404</p>
@@ -20,5 +22,6 @@ export default function NotFound() {
         </div>
       </div>
     </main>
+    </ThemeArea>
   )
 }

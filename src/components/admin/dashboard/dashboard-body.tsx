@@ -61,7 +61,7 @@ function FulfilmentGauge({ rate }: { rate: number }) {
  * Desktop (>= 1024px): 12-col grid inside each zone. Mobile: single-column stream.
  */
 export function DashboardBody({ d, bucket }: { d: DashboardData; bucket: "day" | "month" }) {
-  const aovSeries = d.days.map((p) => ((p.paidOrders ?? p.orders) ? p.revenue / (p.paidOrders ?? p.orders) : 0))
+  const aovSeries = d.days.map((p) => (p.orders ? p.revenue / p.orders : 0))
   const totalOrdersInPipeline = ORDER_STATUSES.reduce((acc, s) => acc + d.byStatus[s], 0)
   const deliveredCount = d.byStatus.delivered ?? 0
   const cancelledCount = d.byStatus.cancelled ?? 0
@@ -161,7 +161,7 @@ export function DashboardBody({ d, bucket }: { d: DashboardData; bucket: "day" |
               </StaggerItem>
               <StaggerItem>
                 <KpiCard
-                  label="Orders"
+                  label="Paid orders"
                   period={d.rangeLabel}
                   icon={ShoppingBagIcon}
                   tone="sky"
@@ -169,7 +169,18 @@ export function DashboardBody({ d, bucket }: { d: DashboardData; bucket: "day" |
                   showDelta={d.hasPrevious}
                   delta={change(d.orders.current, d.orders.previous)}
                   series={d.days.map((p) => p.orders)}
-                  seriesLabel={`Orders over ${d.rangeLabel}`}
+                  seriesLabel={`Paid orders over ${d.rangeLabel}`}
+                  footnote={
+                    <>
+                      {totalOrdersInPipeline} received
+                      {d.unpaid > 0 && (
+                        <>
+                          {" · "}
+                          <span className={styles.kpiFootnoteUnpaid}>{d.unpaid} unpaid</span>
+                        </>
+                      )}
+                    </>
+                  }
                 />
               </StaggerItem>
               <StaggerItem>
@@ -281,7 +292,7 @@ export function DashboardBody({ d, bucket }: { d: DashboardData; bucket: "day" |
                 <h2 className={styles.pipelineTitle}>Order pipeline</h2>
                 <p className={styles.pipelineSub}>{d.rangeLabel}</p>
               </div>
-              <span className={styles.pipelineTotalPill}>{totalOrdersInPipeline} total</span>
+              <span className={styles.pipelineTotalPill}>{totalOrdersInPipeline} received</span>
             </div>
 
             <div className={styles.gaugeWrap}>

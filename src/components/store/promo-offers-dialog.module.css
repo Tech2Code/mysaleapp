@@ -8,7 +8,7 @@
 .codeForm { display: flex; flex-direction: column; gap: 6px; }
 .codeForm .codeRow { position: relative; }
 .codeRow .codeInput { padding-right: 84px; text-transform: uppercase; letter-spacing: 0.5px; }
-.codeRow .codeApplyBtn { position: absolute; top: 50%; right: 6px; translate: 0 -50%; min-width: 64px; min-height: 40px; border-radius: var(--radiusControl); padding: 0 14px; font-size: 14px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.codeRow .codeApplyBtn { position: absolute; top: 50%; right: 6px; translate: 0 -50%; min-width: 64px; min-height: var(--controlHMd); border-radius: var(--radiusControl); padding: 0 14px; font-size: 14px; font-weight: 700; color: var(--primary); cursor: pointer; }
 .codeApplyBtn:disabled { color: var(--muted-foreground); cursor: not-allowed; }
 .codeApplyBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .codeForm .codeError { margin: 0; padding-left: 14px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--destructive); }

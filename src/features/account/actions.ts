@@ -620,11 +620,13 @@ export async function exportMyAccountData(formatInput?: unknown): Promise<Action
 }
 
 /** One round trip after login: profile, review state and the merged wishlist (was 3 separate server actions, 3 auth checks). */
-export async function getPostLoginSnapshot(opts: { localWishlistIds: unknown; skipWishlist: boolean }) {
+export async function getPostLoginSnapshot(opts?: { localWishlistIds?: unknown; skipWishlist?: boolean } | null) {
+  const safeOpts = opts && typeof opts === "object" ? opts : {}
+  const skipWishlist = safeOpts.skipWishlist === true
   const [profile, reviewSnapshot, wishlist] = await Promise.all([
     getMyProfile({ consumeReactivated: true }).catch(() => null),
     getMyReviewEligibilitySnapshot().catch(() => null),
-    opts.skipWishlist ? Promise.resolve(null) : syncWishlist(opts.localWishlistIds),
+    skipWishlist ? Promise.resolve(null) : syncWishlist(safeOpts.localWishlistIds),
   ])
   return { profile, reviewSnapshot, wishlist }
 }

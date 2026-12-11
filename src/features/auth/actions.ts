@@ -23,6 +23,7 @@ import {
 import { getStoreSettings } from "@/features/settings/queries"
 import { syncWishlistForUser } from "@/features/wishlist/actions"
 import { fail, type ActionResult } from "@/lib/action-result"
+import { runInBackground } from "@/lib/background"
 import { normalizeIndianPhone } from "@/lib/format"
 import { safeNextPath } from "@/lib/safe-redirect"
 import { v } from "@/lib/validation"
@@ -215,19 +216,22 @@ export async function signUpCustomer(
           recipientName: parsed.data.fullName,
           shopUrl: origin ?? siteConfig.url,
         })
-        await sendEmailWithGmailSmtp(
-          {
-            ...smtp,
-            senderName: smtp.senderName || shop.shopName,
-            replyTo: smtp.replyTo || shop.email || smtp.gmailUser,
-          },
-          {
-            to: mailRes.email,
-            subject: welcomeDoc.subject,
-            html: welcomeDoc.html,
-            text: welcomeDoc.text,
-          }
-        )
+        const recipientEmail = mailRes.email
+        await runInBackground(async () => {
+          await sendEmailWithGmailSmtp(
+            {
+              ...smtp,
+              senderName: smtp.senderName || shop.shopName,
+              replyTo: smtp.replyTo || shop.email || smtp.gmailUser,
+            },
+            {
+              to: recipientEmail,
+              subject: welcomeDoc.subject,
+              html: welcomeDoc.html,
+              text: welcomeDoc.text,
+            }
+          )
+        })
       }
     } catch {
       // Non-blocking: account is already created and signed in.
@@ -270,19 +274,22 @@ export async function signUpCustomer(
           verifyUrl,
           expiresHours: 24,
         })
-        await sendEmailWithGmailSmtp(
-          {
-            ...smtp,
-            senderName: smtp.senderName || shop.shopName,
-            replyTo: smtp.replyTo || shop.email || smtp.gmailUser,
-          },
-          {
-            to: mailRes.email,
-            subject: verifyDoc.subject,
-            html: verifyDoc.html,
-            text: verifyDoc.text,
-          }
-        )
+        const recipientEmail = mailRes.email
+        await runInBackground(async () => {
+          await sendEmailWithGmailSmtp(
+            {
+              ...smtp,
+              senderName: smtp.senderName || shop.shopName,
+              replyTo: smtp.replyTo || shop.email || smtp.gmailUser,
+            },
+            {
+              to: recipientEmail,
+              subject: verifyDoc.subject,
+              html: verifyDoc.html,
+              text: verifyDoc.text,
+            }
+          )
+        })
       }
     } catch {
       // Non-blocking fallback to Supabase confirmation email.
@@ -426,6 +433,8 @@ export async function resetCustomerPassword(
   } = await supabase.auth.getUser()
   if (!user) return fail("This reset link has expired. Please request a new one.")
 
+  if (await limited("password-reset", `legacy-cust:${user.id}`)) return fail(RATE_LIMIT_MESSAGE)
+
   if (!hasValidPasswordResetCookie(cookieStore.get("kk_cust_pw_reset")?.value, "customer", user.id)) {
     return fail("This reset link has expired. Please request a new one.")
   }
@@ -545,9 +554,13 @@ export async function confirmSignupVerification(rawToken: string, next: string):
   const nextQs = nextPath !== "/" ? `&next=${encodeURIComponent(nextPath)}` : ""
   let ok = false
   if (isSupabaseConfigured && token.length >= 32 && token.length <= 128) {
+    const tokenHash = hashResetToken(token)
+    if (await limited("password-reset", `verify:${tokenHash.slice(0, 16)}`)) {
+      redirect(`/login?error=verify-expired${nextQs}`)
+    }
     const supabase = await getServerSupabase()
     const { data, error } = await supabase.rpc("consume_signup_verify_token", {
-      p_token_hash: hashResetToken(token),
+      p_token_hash: tokenHash,
       p_server_secret: getServerRpcSecret(),
     })
     ok = !error && (data as { ok?: boolean } | null)?.ok === true

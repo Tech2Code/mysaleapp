@@ -6,7 +6,9 @@ import { assertActiveCustomer, assertAdmin } from "@/features/auth/guards"
 import { logAdminAction } from "@/features/security/audit"
 import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { fail, type ActionResult } from "@/lib/action-result"
+import { runInBackground } from "@/lib/background"
 import { changedColumns } from "@/lib/changed-columns"
+import { LIMITS } from "@/lib/validation"
 import { getStoreSettings } from "@/features/settings/queries"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { normalizeAdminProductFilters } from "./admin-filters"
@@ -118,6 +120,17 @@ export async function saveProduct(
   if (!parsed.success) {
     return fail("Please fix the highlighted fields.", z.flattenError(parsed.error).fieldErrors)
   }
+  const stockBound = z.number().int().min(0).max(LIMITS.stock.max)
+  const validExpectedStock =
+    expectedStock !== undefined && stockBound.safeParse(expectedStock).success ? expectedStock : undefined
+  const validExpectedVariantStocks: Record<string, number> | undefined =
+    expectedVariantStocks && typeof expectedVariantStocks === "object"
+      ? Object.fromEntries(
+          Object.entries(expectedVariantStocks).filter(
+            ([k, val]) => typeof k === "string" && k.length > 0 && k.length <= 64 && stockBound.safeParse(val).success
+          )
+        )
+      : undefined
 
   const supabase = await getServerSupabase()
 
@@ -162,7 +175,7 @@ export async function saveProduct(
     // `adjust_product_variant_stock` right below.
     if (hasVariants) {
       updatePayload.variants = parsed.data.variants.map((vr) => {
-        const expectedVarStock = expectedVariantStocks?.[vr.id]
+        const expectedVarStock = validExpectedVariantStocks?.[vr.id]
         const liveVarStock = prevStockByVariant.get(vr.id)
         const normalized = { ...vr, compareAtPrice: vr.compareAtPrice ?? null, sku: vr.sku ?? null }
         if (liveVarStock !== undefined && Number.isInteger(expectedVarStock)) {
@@ -192,7 +205,9 @@ export async function saveProduct(
   const kept = new Set(parsed.data.images)
   const removedPaths = extractStoragePaths((before?.images ?? []).filter((u) => !kept.has(u)))
   if (removedPaths.length) {
-    await supabase.storage.from("product-images").remove(removedPaths)
+    await runInBackground(async () => {
+      await supabase.storage.from("product-images").remove(removedPaths)
+    })
   }
 
   let stock = data.stock
@@ -211,7 +226,7 @@ export async function saveProduct(
       stock = nextStock
     }
   }
-  const expected = Number.isInteger(expectedStock) ? (expectedStock as number) : null
+  const expected = validExpectedStock !== undefined ? validExpectedStock : null
   const delta = hasVariants || expected === null ? 0 : parsed.data.stock - expected
   if (delta !== 0) {
     const { data: after, error: stockError } = await supabase.rpc("adjust_product_stock", { p_id: id, p_delta: delta })
@@ -319,7 +334,11 @@ export async function deleteProduct(id: string): Promise<ActionResult> {
 
   // Best-effort cleanup of the product's photos in Storage.
   const paths = extractStoragePaths(product?.images ?? [])
-  if (paths.length) await supabase.storage.from("product-images").remove(paths)
+  if (paths.length) {
+    await runInBackground(async () => {
+      await supabase.storage.from("product-images").remove(paths)
+    })
+  }
 
   await logAdminAction(supabase, {
     actorId: auth.user.id,

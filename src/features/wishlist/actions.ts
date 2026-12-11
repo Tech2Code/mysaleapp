@@ -15,6 +15,7 @@ async function readIds(userId: string): Promise<ActionResult<string[]>> {
     .eq("user_id", userId)
     .eq("products.is_active", true)
     .order("created_at", { ascending: false })
+    .limit(200)
   if (error) return fail("Could not sync wishlist")
   return { ok: true, data: data.map((r) => r.product_id as string) }
 }

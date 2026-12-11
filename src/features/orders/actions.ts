@@ -5,7 +5,7 @@ import { z } from "zod"
 import { addAddressFromOrder } from "@/features/addresses/server"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { normalizeIndianPhone } from "@/lib/format"
-import { todayIST } from "@/lib/validation"
+import { LIMITS, todayIST } from "@/lib/validation"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { CACHE_TAGS, getActiveProducts } from "@/features/products/queries"
@@ -13,6 +13,10 @@ import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { getStoreSettings } from "@/features/settings/queries"
 import type { PublicPromoOffer } from "@/features/settings/types"
 import { joinCityState } from "@/features/location/states"
+import { getCurrentUser } from "@/features/auth/guards"
+import { istDayKey } from "./dashboard-range"
+import { MY_ORDER_TABS, parseMyOrdersFilters } from "./my-orders-filters"
+import { listMyOrders } from "./queries"
 import { cancelReasonText } from "./reasons"
 import { getGatewayAdapter, getServiceRoleSupabase, isGatewayConfigured } from "./payment-gateway"
 import { mapRpcError } from "./rpc-errors"
@@ -20,7 +24,7 @@ import { cancelOrderSchema, checkoutSchema, createGatewayOrderSchema, createGate
 import { composeReturnDetails, effectiveReturnDays, returnWindow } from "./returns"
 import { buildOrderMessage, shopWhatsappLink } from "./whatsapp"
 import type { ValidatedPromo } from "./pricing"
-import { mapFees, normalizePricing, type GatewayClientSession, type OrderPricing, type TrackedOrder } from "./types"
+import { mapFees, normalizePricing, type GatewayClientSession, type Order, type OrderPricing, type TrackedOrder } from "./types"
 import { formatPrice } from "@/lib/format"
 
 /**
@@ -785,4 +789,25 @@ export async function withdrawAddressChange(input: unknown): Promise<ActionResul
   revalidatePath("/account", "layout")
   revalidatePath("/admin", "layout")
   return { ok: true }
+}
+
+const loadMoreMyOrdersSchema = z.object({
+  period: z.string().max(10),
+  status: z.enum(MY_ORDER_TABS),
+  q: z.string().max(LIMITS.orderSearch.max),
+  page: z.number().int().min(2).max(1000),
+})
+
+/** Next page of the signed-in customer's "My orders" (scroll-loading). Same filters as the first page, which the server renders; RLS keeps it to their own orders. */
+export async function loadMoreMyOrders(input: unknown): Promise<ActionResult<{ orders: Order[]; total: number }>> {
+  const user = await getCurrentUser()
+  if (!user) return fail("Please sign in again.")
+  const parsed = loadMoreMyOrdersSchema.safeParse(input)
+  if (!parsed.success) return fail("Could not load more orders.")
+  const { page, ...raw } = parsed.data
+  try {
+    return { ok: true, data: await listMyOrders(parseMyOrdersFilters(raw, istDayKey(new Date())), page) }
+  } catch {
+    return fail("Could not load more orders. Please try again.")
+  }
 }

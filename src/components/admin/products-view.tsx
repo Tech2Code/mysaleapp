@@ -86,6 +86,11 @@ export function ProductsView({
 
   const waitingAlerts = useMemo(() => alerts.filter((a) => a.status === "waiting"), [alerts])
   const readyToNotify = useMemo(() => waitingAlerts.filter((a) => a.productStock > 0), [waitingAlerts])
+  const [alertsLimit, setAlertsLimit] = useState(10)
+  const orderedAlerts = useMemo(
+    () => [...readyToNotify, ...waitingAlerts.filter((a) => a.productStock <= 0)],
+    [readyToNotify, waitingAlerts]
+  )
   const waitingByProduct = useMemo(() => {
     const map = new Map<string, number>()
     for (const a of waitingAlerts) map.set(a.productId, (map.get(a.productId) ?? 0) + 1)
@@ -262,7 +267,7 @@ export function ProductsView({
             </p>
           </div>
           <ul className={styles.restockAlertsList}>
-            {[...readyToNotify, ...waitingAlerts.filter((a) => a.productStock <= 0)].map((a) => {
+            {orderedAlerts.slice(0, alertsLimit).map((a) => {
               const isReady = a.productStock > 0
               const isBusy = busyAlertId === a.id
               return (
@@ -325,6 +330,19 @@ export function ProductsView({
               )
             })}
           </ul>
+          {orderedAlerts.length > alertsLimit && (
+            <div className={styles.listLoadMoreRow}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setAlertsLimit((n) => n + 10)}
+                className={styles.listLoadMoreBtn}
+              >
+                Show more alerts ({orderedAlerts.length - alertsLimit} remaining)
+              </Button>
+            </div>
+          )}
         </section>
       )}
 

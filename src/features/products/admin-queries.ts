@@ -129,6 +129,7 @@ export async function listAllCategories(): Promise<(Category & { productCount: n
       .from("categories")
       .select("*, products(count)")
       .order("sort")
+      .limit(200)
       .returns<(CategoryRow & { products: { count: number }[] })[]>(),
   ])
   if (error) throw new Error(error.message)

@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { ADMIN_SESSION_MAX_AGE_MS } from "@/features/auth/account-schema"
 import {
   AUTH_AREA_HEADER,
+  AUTH_COOKIE_SECURE,
   REQUEST_PATH_HEADER,
   authAreaForPath,
   authCookieOptions,
@@ -27,7 +28,7 @@ const PROD_FALLBACK_SECRET =
         console.warn("[proxy] Set COOKIE_SECRET or RATE_LIMIT_SALT in production.")
         return randomBytes(32).toString("hex")
       })()
-    : "kalakriti-local-dev-cookie-secret"
+    : "bixibay-local-dev-cookie-secret"
 
 function getCookieSecret(): string {
   return (
@@ -186,7 +187,7 @@ export async function updateSession(request: NextRequest) {
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value)
         response = NextResponse.next({ request })
         for (const { name, value, options } of cookiesToSet) {
-          response.cookies.set(name, value, options)
+          response.cookies.set(name, value, { ...options, secure: AUTH_COOKIE_SECURE || options?.secure })
         }
         // A response that carries a (refreshed) session must never be cached by a CDN or proxy: the library hands us
         // the no-store headers for exactly that, otherwise one user's session token could be served to another.

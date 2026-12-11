@@ -115,7 +115,13 @@ html::-webkit-scrollbar-thumb:active { background-color: var(--primary); }
 @media (min-width: 1024px) {
   .container-page { padding-inline: 32px; }
 }
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  /* Tablets: between phone and desktop sizes */
+  :root { --controlHMd: 38px; --controlHLg: 42px; --controlHXl: 46px; }
+}
 @media (max-width: 639.98px) {
+  /* Phones: slimmer controls (inputs, selects, buttons) */
+  :root { --controlHMd: 36px; --controlHLg: 40px; --controlHXl: 44px; --btnDefaultH: 40px; }
   [data-slot="store-footer"] { padding-bottom: 0 !important; }
   html:has([data-mobile-bottom-bar]:not([data-skeleton] *)) { scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
   body:has([data-mobile-bottom-bar]:not([data-skeleton] *)) [data-slot="store-footer"] { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }

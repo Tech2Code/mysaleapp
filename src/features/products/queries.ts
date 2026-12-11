@@ -1,6 +1,7 @@
 import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 import { fetchAllPages } from "@/lib/paginate-all"
+import { PRODUCTS_PER_PAGE, runShopQuery, type ShopFilters, type ShopPageResult, type ShopSort } from "./shop-query"
 import { getPublicSupabase } from "@/lib/supabase/public"
 import { demoCategories, demoProducts } from "./demo-data"
 import {
@@ -10,10 +11,8 @@ import {
   type Category,
   type CategoryRow,
   type Product,
-  type ProductListItem,
   type ProductReview,
   type ProductRow,
-  toListItem,
 } from "./types"
 
 /** Cache tags — admin mutations call updateTag() with these. */
@@ -69,6 +68,7 @@ export async function getCategories(): Promise<Category[]> {
     .from("categories")
     .select("*")
     .order("sort", { ascending: true })
+    .limit(200)
     .returns<CategoryRow[]>()
 
   if (error) throw new Error(`Failed to load categories: ${error.message}`)
@@ -90,13 +90,6 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
   const categories = await getCategories()
   return categories.find((c) => c.slug === slug) ?? null
-}
-
-export async function getProductsByCategory(slug: string): Promise<Product[]> {
-  const products = await getActiveProducts()
-  return products
-    .filter((p) => p.category?.slug === slug)
-    .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || Number(b.isFeatured) - Number(a.isFeatured))
 }
 
 export async function getRelatedProducts(product: Product, limit = 8): Promise<Product[]> {
@@ -143,14 +136,26 @@ export async function getCategoriesWithCounts(): Promise<(Category & { count: nu
     .filter((c) => c.count > 0)
 }
 
-/** Slim projection for the client shop browser (no descriptions/SEO/fees in the page payload). */
-export async function getProductListItems(): Promise<ProductListItem[]> {
+/**
+ * One page of the shop (/products, /category): search, sort and paging on the server, only the 12 cards leave it.
+ * Browsing without a search is cached per (category, sort, page); a typed search is computed per request from the
+ * cached catalogue and never cached per query string (unbounded keys).
+ * shortcut: in-memory scoring is fine up to ~5000 products; beyond that select candidates in SQL (pg_trgm/FTS) first.
+ */
+export async function getShopPage(f: ShopFilters): Promise<ShopPageResult> {
+  const products = await getActiveProducts()
+  // Cache entries exist only for REAL (category, sort, page) combinations: the category comes from the URL and the page is clamped
+  // to the real last page first, so bots cannot mint unbounded keys. Anything else is computed (cheap, in memory) and not cached.
+  const inCategory = f.category === "all" ? products.length : products.filter((p) => p.category?.slug === f.category).length
+  if (f.q.trim() || inCategory === 0) return runShopQuery(products, f)
+  return getShopBrowse(f.category, f.sort, Math.min(f.page, Math.max(1, Math.ceil(inCategory / PRODUCTS_PER_PAGE))))
+}
+
+async function getShopBrowse(category: string, sort: ShopSort, page: number): Promise<ShopPageResult> {
   "use cache"
   cacheLife({ stale: 300, revalidate: 300, expire: 86400 })
   cacheTag(CACHE_TAGS.products)
-
-  const products = await getActiveProducts()
-  return products.map(toListItem)
+  return runShopQuery(await getActiveProducts(), { q: "", category, sort, page })
 }
 
 type ProductReviewRow = {

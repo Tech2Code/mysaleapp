@@ -86,7 +86,10 @@ const variantSchema = z
   .object({
     id: z.string().trim().min(1).max(64),
     label: z.string().trim().min(1, "Enter option name (e.g. Black / M)").max(80, "Keep option name under 80 characters"),
-    options: z.record(z.string().trim().min(1).max(30), z.string().trim().min(1).max(40)).optional(),
+    options: z
+      .record(z.string().trim().min(1).max(30), z.string().trim().min(1).max(40))
+      .refine((v) => Object.keys(v).length <= 10, "Up to 10 option attributes")
+      .optional(),
     price: v.money(LIMITS.money.max, "Price is required").refine((n) => n >= 1, "Price must be at least ₹1"),
     compareAtPrice: v.optionalMoney(LIMITS.money.max).optional(),
     stock: v.wholeNumber(LIMITS.stock.max, "Stock is required"),

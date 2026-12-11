@@ -1,6 +1,6 @@
 "use client"
 
-import { BellRingIcon, Loader2Icon, RefreshCwIcon } from "lucide-react"
+import { BellRingIcon, ChevronDownIcon, Loader2Icon, RefreshCwIcon } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ProductFlagSwitch, ProductRowActions } from "@/components/admin/product-row-actions"
@@ -213,7 +213,7 @@ export function ProductsInfiniteList({
                 {loading ? "Loading more products…" : `Showing ${products.length} of ${totalCount}. Scroll for more.`}
               </span>
               <Button type="button" variant="outline" size="sm" className={styles.pillBtn} disabled={loading} onClick={() => void loadNext()}>
-                Load more
+                <ChevronDownIcon className={styles.iconSm} aria-hidden /> Load more
               </Button>
             </>
           ) : (

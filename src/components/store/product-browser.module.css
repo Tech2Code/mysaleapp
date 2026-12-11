@@ -18,6 +18,8 @@
 .noMatchBanner .noMatchTitle { margin: 0; font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--foreground); }
 .noMatchBanner .clearFiltersBtn { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; border: 0; background: transparent; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--primary); }
 .noMatchBanner .clearFiltersBtn:hover { text-decoration: underline; }
+.resultsAnchor { scroll-margin-top: 200px; }
+.resultsAnchorBare { scroll-margin-top: 96px; }
 .browserGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 32px; }
 /* Section: Responsive Breakpoints */
 @media (min-width: 640px) {

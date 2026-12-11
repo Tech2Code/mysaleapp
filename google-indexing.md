@@ -1,37 +1,37 @@
-# Complete Google Indexing, SEO & #1 Brand Ranking Guide (`mysaleapp`)
+# Complete Google Indexing, SEO & #1 Brand Ranking Guide (`bixibay-ecommerce`)
 
-Yeh guide aapke project (`mysaleapp`) ke exact codebase ke hisab se banayi gayi hai. Isme **Abhi Vercel URL (`https://mysaleapp-one.vercel.app`) ko Google par index karwane** se lekar **Future me Custom Domain (`yourdomain.com`) khareed kar migrate karne** aur **Google par Brand Name search karne par #1 rank lane** tak ka har chhota-bada step detail me diya gaya hai.
+Yeh guide aapke project (`bixibay-ecommerce`) ke exact codebase ke hisab se banayi gayi hai. Isme **Abhi Vercel URL (`https://bixibay.vercel.app`) ko Google par index karwane** se lekar **Future me Custom Domain (`yourdomain.com`) khareed kar migrate karne** aur **Google par Brand Name search karne par #1 rank lane** tak ka har chhota-bada step detail me diya gaya hai.
 
 ---
 
 ## Architecture Overview: Aapke App me SEO Kaise Kaam Karta Hai?
 
 Aapke project me SEO ke liye yeh files pehle se connected hain:
-- **Site URL Config**: [`src/config/site.ts`](file:///d:/nextApps/mysaleapp/src/config/site.ts) — `NEXT_PUBLIC_SITE_URL` se base URL banata hai.
-- **Root Metadata & Verification**: [`src/app/layout.tsx`](file:///d:/nextApps/mysaleapp/src/app/layout.tsx) — Shop Name, Tagline, Description, Keywords, OpenGraph, aur Google Search Console verification tag (`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`) inject karta hai.
-- **Auto Sitemap**: [`src/app/sitemap.ts`](file:///d:/nextApps/mysaleapp/src/app/sitemap.ts) — Live URL `/sitemap.xml` par aapke home page, `/products`, `/about`, `/contact`, saari active categories (`/category/[slug]`), aur saare active products (`/products/[slug]`) ko unki images ke saath automatic list karta hai.
-- **Robots Rules**: [`src/app/robots.ts`](file:///d:/nextApps/mysaleapp/src/app/robots.ts) — Live URL `/robots.txt` par Googlebot ko public pages crawl karne deta hai aur private pages (`/admin`, `/account`, `/cart`, `/checkout`, `/login`) ko block rakhta hai.
-- **Structured Data (JSON-LD)**: [`src/lib/seo.ts`](file:///d:/nextApps/mysaleapp/src/lib/seo.ts) — Google Rich Results ke liye `Organization`, `WebSite` (SearchAction), `Product` (Price, Stock status, Images), aur `BreadcrumbList` schema generate karta hai.
+- **Site URL Config**: [`src/config/site.ts`](file:///d:/nextApps/bixibay-ecommerce/src/config/site.ts) — `NEXT_PUBLIC_SITE_URL` se base URL banata hai.
+- **Root Metadata & Verification**: [`src/app/layout.tsx`](file:///d:/nextApps/bixibay-ecommerce/src/app/layout.tsx) — Shop Name, Tagline, Description, Keywords, OpenGraph, aur Google Search Console verification tag (`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`) inject karta hai.
+- **Auto Sitemap**: [`src/app/sitemap.ts`](file:///d:/nextApps/bixibay-ecommerce/src/app/sitemap.ts) — Live URL `/sitemap.xml` par aapke home page, `/products`, `/about`, `/contact`, saari active categories (`/category/[slug]`), aur saare active products (`/products/[slug]`) ko unki images ke saath automatic list karta hai.
+- **Robots Rules**: [`src/app/robots.ts`](file:///d:/nextApps/bixibay-ecommerce/src/app/robots.ts) — Live URL `/robots.txt` par Googlebot ko public pages crawl karne deta hai aur private pages (`/admin`, `/account`, `/cart`, `/checkout`, `/login`) ko block rakhta hai.
+- **Structured Data (JSON-LD)**: [`src/lib/seo.ts`](file:///d:/nextApps/bixibay-ecommerce/src/lib/seo.ts) — Google Rich Results ke liye `Organization`, `WebSite` (SearchAction), `Product` (Price, Stock status, Images), aur `BreadcrumbList` schema generate karta hai.
 
 ---
 
-## PHASE 1: Abhi Vercel (`https://mysaleapp-one.vercel.app`) Par Indexing Kaise Karein
+## PHASE 1: Abhi Vercel (`https://bixibay.vercel.app`) Par Indexing Kaise Karein
 
 ### Step 1.1: Apne Live SEO Endpoints Check Karein
 Sabse pehle browser me yeh 2 URLs khol kar check karein:
-1. **Robots File**: [https://mysaleapp-one.vercel.app/robots.txt](https://mysaleapp-one.vercel.app/robots.txt)
-   - Isme `Sitemap: https://mysaleapp-one.vercel.app/sitemap.xml` aur `Host: https://mysaleapp-one.vercel.app` dikhna chahiye (agar `localhost:3000` dikh raha hai to Step 1.2 turant karein).
-2. **Sitemap File**: [https://mysaleapp-one.vercel.app/sitemap.xml](https://mysaleapp-one.vercel.app/sitemap.xml)
-   - Isme saare `<loc>` tags `https://mysaleapp-one.vercel.app/...` se shuru hone chahiye.
+1. **Robots File**: [https://bixibay.vercel.app/robots.txt](https://bixibay.vercel.app/robots.txt)
+   - Isme `Sitemap: https://bixibay.vercel.app/sitemap.xml` aur `Host: https://bixibay.vercel.app` dikhna chahiye (agar `localhost:3000` dikh raha hai to Step 1.2 turant karein).
+2. **Sitemap File**: [https://bixibay.vercel.app/sitemap.xml](https://bixibay.vercel.app/sitemap.xml)
+   - Isme saare `<loc>` tags `https://bixibay.vercel.app/...` se shuru hone chahiye.
 
 ---
 
 ### Step 1.2: Vercel Environment Variable (`NEXT_PUBLIC_SITE_URL`) Set Karein
-1. **[Vercel Dashboard](https://vercel.com/dashboard)** kholein aur apna project **`mysaleapp-one`** select karein.
+1. **[Vercel Dashboard](https://vercel.com/dashboard)** kholein aur apna project **`bixibay`** select karein.
 2. Top menu me **Settings** → left sidebar me **Environment Variables** par click karein.
 3. Check karein ya naya variable add karein:
    - **Key**: `NEXT_PUBLIC_SITE_URL`
-   - **Value**: `https://mysaleapp-one.vercel.app` *(dhyaan rahe: last me `/` slash nahi lagana hai)*
+   - **Value**: `https://bixibay.vercel.app` *(dhyaan rahe: last me `/` slash nahi lagana hai)*
    - **Environments**: `Production`, `Preview`, `Development` teeno tick rakhein.
 4. **Save** par click karein.
 
@@ -44,7 +44,7 @@ Google kisi bhi nayi `.vercel.app` site ko tab tak crawl nahi karta jab tak aap 
 2. Do boxes dikhenge: **Domain** aur **URL prefix**.
    - Abhi kyunki aap `.vercel.app` subdomain par hain, isliye right side wale **URL prefix** box me exact URL dalein:
      ```text
-     https://mysaleapp-one.vercel.app
+     https://bixibay.vercel.app
      ```
    - **Continue** par click karein.
 3. **Verify ownership** ka popup khulega:
@@ -62,7 +62,7 @@ Google kisi bhi nayi `.vercel.app` site ko tab tak crawl nahi karta jab tak aap 
    - Environment variable tabhi live HTML me aata hai jab naya deployment ho.
    - Vercel me top tab **Deployments** par jayein → sabse upar wali latest deployment ke right me `⋮` (three dots) par click karein → **Redeploy** → **Redeploy** button dabayein.
 6. Deployment `Ready` (1–2 minute) hone ke baad:
-   - Apni live site `https://mysaleapp-one.vercel.app/` khol kar right-click → **View Page Source** karein aur `Ctrl + F` se `google-site-verification` search karein — aapko meta tag dikh jayega.
+   - Apni live site `https://bixibay.vercel.app/` khol kar right-click → **View Page Source** karein aur `Ctrl + F` se `google-site-verification` search karein — aapko meta tag dikh jayega.
    - Ab wapas **Google Search Console** wale tab me ja kar **Verify** button par click karein. Green **"Ownership verified"** message aa jayega!
 
 ---
@@ -72,17 +72,17 @@ Verification ke turant baad Google Search Console me yeh 2 kaam karein:
 
 1. **Sitemap Submit Karein**:
    - Left sidebar me **Indexing** → **Sitemaps** par click karein.
-   - **"Add a new sitemap"** me `https://mysaleapp-one.vercel.app/` ke aage likhein:
+   - **"Add a new sitemap"** me `https://bixibay.vercel.app/` ke aage likhein:
      ```text
      sitemap.xml
      ```
    - **Submit** par click karein. Status me **`Success`** likha aa jayega.
 2. **Main Pages ko Turant Crawl Karwayein (URL Inspection)**:
-   - Search Console ke sabse upar wale search bar (**"Inspect any URL in https://mysaleapp-one.vercel.app/"**) me ek-ek karke yeh URLs dalein aur `Enter` dabayein:
-     1. `https://mysaleapp-one.vercel.app/`
-     2. `https://mysaleapp-one.vercel.app/products`
-     3. `https://mysaleapp-one.vercel.app/about`
-     4. `https://mysaleapp-one.vercel.app/contact`
+   - Search Console ke sabse upar wale search bar (**"Inspect any URL in https://bixibay.vercel.app/"**) me ek-ek karke yeh URLs dalein aur `Enter` dabayein:
+     1. `https://bixibay.vercel.app/`
+     2. `https://bixibay.vercel.app/products`
+     3. `https://bixibay.vercel.app/about`
+     4. `https://bixibay.vercel.app/contact`
    - Jab result aaye (*"URL is not on Google"*), to wahan **"Request Indexing"** button par click karein.
    - Isse aapka URL Google ki priority crawl queue me chala jata hai aur aam taur par **24 se 48 ghante** me index ho jata hai.
 
@@ -94,10 +94,10 @@ Aap chahte hain ki **"User jaise hi mera brand/site naam likhe, Google par sabse
 Uske liye samjhein ki Google `<title>`, `<h1>`, `meta description`, aur `Organization JSON-LD` padhta hai — aur aapke app me yeh sab **Admin → Settings** se control hota hai!
 
 1. Apni live site ke Admin Panel me login karein:
-   - [https://mysaleapp-one.vercel.app/admin/settings](https://mysaleapp-one.vercel.app/admin/settings)
+   - [https://bixibay.vercel.app/admin/settings](https://bixibay.vercel.app/admin/settings)
 2. **Shop Identity & SEO** section me yeh fields dhyaan se fill karein:
    - **Shop Name (`shopName`)**:
-     - Yahan apna **unique Brand Name** likhein (jaise `KalaaKraft` ya jo bhi aapka brand hai; agar aap abhi `MySaleApp` naam se search karwana chahte hain to `MySaleApp` likhein).
+     - Yahan apna **unique Brand Name** likhein (jaise `BixiBay` ya jo bhi aapka brand hai; agar aap abhi `BixiBay` naam se search karwana chahte hain to `BixiBay` likhein).
      - Yeh naam har page ke `<title>` (`<Page> | <ShopName>`) aur Google ke Brand Schema me jata hai.
    - **Tagline (`tagline`)**:
      - Isme apna main keyword rakhein (e.g., `Handcrafted Gifts, Home Decor & Custom Keepsakes in India`).
@@ -105,11 +105,11 @@ Uske liye samjhein ki Google `<title>`, `<h1>`, `meta description`, aur `Organiz
    - **Store Description (`description`)**:
      - `140–160 characters` ka saaf description likhein jisme aapka **Brand Name**, **kya bechte hain**, aur **Delivery across India** zaroor aaye. Yahi text Google search result me blue link ke niche dikhta hai.
    - **SEO Keywords (`keywords`)**:
-     - Comma-separated 8–12 keywords dalein, jisme pehle 2 keywords aapka exact **Brand Name** aur **Domain Name** hon (e.g., `mysaleapp, mysaleapp-one, KalaaKraft, handmade gifts online india, custom return gifts`).
+     - Comma-separated 8–12 keywords dalein, jisme pehle 2 keywords aapka exact **Brand Name** aur **Domain Name** hon (e.g., `bixibay-ecommerce, bixibay, BixiBay, handmade gifts online india, custom return gifts`).
    - **Contact Phone, Email, City & Social Links (`instagramUrl`, `facebookUrl`)**:
-     - Inhe खाली (blank) mat chhodein! [`src/lib/seo.ts`](file:///d:/nextApps/mysaleapp/src/lib/seo.ts#L47-L67) me `organizationJsonLd` aapke Instagram/Facebook links ko Google ke `sameAs` schema me dalta hai aur Phone/City ko `ContactPoint` me — isse Google aapki site ko **verified real business** manta hai aur brand search par #1 rank deta hai.
+     - Inhe खाली (blank) mat chhodein! [`src/lib/seo.ts`](file:///d:/nextApps/bixibay-ecommerce/src/lib/seo.ts#L47-L67) me `organizationJsonLd` aapke Instagram/Facebook links ko Google ke `sameAs` schema me dalta hai aur Phone/City ko `ContactPoint` me — isse Google aapki site ko **verified real business** manta hai aur brand search par #1 rank deta hai.
 3. **Products & Categories SEO**:
-   - [https://mysaleapp-one.vercel.app/admin/products](https://mysaleapp-one.vercel.app/admin/products) me har product ka **SEO Title** aur **SEO Description** zaroor bharein, aur kam se kam 3–5 active products live rakhein taaki `/sitemap.xml` bhara hua rahe.
+   - [https://bixibay.vercel.app/admin/products](https://bixibay.vercel.app/admin/products) me har product ka **SEO Title** aur **SEO Description** zaroor bharein, aur kam se kam 3–5 active products live rakhein taaki `/sitemap.xml` bhara hua rahe.
 
 ---
 
@@ -138,7 +138,7 @@ Jaise hi naya domain HTTPS ke saath chalne lage:
    ```
    *(Jo bhi primary domain aapne Step 3.1 me set kiya hai, bina trailing slash `/` ke)*.
 3. **Deployments** tab me ja kar **Redeploy** kar dein.
-   - Redeploy hote hi aapke [`sitemap.xml`](file:///d:/nextApps/mysaleapp/src/app/sitemap.ts), [`robots.txt`](file:///d:/nextApps/mysaleapp/src/app/robots.ts), Canonical tags, aur JSON-LD schemas apne aap naye domain (`https://www.yourbrand.com`) par switch ho jayenge!
+   - Redeploy hote hi aapke [`sitemap.xml`](file:///d:/nextApps/bixibay-ecommerce/src/app/sitemap.ts), [`robots.txt`](file:///d:/nextApps/bixibay-ecommerce/src/app/robots.ts), Canonical tags, aur JSON-LD schemas apne aap naye domain (`https://www.yourbrand.com`) par switch ho jayenge!
 
 ---
 
@@ -162,8 +162,8 @@ Naya domain lagane par Google Login aur Admin Password Reset tabhi kaam karenge 
 ---
 
 ### Step 3.5: Purane `.vercel.app` URL se Naye Domain par 308 Permanent Redirect Lagayein (SEO Power Transfer)
-Jab aapke paas custom domain aa jaye, to aap nahi chahenge ki Google `mysaleapp-one.vercel.app` aur `www.yourbrand.com` ko duplicate websites samjhe.
-- Vercel me **Settings → Domains** me ya `next.config.ts` / Vercel Redirects me `mysaleapp-one.vercel.app` ko `https://www.yourbrand.com` par **308 Permanent Redirect** kar dein. Isse purane URL ki saari Google ranking power naye domain ko mil jati hai.
+Jab aapke paas custom domain aa jaye, to aap nahi chahenge ki Google `bixibay.vercel.app` aur `www.yourbrand.com` ko duplicate websites samjhe.
+- Vercel me **Settings → Domains** me ya `next.config.ts` / Vercel Redirects me `bixibay.vercel.app` ko `https://www.yourbrand.com` par **308 Permanent Redirect** kar dein. Isse purane URL ki saari Google ranking power naye domain ko mil jati hai.
 
 ---
 
@@ -183,18 +183,18 @@ Jab aapke paas custom domain aa jaye, to aap nahi chahenge ki Google `mysaleapp-
 1. **Exact Indexing Check**:
    - Google search bar me type karein:
      ```text
-     site:mysaleapp-one.vercel.app
+     site:bixibay.vercel.app
      ```
      *(Aur custom domain ke baad: `site:yourbrand.com`)*
    - Isse Google aapko aapki website ke jitne bhi pages index ho chuke hain unki poori list dikha dega.
 
 2. **Rich Results & Schema Check**:
    - **[Google Rich Results Test](https://search.google.com/test/rich-results)** kholein.
-   - Apna home page URL (`https://mysaleapp-one.vercel.app/`) aur kisi bhi ek product page ka URL (`https://mysaleapp-one.vercel.app/products/<slug>`) daal kar test karein.
+   - Apna home page URL (`https://bixibay.vercel.app/`) aur kisi bhi ek product page ka URL (`https://bixibay.vercel.app/products/<slug>`) daal kar test karein.
    - Aapko green check ke saath **Organization**, **WebSite (Sitelinks Searchbox)**, **Product**, aur **Breadcrumbs** detected dikhenge.
 
 3. **Brand Name Par #1 Aane Ki Fast-Track Checklist**:
    - [ ] **Admin → Settings** me `Shop Name` bilkul unique rakha gaya hai.
-   - [ ] Instagram profile, Facebook page, aur WhatsApp Business profile ke **Website Link** field me `https://mysaleapp-one.vercel.app` (ya naya domain) daala gaya hai *(Google social profiles ke backlinks se brand name ko 3x tezi se index karta hai)*.
+   - [ ] Instagram profile, Facebook page, aur WhatsApp Business profile ke **Website Link** field me `https://bixibay.vercel.app` (ya naya domain) daala gaya hai *(Google social profiles ke backlinks se brand name ko 3x tezi se index karta hai)*.
    - [ ] **[Google Business Profile](https://www.google.com/business/)** (free) bana kar usme apna Shop Name aur Website URL link kiya gaya hai.
    - [ ] Google Search Console me `/sitemap.xml` submitted hai aur status `Success` hai.

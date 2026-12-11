@@ -175,7 +175,7 @@
 .calFooterRow .clearActionBtn:hover { color: var(--destructive); }
 /* Section: Responsive Breakpoints */
 /* Section: Tag / chip input */
-.tagInputWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; border-radius: var(--radiusPanel); border: 1px solid var(--input); background-color: var(--background); padding: 6px 8px; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.tagInputWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: var(--controlHLg); border-radius: var(--radiusPanel); border: 1px solid var(--input); background-color: var(--background); padding: 6px 8px; transition: border-color 150ms ease, box-shadow 150ms ease; }
 .tagInputWrap:focus-within { border-color: var(--ring); box-shadow: var(--focusRing); }
 .tagInputWrap .tagChip { display: inline-flex; height: 32px; align-items: center; gap: 5px; border-radius: var(--radiusControl); background-color: color-mix(in oklab, var(--primary) 10%, var(--card)); border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); padding: 0 8px 0 10px; font-size: 12px; font-weight: 600; color: var(--primary); }
 .tagChip .tagChipRemove { position: relative; display: grid; width: 24px; height: 24px; cursor: pointer; place-items: center; border-radius: 9999px; border: 0; background: transparent; padding: 0; color: inherit; }
