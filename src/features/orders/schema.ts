@@ -43,13 +43,15 @@ export const placeOrderSchema = z.object({
       (x) => (typeof x === "string" && x.trim() === "" ? undefined : x),
       z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{3,24}$/, "Invalid promo code").optional()
     ),
-  /** Client-rendered total used by the DB to catch mid-checkout product price / fee changes. */
-  expectedTotal: v.optionalMoney(LIMITS.paymentAmount.max).optional(),
+  /** Client-rendered total used by the DB to catch mid-checkout product price / fee changes. Required: without it a stale tab would be charged the new total unseen. */
+  expectedTotal: v.money(LIMITS.paymentAmount.max, "Please refresh the page and try again"),
+  /** The UPI ID the customer was shown (empty when none); the server refuses the order when the shop has changed it since. */
+  shownUpiId: z.string().trim().max(100),
   /** Signed-in customers: also save this delivery address to their address book. */
   saveAddress: z.boolean().optional(),
 })
 
-export const createGatewayOrderSchema = placeOrderSchema.omit({ paymentReference: true })
+export const createGatewayOrderSchema = placeOrderSchema.omit({ paymentReference: true, shownUpiId: true })
 
 export const verifyGatewayPaymentSchema = z.object({
   code: v.orderCode(),

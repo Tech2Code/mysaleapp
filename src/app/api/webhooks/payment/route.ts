@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache"
 import { connection } from "next/server"
 import { getGatewayAdapter, getServiceRoleSupabase } from "@/features/orders/payment-gateway"
-import { PAYMENT_GATEWAY_PROVIDERS, type PaymentGatewayProvider } from "@/features/orders/types"
+import { PAYMENT_GATEWAY_PROVIDERS, WEBHOOK_SIGNATURE_HEADER, type PaymentGatewayProvider } from "@/features/orders/types"
 import { runInBackground } from "@/lib/background"
 
 const PERMANENT_PAYMENT_ERRORS = ["ORDER_NOT_FOUND", "ALREADY_PAID", "AMOUNT_MISMATCH", "DUPLICATE_REFERENCE", "INVALID_REFERENCE", "GATEWAY_MISMATCH"] as const
@@ -32,10 +32,8 @@ function resolveProvider(request: Request): PaymentGatewayProvider | null {
   if (q && (PAYMENT_GATEWAY_PROVIDERS as readonly string[]).includes(q)) {
     return q as PaymentGatewayProvider
   }
-  if (request.headers.has("x-razorpay-signature")) return "razorpay"
-  if (request.headers.has("x-webhook-signature")) return "cashfree"
-  if (request.headers.has("stripe-signature")) return "stripe"
-  return null
+  // No ?provider=: the provider is the one whose signature header is present.
+  return PAYMENT_GATEWAY_PROVIDERS.find((p) => request.headers.has(WEBHOOK_SIGNATURE_HEADER[p])) ?? null
 }
 
 /**
@@ -58,7 +56,7 @@ export async function POST(request: Request) {
   }
 
   // Every real gateway call is signed: refuse an unsigned one before reading any body.
-  if (!request.headers.has("x-razorpay-signature") && !request.headers.has("x-webhook-signature") && !request.headers.has("stripe-signature")) {
+  if (!request.headers.has(WEBHOOK_SIGNATURE_HEADER[provider])) {
     return Response.json({ ok: false, error: "Invalid webhook" }, { status: 401 })
   }
 

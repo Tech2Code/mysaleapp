@@ -1,15 +1,22 @@
 import { BadgeIndianRupeeIcon, HeartHandshakeIcon, ShoppingBagIcon, TruckIcon } from "lucide-react"
 import { FadeIn } from "@/components/shared/motion"
+import type { StoreSettings } from "@/features/settings/types"
 import styles from "./how-it-works.module.css"
 
-const steps = [
+/** The payment step follows the shop's payment mode (Settings): UPI with a reference number, or the online gateway. */
+const payStep = (mode: StoreSettings["paymentMode"]) =>
+  mode === "gateway"
+    ? { icon: BadgeIndianRupeeIcon, title: "Pay online", text: "Pay securely by card, UPI or net banking, right at checkout." }
+    : { icon: BadgeIndianRupeeIcon, title: "Pay by UPI", text: "Pay securely with any UPI app and share the reference number." }
+
+const steps = (mode: StoreSettings["paymentMode"]) => [
   { icon: ShoppingBagIcon, title: "Pick what you love", text: "Add what you love to your cart — no account needed." },
-  { icon: BadgeIndianRupeeIcon, title: "Pay by UPI", text: "Pay securely with any UPI app and share the reference number." },
+  payStep(mode),
   { icon: HeartHandshakeIcon, title: "We confirm & pack", text: "Once your payment is verified, we confirm and pack your order carefully." },
   { icon: TruckIcon, title: "Delivered with care", text: "Track every step online with your order code." },
 ]
 
-export function HowItWorks() {
+export function HowItWorks({ paymentMode }: { paymentMode: StoreSettings["paymentMode"] }) {
   return (
     <section className={styles.howSection} aria-labelledby="how-title">
       <FadeIn className={styles.headerBlock}>
@@ -19,7 +26,7 @@ export function HowItWorks() {
         </h2>
       </FadeIn>
       <ol className={styles.stepsGrid}>
-        {steps.map((s, i) => (
+        {steps(paymentMode).map((s, i) => (
           <li key={s.title} className={styles.stepItem}>
             <FadeIn delay={i * 0.06} className={styles.stepCard}>
               <div className={styles.stepTopRow}>

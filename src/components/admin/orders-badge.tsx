@@ -25,8 +25,12 @@ export function OrdersBadge() {
   useEffect(() => {
     let cancelled = false
     const syncSeen = () => setSeen(readSeenOrders())
+    let lastRun = 0
     const refresh = async () => {
       if (document.visibilityState !== "visible") return
+      // focus and visibilitychange both fire when a tab is switched back to: one check per 10s is plenty
+      if (Date.now() - lastRun < 10_000) return
+      lastRun = Date.now()
       const ids = await getNewOrderIds().catch(() => null)
       if (cancelled || ids === null) return
       setPendingIds(ids)

@@ -196,3 +196,38 @@ export async function listStockAlerts(): Promise<StockAlert[]> {
       }
     })
 }
+
+export type PriceHistoryEntry = {
+  id: number
+  price: number
+  compareAtPrice: number | null
+  variants: { label: string; price: number }[]
+  changedAt: string
+}
+
+/** Newest first, capped; written by the `products_price_history` trigger (migration 0107). */
+export async function getProductPriceHistory(productId: string, limit = 50): Promise<{ entries: PriceHistoryEntry[]; now: number }> {
+  const adminCheck = requireAdmin()
+  const supabase = await getServerSupabase()
+  const [, { data, error }] = await Promise.all([
+    adminCheck,
+    supabase
+      .from("product_price_history")
+      .select("id, price, compare_at_price, variant_prices, changed_at")
+      .eq("product_id", productId)
+      .order("changed_at", { ascending: false })
+      .limit(limit),
+  ])
+  // Table missing (migration not applied yet) must not break the edit page.
+  if (error || !data) return { entries: [], now: Date.now() }
+  const entries = data.map((r) => ({
+    id: r.id as number,
+    price: Number(r.price),
+    compareAtPrice: r.compare_at_price == null ? null : Number(r.compare_at_price),
+    variants: Array.isArray(r.variant_prices)
+      ? (r.variant_prices as { label?: unknown; price?: unknown }[]).map((v) => ({ label: String(v.label ?? ""), price: Number(v.price) }))
+      : [],
+    changedAt: String(r.changed_at),
+  }))
+  return { entries, now: Date.now() }
+}

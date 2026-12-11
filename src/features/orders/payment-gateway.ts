@@ -33,7 +33,7 @@ export function timingSafeHexEqual(expectedHex: string, receivedHex: string): bo
 }
 
 export type VerifyClientPaymentResult =
-  | { ok: true; paymentReference: string; method: PaymentMethod }
+  | { ok: true; paymentReference: string; method: PaymentMethod; /** What the gateway says it captured, in rupees. */ amountInr: number }
   | { ok: false; error: string }
 
 export type WebhookParseResult =
@@ -215,6 +215,7 @@ const razorpayAdapter: PaymentGatewayAdapter = {
       ok: true,
       paymentReference: payment.id,
       method: mapRazorpayMethod(payment.method),
+      amountInr: Math.round(Number(payment.amount)) / 100,
     }
   },
 

@@ -88,7 +88,7 @@ describe("razorpay gateway adapter", () => {
       paymentId: "pay_P9xK2mN8",
       signature,
     })
-    expect(res).toEqual({ ok: true, paymentReference: "pay_P9xK2mN8", method: "upi" })
+    expect(res).toEqual({ ok: true, paymentReference: "pay_P9xK2mN8", method: "upi", amountInr: 499 })
   })
 
   it("verifyClientPayment rejects amount mismatches returned by Razorpay API", async () => {

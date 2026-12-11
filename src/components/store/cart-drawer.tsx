@@ -19,8 +19,9 @@ import { useStoreSettings } from "./store-settings-provider"
 
 /** "Add ₹X more for free delivery" with a progress bar. Used in the drawer, the cart page and checkout. */
 export function FreeShippingBar({ subtotal }: { subtotal: number }) {
-  const threshold = useStoreSettings().freeDeliveryAbove
-  if (!threshold) return null
+  const { freeDeliveryAbove: threshold, deliveryFee } = useStoreSettings()
+  // Delivery fee 0 = always free, so a "spend more to unlock" nudge would contradict the totals.
+  if (!threshold || !deliveryFee) return null
   const remaining = Math.max(0, Math.round((threshold - subtotal + Number.EPSILON) * 100) / 100)
   const pct = Math.min(100, (subtotal / threshold) * 100)
   const unlocked = remaining === 0

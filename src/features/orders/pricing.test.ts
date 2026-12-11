@@ -211,6 +211,11 @@ describe("computePromoDiscount & applyPromoToCharges", () => {
     expect(computePromoDiscount(promo, 2000)).toBe(150)
   })
 
+  it("a percent cap with paise is floored, so the discount stays a whole rupee (same as SQL compute_promo_discount)", () => {
+    const promo = { code: "CAP", description: null, discountType: "percent" as const, discountValue: 50, minOrderAmount: 0, maxDiscountAmount: 50.5 }
+    expect(computePromoDiscount(promo, 1000)).toBe(50)
+  })
+
   it("calculates flat discount and caps so payable total stays at least ₹1", () => {
     const flatPromo = {
       code: "FLAT200",

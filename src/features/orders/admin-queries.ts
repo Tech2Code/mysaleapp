@@ -193,14 +193,6 @@ export async function getOrderFilterCounts(filters?: {
     filters && (filters.year !== undefined || filters.month !== undefined)
       ? resolveOrderPeriod({ year: filters.year, month: filters.month }, filters.today)
       : null
-  const head = () => {
-    let q = supabase.from("orders").select("id", { count: "exact", head: true })
-    if (period?.startIso && period?.endIso) {
-      q = q.gte("created_at", period.startIso).lt("created_at", period.endIso)
-    }
-    return q
-  }
-
   const outsidePeriod =
     period?.startIso && period?.endIso
       ? supabase
@@ -209,33 +201,28 @@ export async function getOrderFilterCounts(filters?: {
           .eq("needs_action", true)
           .or(`created_at.lt.${period.startIso},created_at.gte.${period.endIso}`)
       : Promise.resolve({ count: 0 })
-  const [needsActionRes, outsideRes, returnCounts, statusCounts, paymentCounts] = await Promise.all([
+  const [needsActionRes, outsideRes, returnCounts, badgeRes] = await Promise.all([
     countOrdersInView(supabase, "needs-action"),
     outsidePeriod,
     Promise.all(RETURN_VIEWS.map(async (v) => (await countOrdersInView(supabase, v)).count ?? 0)),
-    Promise.all(ORDER_STATUSES.map(async (s) => (await head().eq("status", s)).count ?? 0)),
-    Promise.all([
-      head().eq("payment_status", "submitted").neq("status", "cancelled").then((r) => r.count ?? 0),
-      head().eq("payment_status", "failed").neq("status", "cancelled").then((r) => r.count ?? 0),
-      head().eq("payment_status", "pending").neq("status", "cancelled").then((r) => r.count ?? 0),
-      head().eq("payment_status", "paid").then((r) => r.count ?? 0),
-      head().eq("status", "cancelled").in("payment_status", ["paid", "submitted"]).then((r) => r.count ?? 0),
-      head().eq("payment_status", "refunded").then((r) => r.count ?? 0),
-    ]),
+    // status + payment badges in one round trip (migration 0111)
+    supabase.rpc("admin_order_counts", { p_start: period?.startIso ?? null, p_end: period?.endIso ?? null }),
   ])
+  if (badgeRes.error) throw new Error(`Could not load order counts: ${badgeRes.error.message.slice(0, 200)}`)
+  const badges = badgeRes.data as { status: Partial<Record<OrderStatus, number>>; payment: OrderFilterCounts["payment"] }
 
   return {
     needsAction: needsActionRes.count ?? 0,
     needsActionOutsidePeriod: outsideRes.count ?? 0,
     returns: Object.fromEntries(RETURN_VIEWS.map((v, i) => [v, returnCounts[i]])) as ReturnViewCounts,
-    status: Object.fromEntries(ORDER_STATUSES.map((s, i) => [s, statusCounts[i]])) as Record<OrderStatus, number>,
+    status: Object.fromEntries(ORDER_STATUSES.map((s) => [s, Number(badges.status[s] ?? 0)])) as Record<OrderStatus, number>,
     payment: {
-      submitted: paymentCounts[0],
-      failed: paymentCounts[1],
-      pending: paymentCounts[2],
-      paid: paymentCounts[3],
-      "refund-due": paymentCounts[4],
-      refunded: paymentCounts[5],
+      submitted: Number(badges.payment.submitted ?? 0),
+      failed: Number(badges.payment.failed ?? 0),
+      pending: Number(badges.payment.pending ?? 0),
+      paid: Number(badges.payment.paid ?? 0),
+      "refund-due": Number(badges.payment["refund-due"] ?? 0),
+      refunded: Number(badges.payment.refunded ?? 0),
     },
   }
 }

@@ -65,6 +65,8 @@ Razorpay adapter code me pehle se bana hua hai. Jab aapka Razorpay account ready
    - `order.paid`
    - `payment.failed`
 5. **Create Webhook** par click karein.
+6. Razorpay Dashboard → Settings → Configuration me **Payment capture = Automatic** rakhein. Manual capture par sirf `payment.authorized` aata hai, jo app ignore karti hai, to order kabhi confirm nahi hoga.
+7. `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` **build se pehle** set karein (CSP build ke time in env se banti hai), phir redeploy karein. Pehle Test Mode me ek order karke popup, retry aur webhook check karein. Refund abhi manual hai (app sirf record rakhti hai).
 
 ### 2.3 Supabase `service_role` Key Copy Karein
 Gateway verification aur webhook sirf server par chalte hain aur order ko auto-confirm karne ke liye server-only `service_role` client use karte hain:

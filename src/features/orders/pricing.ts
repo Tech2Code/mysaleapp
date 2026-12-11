@@ -58,7 +58,7 @@ export function computePromoDiscount(
     // Whole rupees, rounded UP, so the amount never shows paise: subtotal(paise) x percent(1/100 %) / 1_000_000 = rupees.
     raw = Math.ceil((Math.round(sub * 100) * Math.round(promo.discountValue * 100)) / 1_000_000)
     if (promo.maxDiscountAmount != null && raw > promo.maxDiscountAmount) {
-      raw = round2(promo.maxDiscountAmount)
+      raw = Math.floor(promo.maxDiscountAmount)
     }
   } else {
     raw = Math.ceil(round2(promo.discountValue))

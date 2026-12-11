@@ -82,9 +82,20 @@ export async function getFeaturedProducts(limit = 8): Promise<Product[]> {
   return (featured.length ? featured : inStock).slice(0, limit)
 }
 
+/** One product by slug: a one-row query cached per slug, so a product page never reads the whole catalogue entry. */
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  const products = await getActiveProducts()
-  return products.find((p) => p.slug === slug) ?? null
+  "use cache"
+  cacheLife({ stale: 300, revalidate: 300, expire: 86400 })
+  cacheTag(CACHE_TAGS.products)
+
+  const supabase = getPublicSupabase()
+  if (!supabase) return demoProducts.find((p) => p.slug === slug) ?? null
+  const { data, error } = await supabase.from("products").select(PRODUCT_SELECT).eq("slug", slug).eq("is_active", true).maybeSingle<ProductRow>()
+  if (error) {
+    cacheLife("seconds")
+    throw new Error(`Failed to load product: ${error.message.slice(0, 300)}`)
+  }
+  return data ? mapProduct(data) : null
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
@@ -92,12 +103,50 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
   return categories.find((c) => c.slug === slug) ?? null
 }
 
+/** In-stock products to suggest next to `product`: same category first, then the rest, newest first (8 rows at most). */
 export async function getRelatedProducts(product: Product, limit = 8): Promise<Product[]> {
-  const products = await getActiveProducts()
-  const inStock = products.filter((p) => p.id !== product.id && p.stock > 0)
-  const sameCategory = inStock.filter((p) => p.categoryId === product.categoryId)
-  const others = inStock.filter((p) => p.categoryId !== product.categoryId)
-  return [...sameCategory, ...others].slice(0, limit)
+  return relatedProducts(product.id, product.categoryId, limit)
+}
+
+async function relatedProducts(productId: string, categoryId: string | null, limit: number): Promise<Product[]> {
+  "use cache"
+  cacheLife({ stale: 300, revalidate: 300, expire: 86400 })
+  cacheTag(CACHE_TAGS.products)
+
+  const supabase = getPublicSupabase()
+  if (!supabase) {
+    const inStock = demoProducts.filter((p) => p.id !== productId && p.stock > 0)
+    return [...inStock.filter((p) => p.categoryId === categoryId), ...inStock.filter((p) => p.categoryId !== categoryId)].slice(0, limit)
+  }
+  const base = () =>
+    supabase.from("products").select(PRODUCT_SELECT).eq("is_active", true).gt("stock", 0).neq("id", productId)
+      .order("created_at", { ascending: false }).order("id", { ascending: true }).limit(limit)
+  const same = categoryId ? await base().eq("category_id", categoryId).returns<ProductRow[]>() : { data: [] as ProductRow[], error: null }
+  if (same.error) {
+    cacheLife("seconds")
+    throw new Error(`Failed to load related products: ${same.error.message.slice(0, 300)}`)
+  }
+  const rows = same.data ?? []
+  if (rows.length < limit) {
+    let others = base().limit(limit - rows.length)
+    // a product with no category counts as "another category" too (.neq alone would drop NULLs)
+    if (categoryId) others = others.or(`category_id.is.null,category_id.neq.${categoryId}`)
+    const rest = await others.returns<ProductRow[]>()
+    if (rest.error) {
+      cacheLife("seconds")
+      throw new Error(`Failed to load related products: ${rest.error.message.slice(0, 300)}`)
+    }
+    rows.push(...(rest.data ?? []))
+  }
+  return rows.map(mapProduct)
+}
+
+/** Name, price and variants of the given products, for an order message (a few rows, not the whole catalogue). */
+export async function getProductsByIds(ids: string[]): Promise<Pick<Product, "id" | "name" | "price" | "variants">[]> {
+  const supabase = getPublicSupabase()
+  if (!supabase) return demoProducts.filter((p) => ids.includes(p.id))
+  const { data } = await supabase.from("products").select(PRODUCT_SELECT).in("id", ids).returns<ProductRow[]>()
+  return (data ?? []).map(mapProduct)
 }
 
 /** Paid, non-cancelled orders per category over the last 30 days (migration 0097). Empty if the RPC is missing or fails. */

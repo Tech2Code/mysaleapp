@@ -14,7 +14,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }))
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }))
 vi.mock("@/features/security/rate-limit", () => ({ RATE_LIMIT_MESSAGE: "Too many attempts.", limited: mocks.limited }))
 vi.mock("@/features/addresses/server", () => ({ addAddressFromOrder: vi.fn() }))
-vi.mock("@/features/products/queries", () => ({ CACHE_TAGS: { products: "products" }, getActiveProducts: vi.fn(async () => []) }))
+vi.mock("@/features/products/queries", () => ({ CACHE_TAGS: { products: "products" }, getProductsByIds: vi.fn(async () => []) }))
 vi.mock("@/features/settings/queries", async () => {
   const { DEFAULT_SETTINGS } = await import("@/features/settings/defaults")
   return { getStoreSettings: vi.fn(async () => ({ ...DEFAULT_SETTINGS, ...mocks.settings })) }
@@ -52,7 +52,7 @@ beforeEach(() => {
 })
 
 describe("createGatewayCheckoutSession", () => {
-  const input = { customer, items: [{ productId: ID, quantity: 1 }] }
+  const input = { customer, items: [{ productId: ID, quantity: 1 }], expectedTotal: 450 }
   const created = { data: { order_code: code, total: 150, subtotal: 100, shipping_fee: 50, shipping_fee_original: 50, extra_fees: [], promo_code: null, discount_amount: 0 } }
 
   it("refuses when the store is not in gateway mode and creates nothing", async () => {
@@ -103,12 +103,12 @@ describe("createGatewayRetrySession", () => {
     expect(mocks.adapter.createOrderSession).toHaveBeenCalledWith(expect.objectContaining({ reuseGatewayOrderId: "order_old" }))
   })
 
-  it("does not rewrite the stored session when the gateway order did not change", async () => {
+  it("re-stamps the session even when the gateway order is reused (keeps the expiry job away while the customer pays)", async () => {
     setupShop()
     const svc = setupService(() => row())
     mocks.adapter.createOrderSession.mockResolvedValue({ ...session, gatewayOrderId: "order_old" })
     await createGatewayRetrySession(input)
-    expect(rpcNames(svc.calls)).toEqual(["get_order_for_gateway"])
+    expect(rpcNames(svc.calls)).toEqual(["get_order_for_gateway", "record_gateway_session"])
   })
 
   it("stores a new gateway order id when the old one could not be reused", async () => {
@@ -158,7 +158,7 @@ describe("verifyGatewayPayment", () => {
   const MISMATCH = "We could not find that payment session"
   const handler = (o: Result, confirm: Result = { data: { confirmed: true, orderCode: code } }) => (c: Call) => (c.kind === "rpc" ? confirm : o)
 
-  beforeEach(() => mocks.adapter.verifyClientPayment.mockResolvedValue({ ok: true, paymentReference: "pay_ABCDEF123456", method: "upi" }))
+  beforeEach(() => mocks.adapter.verifyClientPayment.mockResolvedValue({ ok: true, paymentReference: "pay_ABCDEF123456", method: "upi", amountInr: 150 }))
 
   it.each([
     ["unknown order", { data: null }],
@@ -186,6 +186,13 @@ describe("verifyGatewayPayment", () => {
     expect(r).toMatchObject({ ok: true, data: { confirmed: true, orderCode: code } })
     const rpc = svc.calls.find((c) => c.kind === "rpc")
     expect(rpc?.args).toMatchObject({ p_code: code, p_gateway_order_id: "order_1", p_amount: 150 })
+  })
+
+  it("hands the database the amount the gateway captured, not the stored total, so a short payment is caught there", async () => {
+    mocks.adapter.verifyClientPayment.mockResolvedValue({ ok: true, paymentReference: "pay_ABCDEF123456", method: "upi", amountInr: 99 })
+    const svc = setupService(handler(order()))
+    await verifyGatewayPayment(input)
+    expect(svc.calls.find((c) => c.kind === "rpc")?.args).toMatchObject({ p_amount: 99 })
   })
 
   it("is idempotent for the same payment id and refuses a different one on a paid order", async () => {

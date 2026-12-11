@@ -351,7 +351,12 @@ function ProductFormInner({
         if (product && res.data.stock !== values.stock) {
           toast.info(`Stock is now ${res.data.stock} (it changed while you were editing, e.g. a new order).`)
         }
-        router.push("/admin/products")
+        if (!product) {
+          router.push("/admin/products")
+        } else if (values.slug !== product.slug) {
+          // The edit URL carries the slug, so follow it or a refresh would 404.
+          router.replace(`/admin/products/${encodeURIComponent(values.slug)}`)
+        }
         router.refresh()
       })
     })(e)
@@ -767,6 +772,7 @@ function ProductFormInner({
           draft.clear()
           form.reset(toFormValues(product))
           setSlugTouched(Boolean(product))
+          if (product) return // editing: discard changes and stay on this page
           if (typeof window !== "undefined" && window.history.length > 1) {
             router.back()
           } else {

@@ -94,6 +94,9 @@ export async function openGatewayCheckout(session: GatewayClientSession): Promis
 
     return new Promise<GatewayCheckoutOutcome>((resolve) => {
       let settled = false
+      // Razorpay fires payment.failed for EVERY failed attempt while its popup stays open and lets the customer try again.
+      // Settling on the first failure used to drop a later successful payment (the handler's result was ignored).
+      let lastFailure: string | null = null
       const finish = (outcome: GatewayCheckoutOutcome) => {
         if (settled) return
         settled = true
@@ -123,15 +126,12 @@ export async function openGatewayCheckout(session: GatewayClientSession): Promis
           })
         },
         modal: {
-          ondismiss: () => finish({ status: "dismissed" }),
+          ondismiss: () => finish(lastFailure ? { status: "failed", error: lastFailure } : { status: "dismissed" }),
         },
       })
 
       instance.on("payment.failed", (resp: RazorpayFailureResponse) => {
-        finish({
-          status: "failed",
-          error: resp.error?.description ?? "Payment could not be completed. Please try again.",
-        })
+        lastFailure = resp.error?.description ?? "Payment could not be completed. Please try again."
       })
 
       instance.open()

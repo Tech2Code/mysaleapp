@@ -44,6 +44,14 @@ export type PaymentMode = (typeof PAYMENT_MODES)[number]
 export const PAYMENT_GATEWAY_PROVIDERS = ["razorpay", "cashfree", "phonepe", "stripe"] as const
 export type PaymentGatewayProvider = (typeof PAYMENT_GATEWAY_PROVIDERS)[number]
 
+/** The header each provider signs its webhooks with. The webhook route refuses a call without it before reading any body. */
+export const WEBHOOK_SIGNATURE_HEADER: Record<PaymentGatewayProvider, string> = {
+  razorpay: "x-razorpay-signature",
+  cashfree: "x-webhook-signature",
+  phonepe: "x-verify",
+  stripe: "stripe-signature",
+}
+
 export const PAYMENT_GATEWAY_LABEL: Record<PaymentGatewayProvider, string> = {
   razorpay: "Razorpay",
   cashfree: "Cashfree",
@@ -240,6 +248,10 @@ export type OrderPayment = {
   paymentMethod: PaymentMethod | null
   paymentGateway?: PaymentGatewayProvider | null
   gatewayOrderId?: string | null
+  /** The shop's UPI ID when the order was placed (migration 0112). */
+  payeeUpiId?: string | null
+  /** Set only when the customer paid a DIFFERENT UPI ID than payeeUpiId (their page was open before the owner changed it). */
+  paidToUpiId?: string | null
   /** UPI reference (UTR) or gateway payment ID. */
   paymentReference: string | null
   /** Amount the admin recorded as received. */
@@ -427,6 +439,8 @@ export type OrderRow = {
   payment_method: PaymentMethod | null
   payment_gateway?: PaymentGatewayProvider | null
   gateway_order_id?: string | null
+  payee_upi_id?: string | null
+  paid_to_upi_id?: string | null
   payment_reference: string | null
   payment_amount: number | string | null
   payment_submitted_at: string | null
@@ -509,6 +523,8 @@ type RawPricing = {
   paymentMethod?: PaymentMethod | null
   paymentGateway?: PaymentGatewayProvider | null
   gatewayOrderId?: string | null
+  payeeUpiId?: string | null
+  paidToUpiId?: string | null
   paymentReference?: string | null
   paymentAmount?: number | string | null
   paymentSubmittedAt?: string | null
@@ -535,6 +551,8 @@ export function normalizePricing(raw: RawPricing): OrderPricing & OrderPayment {
     paymentMethod: raw.paymentMethod ?? null,
     ...(raw.paymentGateway ? { paymentGateway: raw.paymentGateway } : {}),
     ...(raw.gatewayOrderId ? { gatewayOrderId: raw.gatewayOrderId } : {}),
+    ...(raw.payeeUpiId ? { payeeUpiId: raw.payeeUpiId } : {}),
+    ...(raw.paidToUpiId ? { paidToUpiId: raw.paidToUpiId } : {}),
     paymentReference: raw.paymentReference ?? null,
     paymentAmount: raw.paymentAmount == null ? null : Number(raw.paymentAmount),
     paymentSubmittedAt: raw.paymentSubmittedAt ?? null,
@@ -559,6 +577,8 @@ function mapPricing(row: OrderRow): OrderPricing & OrderPayment {
     paymentMethod: row.payment_method,
     paymentGateway: row.payment_gateway,
     gatewayOrderId: row.gateway_order_id,
+    payeeUpiId: row.payee_upi_id ?? null,
+    paidToUpiId: row.paid_to_upi_id ?? null,
     paymentReference: row.payment_reference,
     paymentAmount: row.payment_amount,
     paymentSubmittedAt: row.payment_submitted_at,

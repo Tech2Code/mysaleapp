@@ -11,6 +11,7 @@ import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { getStoreSettings } from "@/features/settings/queries"
 import { fail, type ActionResult } from "@/lib/action-result"
 import { formatDate, formatPrice, normalizeIndianPhone } from "@/lib/format"
+import { fetchAllPages } from "@/lib/paginate-all"
 import { cleanMetaName, safeAvatarUrl } from "@/lib/supabase/config"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { getMyReviewEligibilitySnapshot } from "@/features/products/actions"
@@ -357,13 +358,21 @@ export async function exportMyAccountData(formatInput?: unknown): Promise<Action
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
     supabase.from("wishlists").select("product_id, created_at, products(name)").eq("user_id", user.id),
-    supabase
-      .from("orders")
-      .select(
-        "order_code, status, payment_status, payment_reference, subtotal, shipping_fee, discount_amount, total, refunded_amount, items, customer_name, phone, address, city, pincode, created_at"
-      )
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false }),
+    // paged: one request is cut at 1000 rows and a long-time customer would silently lose orders from their export
+    fetchAllPages((from, to) =>
+      supabase
+        .from("orders")
+        .select(
+          "order_code, status, payment_status, payment_reference, subtotal, shipping_fee, discount_amount, total, refunded_amount, items, customer_name, phone, address, city, pincode, created_at"
+        )
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to)
+    ).then(
+      (data) => ({ data, error: null }),
+      (e: unknown) => ({ data: null, error: { message: e instanceof Error ? e.message : "Could not load orders" } })
+    ),
     supabase
       .from("product_reviews")
       .select("rating, title, comment, created_at, products(name)")

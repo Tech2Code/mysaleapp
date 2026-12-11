@@ -64,6 +64,7 @@ import { formatPrice, normalizeIndianPhone } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/store/auth"
 import { cartLineKey, useCart } from "@/store/cart"
+import { useSettingsRefresh } from "@/hooks/use-settings-refresh"
 import { useStoreSettings } from "./store-settings-provider"
 import { FreeShippingBar } from "./cart-drawer"
 import { useLiveCart } from "./live-cart"
@@ -397,6 +398,7 @@ export function CheckoutForm({
   const { ready, available, hasUnavailable, charges } = useLiveCart()
   const removeCartItem = useCart((s) => s.remove)
   const shop = useStoreSettings()
+  useSettingsRefresh()
   const { user, ready: authReady } = useAuth()
   const ownerId = authReady ? (user?.id ?? null) : initialUserId
   const signedIn = Boolean(ownerId)
@@ -1177,6 +1179,7 @@ export function CheckoutForm({
           paymentReference: parsedRef.data,
           promoCode: appliedPromo && activeDiscount > 0 ? appliedPromo.code : undefined,
           expectedTotal: shownCharges.total,
+          shownUpiId: shop.upiId ?? "",
           saveAddress: signedIn && selected === "new" && saveAddress,
         })
         if (!res.ok) {
@@ -1396,11 +1399,13 @@ export function CheckoutForm({
     <div className={styles.promoSection}>
       {appliedPromo && !promoBelowMin ? (
         <div className={styles.appliedPromoCard}>
+          <span className={styles.promoIconBadge}>
+            <TicketPercentIcon className={styles.ticketSvg} aria-hidden />
+          </span>
           <div className={styles.promoInfoCol}>
             <p className={styles.promoCodeRow}>
-              <TicketPercentIcon className={styles.ticketSvg} aria-hidden />
               <span className={styles.monoCode}>{appliedPromo.code}</span>
-              <span>applied</span>
+              <span className={styles.promoAppliedTag}>applied</span>
             </p>
             <p className={styles.promoSavingsNote}>{appliedPromo.description || "Discount added to your order"}</p>
           </div>
@@ -1410,7 +1415,7 @@ export function CheckoutForm({
             onClick={handleRemovePromo}
             className={styles.removePromoBtn}
           >
-            <XIcon className={styles.xSmallSvg} aria-hidden /> Remove
+            <XIcon className={styles.xSmallSvg} aria-hidden /> Remove code
           </button>
           {offers.length > 0 && (
             <button type="button" onClick={() => setOffersOpen(true)} className={styles.browseOffersBtn}>

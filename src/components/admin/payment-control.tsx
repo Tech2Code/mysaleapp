@@ -326,6 +326,13 @@ export function PaymentControl({ order }: { order: PaymentOrder }) {
         {order.paymentPaidAt && <Fact label="Marked paid">{formatDateTime(order.paymentPaidAt)}</Fact>}
       </dl>
 
+      {order.paidToUpiId && (
+        <div role="note" className={styles.refChangeBox}>
+          <strong>Paid to a different UPI ID.</strong> The customer paid <strong>{order.paidToUpiId}</strong>, not the shop&apos;s UPI ID at that time
+          ({order.payeeUpiId ?? "none set"}). Check that account&apos;s statement for the UTR before verifying this payment.
+        </div>
+      )}
+
       {refChanges.length > 0 && (
         <div role="note" className={styles.refChangeBox}>
           <p className={styles.refChangeTitle}>

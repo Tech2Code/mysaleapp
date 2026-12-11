@@ -30,13 +30,14 @@ export function brandFileDataUri(file: "logo.png" | "favicon.png"): string | nul
 
 /**
  * An uploaded logo whose file is gone from storage (404/400) must not be shown: the header would render a broken image and the
- * icon routes would fall back silently. Network errors count as reachable so a blip never hides a good logo.
+ * icon routes would fall back silently. Network, 5xx and 408/429 answers count as reachable so a blip never hides a good logo.
  */
 export async function brandFileReachable(url: string | null): Promise<string | null> {
   if (!url) return null
   try {
     const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(3000) })
-    return res.status >= 400 && res.status < 500 ? null : url
+    // only "the file is gone" hides the logo: a 408 / 429 (timeout, rate limit) is a blip, and this result is cached for hours
+    return res.status === 400 || res.status === 403 || res.status === 404 || res.status === 410 ? null : url
   } catch {
     return url
   }

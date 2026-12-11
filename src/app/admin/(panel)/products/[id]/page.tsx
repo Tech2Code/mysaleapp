@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { ProductFormView } from "@/components/admin/page-views"
-import { getProductForEdit, listAllCategories } from "@/features/products/admin-queries"
+import { PriceHistoryCard } from "@/components/admin/price-history-card"
+import { getProductForEdit, getProductPriceHistory, listAllCategories } from "@/features/products/admin-queries"
 import Loading from "./loading"
 
 export const metadata: Metadata = { title: "Edit product" }
@@ -20,5 +21,12 @@ async function EditProductDetails({ params }: Pick<PageProps<"/admin/products/[i
   const [product, categories] = await Promise.all([getProductForEdit(id), listAllCategories()])
   if (!product) notFound()
 
-  return <ProductFormView product={product} categories={categories} />
+  const { entries, now } = await getProductPriceHistory(product.id)
+
+  return (
+    <>
+      <ProductFormView product={product} categories={categories} />
+      <PriceHistoryCard entries={entries} now={now} />
+    </>
+  )
 }

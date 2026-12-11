@@ -8,7 +8,7 @@ import { normalizeIndianPhone } from "@/lib/format"
 import { LIMITS, todayIST } from "@/lib/validation"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getServerSupabase } from "@/lib/supabase/server"
-import { CACHE_TAGS, getActiveProducts } from "@/features/products/queries"
+import { CACHE_TAGS, getProductsByIds } from "@/features/products/queries"
 import { RATE_LIMIT_MESSAGE, limited } from "@/features/security/rate-limit"
 import { getStoreSettings } from "@/features/settings/queries"
 import type { PublicPromoOffer } from "@/features/settings/types"
@@ -35,6 +35,23 @@ function softRpcError(data: unknown): string | null {
   if (!data || typeof data !== "object") return null
   const { error } = data as { error?: unknown }
   return typeof error === "string" ? mapRpcError(error, "Could not find that order.") : null
+}
+
+/**
+ * Undo an order whose payment step failed straight after create_order. The cancel is retried once and a failure is logged
+ * with the order code: a silent failure left a live order holding stock for 24h while the customer saw "failed".
+ */
+async function rollbackOrder(supabase: Awaited<ReturnType<typeof getServerSupabase>>, orderCode: string, phone: string, reason: string): Promise<void> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await supabase.rpc("cancel_order", {
+      p_code: orderCode,
+      p_phone_last4: phone.slice(-4),
+      p_reason: reason,
+      p_phone: phone,
+    })
+    if (!error && !softRpcError(data)) return
+  }
+  console.error(`[orders] rollback of ${orderCode} failed; the order stays open until it expires`)
 }
 
 /** The form has City and State; the database keeps both in `city` ("Mumbai, Maharashtra"). */
@@ -156,7 +173,7 @@ export async function placeOrder(input: unknown): Promise<ActionResult<PlacedOrd
   }
   if (await limited("place-order")) return fail(RATE_LIMIT_MESSAGE)
 
-  const { items, paymentReference, promoCode, expectedTotal, saveAddress } = parsed.data
+  const { items, paymentReference, promoCode, expectedTotal, shownUpiId, saveAddress } = parsed.data
   const customer = storedCustomer(parsed.data.customer)
   const phone = normalizeIndianPhone(customer.phone)!
   const supabase = await getServerSupabase()
@@ -164,14 +181,15 @@ export async function placeOrder(input: unknown): Promise<ActionResult<PlacedOrd
   if (shop.paymentMode !== "manual_upi") {
     return fail("Online payment gateway is active. Please complete checkout using the online payment option.")
   }
-
   const { data, error } = await supabase
     .rpc("create_order", {
-      p_customer: { ...customer, phone },
+      // The customer pays before the order exists. The ID they were shown goes with the order: if the owner changed the UPI ID
+      // meanwhile, the order is kept and the admin sees which account got the money (orders.paid_to_upi_id, migration 0112).
+      p_customer: { ...customer, phone, paidToUpiId: shownUpiId },
       p_items: items,
       p_prefix: shop.orderCodePrefix,
       p_promo_code: promoCode ?? null,
-      p_expected_total: expectedTotal ?? null,
+      p_expected_total: expectedTotal,
     })
     .single<CreateOrderRow>()
 
@@ -186,12 +204,7 @@ export async function placeOrder(input: unknown): Promise<ActionResult<PlacedOrd
   const paySoft = softRpcError(payData)
   if (payError || paySoft) {
     // Roll back the newly created order so no unpaid orphan order or stock lock remains
-    await supabase.rpc("cancel_order", {
-      p_code: data.order_code,
-      p_phone_last4: phone.slice(-4),
-      p_reason: "Payment reference verification failed during checkout",
-      p_phone: phone,
-    })
+    await rollbackOrder(supabase, data.order_code, phone, "Payment reference verification failed during checkout")
     return fail(
       paySoft ?? mapRpcError(payError?.message ?? "", "Could not record your payment reference. Please check your UTR and try again."),
       { paymentReference: [paySoft ?? mapRpcError(payError?.message ?? "", "Invalid or duplicate UTR reference number.")] }
@@ -225,7 +238,7 @@ export async function placeOrder(input: unknown): Promise<ActionResult<PlacedOrd
   }
 
   // Optional message the customer can send to the shop with their order details.
-  const products = await getActiveProducts()
+  const products = await getProductsByIds([...new Set(items.map((l) => l.productId))])
   const mergedLines = new Map<string, { productId: string; variantId?: string; quantity: number }>()
   for (const line of items) {
     const key = `${line.productId}::${line.variantId ?? ""}`
@@ -510,7 +523,7 @@ export async function createGatewayCheckoutSession(
       p_items: items,
       p_prefix: shop.orderCodePrefix,
       p_promo_code: promoCode ?? null,
-      p_expected_total: expectedTotal ?? null,
+      p_expected_total: expectedTotal,
     })
     .single<CreateOrderRow>()
 
@@ -533,12 +546,7 @@ export async function createGatewayCheckoutSession(
     })
     if (sessErr) throw sessErr
   } catch {
-    await supabase.rpc("cancel_order", {
-      p_code: data.order_code,
-      p_phone_last4: phone.slice(-4),
-      p_reason: "Payment gateway session could not be created",
-      p_phone: phone,
-    })
+    await rollbackOrder(supabase, data.order_code, phone, "Payment gateway session could not be created")
     return fail(mapRpcError("GATEWAY_UNAVAILABLE", "Online payment gateway is temporarily unavailable. Please try again."))
   }
 
@@ -564,7 +572,7 @@ export async function createGatewayCheckoutSession(
     await supabase.rpc("fill_profile_if_empty", { p_name: customer.name, p_phone: phone })
   }
 
-  const products = await getActiveProducts()
+  const products = await getProductsByIds([...new Set(items.map((l) => l.productId))])
   const mergedLines = new Map<string, { productId: string; variantId?: string; quantity: number }>()
   for (const line of items) {
     const key = `${line.productId}::${line.variantId ?? ""}`
@@ -647,14 +655,14 @@ export async function createGatewayRetrySession(input: unknown): Promise<ActionR
       // Same gateway order for every attempt, so one shop order can only ever be paid once.
       reuseGatewayOrderId: row.paymentGateway === shop.paymentGateway ? row.gatewayOrderId : null,
     })
-    if (session.gatewayOrderId !== row.gatewayOrderId) {
-      const { error: sessErr } = await serviceSupabase.rpc("record_gateway_session", {
-        p_code: row.orderCode,
-        p_gateway: shop.paymentGateway,
-        p_gateway_order_id: session.gatewayOrderId,
-      })
-      if (sessErr) throw sessErr
-    }
+    // Always record it, even when the gateway order is reused: it stamps gateway_session_at, which keeps the unpaid-order
+    // expiry job away from an order the customer is paying right now.
+    const { error: sessErr } = await serviceSupabase.rpc("record_gateway_session", {
+      p_code: row.orderCode,
+      p_gateway: shop.paymentGateway,
+      p_gateway_order_id: session.gatewayOrderId,
+    })
+    if (sessErr) throw sessErr
     return {
       ok: true,
       data: {
@@ -738,7 +746,8 @@ export async function verifyGatewayPayment(
     p_gateway: provider,
     p_gateway_order_id: expectedGatewayOrderId,
     p_payment_reference: verified.paymentReference,
-    p_amount: Number(orderRow.total),
+    // the amount the gateway says it captured, so the database compares the real money with the order total
+    p_amount: verified.amountInr,
     p_method: verified.method,
   })
   if (rpcError) {

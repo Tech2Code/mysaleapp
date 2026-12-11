@@ -414,12 +414,13 @@ describe("9. Complete Production Audit Regression Guards (2026-11-28)", () => {
     }
   })
 
-  it("ReturnStatusControl wires doorstep set_courier and admin-queries excludes cancelled from submitted payment filter", () => {
+  it("ReturnStatusControl wires doorstep set_courier and the order counts exclude cancelled from the submitted payment badge", () => {
     const ctrl = readFileSync(join(SRC, "components/admin/return-status-control.tsx"), "utf8")
     expect(ctrl).toContain('"exchange_set_courier"')
     expect(ctrl).toContain('mode="set_courier"')
-    const queries = readFileSync(join(SRC, "features/orders/admin-queries.ts"), "utf8")
-    expect(queries).toContain('head().eq("payment_status", "submitted").neq("status", "cancelled")')
+    // the badge counts moved into one SQL function (migration 0111): the rule must live there
+    const counts = readFileSync(join(SRC, "../supabase/migrations/0111_admin_order_counts.sql"), "utf8")
+    expect(counts).toContain("o.payment_status = 'submitted' and o.status::text <> 'cancelled'")
   })
 
   it("Providers lazy-loads motion-features, admin has error.tsx, and critical CSS icon classes exist", () => {

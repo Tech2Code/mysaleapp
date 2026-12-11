@@ -1,0 +1,36 @@
+/* Section: card */
+.historyCard { margin-top: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.historyCard .historyHead { display: flex; flex-direction: column; gap: 2px; }
+.historyHead .historyTitle { margin: 0; font-size: 16px; font-weight: 700; color: var(--foreground); }
+.historyHead .historyHint { margin: 0; font-size: 13px; color: var(--muted-foreground); }
+/* Section: summary numbers */
+.historyCard .statRow { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.statRow .statItem { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radiusControl); background-color: var(--muted); }
+.statItem .statLabel { font-size: 12px; color: var(--muted-foreground); }
+.statItem .statValue { margin: 0; font-size: 18px; font-weight: 700; line-height: 24px; font-variant-numeric: tabular-nums; color: var(--foreground); }
+/* Section: chart + timeline */
+.historyCard .historyLayout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.historyLayout .chartPanel { min-width: 0; padding: 12px 8px 8px; border-radius: var(--radiusControl); border: 1px solid var(--border); }
+.historyLayout .timeline { min-width: 0; margin: 0; padding: 0; list-style: none; max-height: 380px; overflow-y: auto; }
+.timeline .timelineRow { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--border); }
+.timeline .timelineRow:last-child { border-bottom: 0; }
+.timelineRow .rowWhen { display: flex; flex-direction: column; gap: 1px; font-size: 13px; line-height: 18px; }
+.rowWhen .whenDate { font-weight: 600; color: var(--foreground); }
+.rowWhen .whenTime { font-size: 12px; color: var(--muted-foreground); }
+.timelineRow .rowPrice { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.rowPrice .priceNow { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--foreground); }
+.rowPrice .priceMrp { font-size: 12px; text-decoration: line-through; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.rowPrice .variantList { flex-basis: 100%; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.timelineRow .changePill { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 9999px; font-size: 12px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.changePill .changeIcon { width: 13px; height: 13px; flex-shrink: 0; }
+.changePill.down { background-color: var(--tone-success-bg-soft); color: var(--tone-success-fg-strong); }
+.changePill.up { background-color: var(--tone-warning-bg-soft); color: var(--tone-warning-fg-strong); }
+.changePill.flat { background-color: var(--muted); color: var(--muted-foreground); }
+/* Section: responsive */
+@media (min-width: 640px) {
+  .historyCard .statRow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .historyCard .historyLayout { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .historyLayout .chartPanel { order: 2; position: sticky; top: 16px; padding: 16px 12px 12px; }
+}

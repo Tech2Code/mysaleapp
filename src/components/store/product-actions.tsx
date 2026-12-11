@@ -98,6 +98,11 @@ export function ProductVariantProvider({
   return <ProductVariantContext.Provider value={value}>{children}</ProductVariantContext.Provider>
 }
 
+/** The variant picked on the product page ("" when the product has none or there is no provider). */
+export function useSelectedVariantId(): string {
+  return useContext(ProductVariantContext)?.selectedVariantId ?? ""
+}
+
 /** Live-updating top hero price row on the Product Detail Page (reflects selected variant instantly). */
 export function ProductLivePriceHeader({
   product,

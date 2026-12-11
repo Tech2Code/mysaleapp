@@ -46,7 +46,7 @@ export function HomeView({
           </section>
         )}
 
-        <HowItWorks />
+        <HowItWorks paymentMode={shop.paymentMode} />
 
         {newArrivals.length > 0 && (
           <section className={styles.pageSection} aria-labelledby="new-title">

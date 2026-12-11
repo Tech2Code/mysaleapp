@@ -18,7 +18,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath, updateTag: 
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }))
 vi.mock("@/features/security/rate-limit", () => ({ RATE_LIMIT_MESSAGE: "Too many attempts.", limited: mocks.limited }))
 vi.mock("@/features/addresses/server", () => ({ addAddressFromOrder: vi.fn() }))
-vi.mock("@/features/products/queries", () => ({ CACHE_TAGS: { products: "products" }, getActiveProducts: vi.fn(async () => []) }))
+vi.mock("@/features/products/queries", () => ({ CACHE_TAGS: { products: "products" }, getProductsByIds: vi.fn(async () => []) }))
 vi.mock("@/features/settings/queries", async () => {
   const { DEFAULT_SETTINGS } = await import("@/features/settings/defaults")
   return { getStoreSettings: vi.fn(async () => DEFAULT_SETTINGS) }
@@ -28,7 +28,7 @@ import { cancelOrder, placeOrder, requestReturn, submitPayment, trackOrder, upda
 
 const ID = "11111111-1111-4111-8111-111111111111"
 const customer = { name: "AUDIT TEST", phone: "9876543210", address: "12 Test Street, Some Area", city: "Mumbai", state: "Maharashtra", pincode: "400001" }
-const order = { customer, items: [{ productId: ID, quantity: 2 }], paymentReference: "123456789012" }
+const order = { customer, items: [{ productId: ID, quantity: 2 }], paymentReference: "123456789012", expectedTotal: 450, shownUpiId: "" }
 const code = "KK-ABC123"
 
 function setup(rpc: Result = { data: null }) {
@@ -122,6 +122,52 @@ describe("placeOrder", () => {
     const r = await placeOrder(order)
     expect(!r.ok && r.error).toMatch(re)
     expect(mocks.updateTag).not.toHaveBeenCalled()
+  })
+
+  it("keeps the order and tells the database which UPI ID the customer paid (the shop may have changed it since)", async () => {
+    const fake = setup({ data: row })
+    const r = await placeOrder({ ...order, shownUpiId: "old@upi" })
+    expect(r).toMatchObject({ ok: true })
+    const args = fake.calls.find((c) => c.name === "create_order")!.args as { p_customer: Record<string, unknown> }
+    expect(args.p_customer).toMatchObject({ paidToUpiId: "old@upi" })
+  })
+
+  it("needs the total the customer saw (a stale tab must not be charged a new total unseen)", async () => {
+    const fake = setup({ data: row })
+    const withoutTotal: Record<string, unknown> = { ...order }
+    delete withoutTotal.expectedTotal
+    const r = await placeOrder(withoutTotal)
+    expect(r).toMatchObject({ ok: false })
+    expect(rpcNames(fake.calls)).toEqual([])
+  })
+
+  it("rolls the order back when the payment reference is refused, retrying a failed rollback once", async () => {
+    let cancels = 0
+    const fake = fakeSupabase((call: Call): Result => {
+      if (call.name === "create_order") return { data: row }
+      if (call.name === "submit_payment") return { data: { ok: false, error: "DUPLICATE_REFERENCE" } }
+      if (call.name === "cancel_order") return ++cancels === 1 ? { error: { message: "timeout" } } : { data: { ok: true } }
+      return { data: null }
+    })
+    mocks.getServerSupabase.mockResolvedValue(fake.client)
+    const r = await placeOrder(order)
+    expect(r).toMatchObject({ ok: false })
+    expect(cancels).toBe(2)
+    expect(mocks.updateTag).not.toHaveBeenCalled()
+  })
+
+  it("logs when the rollback cannot be completed", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {})
+    const fake = fakeSupabase((call: Call): Result => {
+      if (call.name === "create_order") return { data: row }
+      if (call.name === "submit_payment") return { error: { message: "boom" } }
+      if (call.name === "cancel_order") return { error: { message: "down" } }
+      return { data: null }
+    })
+    mocks.getServerSupabase.mockResolvedValue(fake.client)
+    await placeOrder(order)
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining(code))
+    spy.mockRestore()
   })
 
   it("an unknown RPC error gets the generic message", async () => {

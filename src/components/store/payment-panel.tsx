@@ -36,6 +36,7 @@ import {
   type OrderStatus,
 } from "@/features/orders/types"
 import { shopWhatsappLink } from "@/features/orders/whatsapp"
+import { useSettingsRefresh } from "@/hooks/use-settings-refresh"
 import { formatDateTime, formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { WhatsAppIcon } from "./brand-icons"
@@ -93,6 +94,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
 
 function UpiPayBlock({ orderCode, total }: { orderCode: string; total: number }) {
   const { upiId, upiPayeeName } = useStoreSettings()
+  useSettingsRefresh()
   const [showMobileQr, setShowMobileQr] = useState(false)
   const upiUrl = upiId ? buildUpiUrl({ upiId, payeeName: upiPayeeName, amount: total, orderCode }) : null
   if (!upiUrl || !upiId) {

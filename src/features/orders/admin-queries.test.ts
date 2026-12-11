@@ -145,22 +145,31 @@ describe("order views (dashboard tile and list share one filter)", () => {
     expect(c.ops.some(([m]) => m === "gte")).toBe(false)
   })
 
-  it("getOrderFilterCounts scopes status and payment badge counts to the active period", async () => {
-    const { calls } = setup()
+  it("getOrderFilterCounts takes the status and payment badges from one RPC scoped to the active period", async () => {
+    const fake = fakeSupabase((call: Call) =>
+      call.name === "admin_order_counts"
+        ? { data: { status: { pending: 3, packed: 1 }, payment: { submitted: 2, failed: 0, pending: 4, paid: 5, "refund-due": 1, refunded: 0 } } }
+        : { data: [], count: 0 }
+    )
+    mocks.getServerSupabase.mockResolvedValue(fake.client)
     const counts = await getOrderFilterCounts({ year: "2025", month: "all" })
-    expect(typeof counts.payment.pending).toBe("number")
+    const rpcCalls = fake.calls.filter((c) => c.kind === "rpc" && c.name === "admin_order_counts")
+    expect(rpcCalls).toHaveLength(1)
+    expect(rpcCalls[0]!.args).toMatchObject({ p_start: expect.any(String), p_end: expect.any(String) })
+    expect(counts.status.pending).toBe(3)
+    expect(counts.status.delivered).toBe(0)
+    expect(counts.payment).toEqual({ submitted: 2, failed: 0, pending: 4, paid: 5, "refund-due": 1, refunded: 0 })
     // the all-time "Needs action" count is deliberately not scoped to the period
-    expect(calls.some((c) => c.name === "orders" && has(c, "eq", "needs_action", true))).toBe(true)
-    const orderCountCalls = calls.filter((c) => c.name === "orders" && !has(c, "eq", "needs_action", true) && !c.ops.some(([m]) => m === "in" && c.ops.some(([m2, a2]) => m2 === "in" && a2[0] === "id")))
-    expect(orderCountCalls.length).toBeGreaterThan(0)
-    expect(orderCountCalls.every((c) => c.ops.some(([m, a]) => m === "gte" && a[0] === "created_at"))).toBe(true)
+    expect(fake.calls.some((c) => c.name === "orders" && has(c, "eq", "needs_action", true))).toBe(true)
     expect(typeof counts.needsActionOutsidePeriod).toBe("number")
-    const submittedCountCall = calls.find((c) => c.name === "orders" && has(c, "eq", "payment_status", "submitted"))!
-    expect(submittedCountCall).toBeTruthy()
-    expect(submittedCountCall.ops.some(([m, a]) => m === "neq" && a[0] === "status" && a[1] === "cancelled")).toBe(true)
-    const pendingCountCall = calls.find((c) => c.name === "orders" && has(c, "eq", "payment_status", "pending"))!
-    expect(pendingCountCall).toBeTruthy()
-    expect(has(pendingCountCall, "neq", "status", "cancelled")).toBe(true)
+    // no per-badge count queries any more
+    expect(fake.calls.some((c) => c.name === "orders" && has(c, "eq", "payment_status", "submitted"))).toBe(false)
+  })
+
+  it("getOrderFilterCounts fails loudly when the counts RPC errors (never shows silent zeros)", async () => {
+    const fake = fakeSupabase((call: Call) => (call.name === "admin_order_counts" ? { error: { message: "boom" } } : { data: [], count: 0 }))
+    mocks.getServerSupabase.mockResolvedValue(fake.client)
+    await expect(getOrderFilterCounts()).rejects.toThrow(/order counts/)
   })
 })
 

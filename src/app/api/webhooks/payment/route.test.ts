@@ -33,6 +33,19 @@ describe("payment webhook route", () => {
     expect((await call()).status).toBe(503)
   })
 
+  it("each provider is gated on ITS signature header (PhonePe signs with X-VERIFY), not a fixed list", async () => {
+    const phonepe = "http://x/api/webhooks/payment?provider=phonepe"
+    expect((await call("{}", { "x-razorpay-signature": "sig" }, phonepe)).status).toBe(401)
+    expect(mocks.parse).not.toHaveBeenCalled()
+    expect((await call("{}", { "x-verify": "sig" }, phonepe)).status).toBe(200)
+    expect(mocks.parse).toHaveBeenCalledTimes(1)
+  })
+
+  it("without ?provider= the provider is found from the signature header", async () => {
+    expect((await call("{}", { "stripe-signature": "sig" })).status).toBe(200)
+    expect(mocks.rpc).toHaveBeenCalledWith("confirm_gateway_payment", expect.objectContaining({ p_gateway: "stripe" }))
+  })
+
   it("rejects an oversized body with 413 before verifying", async () => {
     expect((await call("x".repeat(262_145))).status).toBe(413)
     expect(mocks.parse).not.toHaveBeenCalled()

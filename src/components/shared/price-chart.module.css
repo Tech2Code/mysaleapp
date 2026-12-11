@@ -1,0 +1,10 @@
+/* Section: chart */
+.chartBox { margin: 0; display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 220px; align-self: stretch; }
+.chartBox .chartPlot { position: relative; height: 150px; }
+.chartPlot .chartArea { position: absolute; inset: 26px 32px 10px 32px; }
+.chartArea .chartSvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chartSvg .chartFill { fill: var(--primary); fill-opacity: 0.08; stroke: none; }
+.chartSvg .chartLine { fill: none; stroke: var(--primary); stroke-width: 2px; stroke-linejoin: round; }
+.chartArea .chartDot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background-color: var(--primary); box-shadow: 0 0 0 2px var(--background); }
+.chartDot .chartValue { position: absolute; z-index: 2; bottom: 12px; left: 50%; transform: translateX(-50%); padding: 1px 6px; border-radius: 6px; border: 1px solid var(--border); background-color: var(--background); font-size: 11px; font-weight: 600; line-height: 14px; white-space: nowrap; color: var(--foreground); }
+.chartBox .chartAxis { display: flex; justify-content: space-between; gap: 8px; padding: 0 4px; font-size: 11px; color: var(--muted-foreground); }

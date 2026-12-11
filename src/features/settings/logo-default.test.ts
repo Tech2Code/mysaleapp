@@ -81,6 +81,8 @@ describe("brandFileReachable", () => {
     expect(await brandFileReachable(ADMIN)).toBe(ADMIN)
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })))
     expect(await brandFileReachable(ADMIN)).toBe(ADMIN)
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 429 })))
+    expect(await brandFileReachable(ADMIN)).toBe(ADMIN)
   })
   it("passes null through without a request", async () => {
     expect(await brandFileReachable(null)).toBeNull()

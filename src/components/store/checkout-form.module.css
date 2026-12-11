@@ -194,15 +194,17 @@
 .promoInputStack .viewOffersLink { position: relative; display: inline-flex; min-height: 32px; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--primary); }
 .promoInputStack .viewOffersLink::after { content: ""; position: absolute; inset: -6px 0; }
 .viewOffersLink:hover { text-decoration: underline; }
-.promoSection .appliedPromoCard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 8px; border-radius: var(--radiusPanel); border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 12px; font-size: 12px; }
-.appliedPromoCard .promoInfoCol { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.promoInfoCol .promoCodeRow { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--tone-success-fg-strong); }
+.promoSection .appliedPromoCard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 10px; border-radius: var(--radiusPanel); border: 1px solid var(--tone-success-border); background-color: var(--tone-success-bg-soft); padding: 10px 12px; font-size: 12px; }
+.appliedPromoCard .promoIconBadge { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 50%; background-color: var(--background); color: var(--tone-success-fg-strong); }
+.appliedPromoCard .promoInfoCol { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.promoInfoCol .promoCodeRow { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--tone-success-fg-strong); }
 .ticketSvg { width: 15px; height: 15px; flex-shrink: 0; }
 .monoCode { font-family: var(--font-mono); letter-spacing: 0.6px; }
+.promoCodeRow .promoAppliedTag { font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
 .promoInfoCol .promoSavingsNote { margin: 0; color: var(--muted-foreground); }
-.appliedPromoCard .removePromoBtn { display: inline-flex; min-height: 44px; flex-shrink: 0; align-items: center; gap: 4px; border-radius: var(--radiusControl); border: 0; background: transparent; padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
-.appliedPromoCard .removePromoBtn:hover { background-color: var(--background); color: var(--foreground); }
-.appliedPromoCard .browseOffersBtn { grid-column: 1 / -1; display: inline-flex; min-height: 44px; align-items: center; justify-self: start; gap: 2px; border-top: 1px solid var(--tone-success-border); width: 100%; padding-top: 4px; font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.appliedPromoCard .removePromoBtn { display: inline-flex; gap: 4px; min-height: 28px; flex-shrink: 0; align-items: center; border-radius: 9999px; border: 0; background: transparent; padding: 2px 10px; font-size: 12px; font-weight: 500; color: var(--destructive); cursor: pointer; transition: background-color 150ms ease; }
+.appliedPromoCard .removePromoBtn:hover { background-color: var(--tone-danger-bg-soft); }
+.appliedPromoCard .browseOffersBtn { grid-column: 2 / -1; display: inline-flex; min-height: 32px; align-items: center; justify-self: start; gap: 2px; padding: 0; border: 0; background: transparent; font-size: 12px; font-weight: 600; color: var(--tone-info-fg); cursor: pointer; }
 .appliedPromoCard .browseOffersBtn:hover { text-decoration: underline; }
 .xSmallSvg { width: 14px; height: 14px; }
 .promoSection .promoInputStack { display: flex; flex-direction: column; gap: 6px; }
@@ -294,7 +296,6 @@
   .summaryAside { border-radius: var(--radiusCard); border: 0; padding: 22px; box-shadow: var(--store-elevation-sm); }
   .summaryAsideDesktopOnly { display: flex; }
   .summaryAside .summaryHeading { font-size: 18px; }
-  .appliedPromoCard .removePromoBtn, .appliedPromoCard .browseOffersBtn { min-height: 36px; }
   .editLockedLinkBtn { min-height: auto; }
   .smallActionLink { min-height: auto; }
   .promoBelowMinRow .removeInlineBtn { min-height: auto; padding: 0; }

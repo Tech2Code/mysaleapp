@@ -13,6 +13,7 @@ import { priceNote } from "@/features/settings/tax"
 import type { StoreSettings } from "@/features/settings/types"
 import { formatPrice } from "@/lib/format"
 import styles from "./product-detail.module.css"
+import { ProductPriceHistory } from "./product-price-history"
 
 /** Breadcrumb trail (also used for the page's structured data). */
 export function productCrumbs(product: Pick<Product, "name" | "category">): { name: string; href?: string }[] {
@@ -60,7 +61,7 @@ export function ProductDetailView({
           ? `${returnDays}-day return & exchange window after delivery`
           : "Non-returnable item (damaged-in-transit help on WhatsApp)",
     },
-    { icon: ShieldCheckIcon, text: "Pay securely by UPI · No cash on delivery" },
+    { icon: ShieldCheckIcon, text: settings.paymentMode === "gateway" ? "Pay securely online · No cash on delivery" : "Pay securely by UPI · No cash on delivery" },
   ]
   const crumbs = productCrumbs(product)
 
@@ -92,6 +93,7 @@ export function ProductDetailView({
 
           <ProductLivePriceHeader product={product} styles={styles} />
           {taxNote && <p className={styles.taxNoteText}>{taxNote}</p>}
+          <ProductPriceHistory productId={product.id} />
 
           {summary && <p className={styles.summaryText}>{summary}</p>}
 
