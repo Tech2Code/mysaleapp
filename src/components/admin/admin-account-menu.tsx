@@ -16,7 +16,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ADMIN_SESSION_MAX_AGE_MS, type AdminPinStatus } from "@/features/auth/account-schema"
@@ -154,12 +153,6 @@ export function AdminAccountMenu({ account }: { account: AdminAccount }) {
           <DropdownMenuItem onClick={() => router.push("/admin/settings")}>
             <SettingsIcon /> Store settings
           </DropdownMenuItem>
-          {canLock && (
-            <DropdownMenuItem onClick={() => lockAdminNow(pinState.unlockedAt)}>
-              <LockIcon /> Lock screen now
-              <DropdownMenuShortcut>{LOCK_SHORTCUT_LABEL}</DropdownMenuShortcut>
-            </DropdownMenuItem>
-          )}
           <DropdownMenuSeparator className={styles.mobileOnlySep} />
           <div className={styles.mobileThemeSection}>
             <p className={styles.mobileThemeLabel}>Settings · Theme</p>

@@ -62,7 +62,7 @@ describe("pre-launch hardening checks", () => {
       tagline: "Handmade gifts",
       description: "Curated handmade gifts and decor for every occasion.",
       keywords: "gifts, decor",
-      announcement: null,
+      announcements: [],
       highlightLine: null,
       heroBadge: null,
       heroHeadline: null,

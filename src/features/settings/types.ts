@@ -1,3 +1,4 @@
+import type { Announcement } from "./announcement"
 import type { PaymentGatewayProvider, PaymentMode } from "@/features/orders/types"
 import type { CustomThemeColors, ThemePresetId } from "./theme"
 
@@ -12,8 +13,8 @@ export type StoreSettings = {
   description: string
   /** Search keywords for Google (meta keywords + structured data). */
   keywords: string[]
-  /** Optional one-line banner shown at the top of every store page. */
-  announcement: string | null
+  /** Banner messages shown at the top of the store, each on its own pages (see features/settings/announcement.ts). */
+  announcements: Announcement[]
   /** First perk on every product page, e.g. "Handmade by skilled artisans". */
   highlightLine: string
   /** Small badge above the home page headline, e.g. "Handmade in India · Made to be gifted". */

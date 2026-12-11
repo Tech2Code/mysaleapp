@@ -7,7 +7,7 @@
 /* Section: Order Placed & Login Hero Wrappers */
 .heroBackdropSection { background: radial-gradient(60% 60% at 15% 20%, var(--hero-a), transparent 70%), radial-gradient(50% 55% at 85% 15%, var(--hero-b), transparent 70%), radial-gradient(60% 60% at 50% 100%, var(--hero-c), transparent 70%), var(--background); }
 .heroBackdropSection .orderPlacedContainer { padding: 32px 16px 24px 16px; }
-.heroBackdropSection .loginContainer { padding: 40px 16px; display: flex; min-height: 540px; align-items: center; justify-content: center; }
+.heroBackdropSection .loginContainer { padding: 8px 4px 24px; display: flex; min-height: 0; align-items: center; justify-content: center; }
 /* Section: About Story View */
 .aboutContainer { padding: 32px 16px 0 16px; display: flex; flex-direction: column; gap: 40px; }
 .aboutContainer .storyIntro { margin: 0 auto; max-width: 768px; display: flex; flex-direction: column; gap: 20px; font-size: 18px; line-height: 29px; color: var(--muted-foreground); }
@@ -74,7 +74,7 @@
   .pageBodyContainer { padding: 4px 24px 0 24px; }
   .emptyCollectionBox { padding: 80px 24px; }
   .heroBackdropSection .orderPlacedContainer { padding: 48px 24px 32px 24px; }
-  .heroBackdropSection .loginContainer { padding: 40px 24px; }
+  .heroBackdropSection .loginContainer { padding: 40px 24px; min-height: 540px; }
   .legalLinksBar .legalPolicyLink { min-height: auto; }
   .aboutContainer { padding: 48px 24px 0 24px; gap: 64px; }
   .exploreActionWrap .exploreBtn { padding: 0 32px; }

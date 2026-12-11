@@ -255,6 +255,8 @@
 .settingsPaneHeader .settingsBackBtn::after { content: ""; position: absolute; inset: -4px; }
 .settingsPaneHeader .settingsBackBtn:hover { background-color: var(--muted); }
 .settingsPaneHeader .settingsPaneTitle { margin: 0; font-family: var(--font-heading); font-size: 20px; line-height: 28px; font-weight: 600; color: var(--foreground); }
+.announcementPages { display: flex; flex-direction: column; gap: 10px; margin: 0; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.announcementPages .announcementPagesLegend { padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--foreground); }
 .twoColFields { display: grid; column-gap: 20px; row-gap: 4px; }
 .dialogTwoCol { display: grid; column-gap: 16px; row-gap: 4px; }
 .seoCardPreview { border-radius: 12px; border: 1px solid var(--border); background-color: var(--background); padding: 16px; }

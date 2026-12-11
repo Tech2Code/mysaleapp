@@ -9,11 +9,11 @@ import styles from "./ui.module.css"
 const Toaster = ({
   position = "top-right",
   offset = {
-    top: "calc(var(--app-header-h, var(--store-header-h, 64px)) + 12px)",
+    top: "calc(var(--announcement-h, 0px) + var(--app-header-h, var(--store-header-h, 64px)) + 12px)",
     right: "16px",
   },
   mobileOffset = {
-    top: "calc(var(--app-header-h, var(--store-header-h, 64px)) + 8px)",
+    top: "calc(var(--announcement-h, 0px) + var(--app-header-h, var(--store-header-h, 64px)) + 8px)",
     left: "16px",
     right: "16px",
   },

@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { PAYMENT_GATEWAY_PROVIDERS, PAYMENT_MODES } from "@/features/orders/types"
+import { ANNOUNCEMENT_PAGE_IDS, MAX_ANNOUNCEMENTS } from "./announcement"
 import { isBrandLogoUrl } from "./logo"
 import { DEFAULT_THEME_PRESET, HEX_COLOR_PATTERN, THEME_PRESET_IDS } from "./theme"
 import { normalizeIndianPhone } from "@/lib/format"
@@ -35,7 +36,16 @@ export const storeSettingsSchema = z.object({
     .max(LIMITS.shopDescription.max, `Keep it under ${LIMITS.shopDescription.max} characters (Google shows about 155)`),
   /** Comma-separated; split when read. */
   keywords: z.string().trim().max(LIMITS.keywords.max, "Too long"),
-  announcement: v.optionalText(LIMITS.announcement.max),
+  announcements: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40),
+        text: z.string().trim().min(1, "Write the message").max(LIMITS.announcement.max, `Keep it under ${LIMITS.announcement.max} characters`),
+        pages: z.array(z.enum(ANNOUNCEMENT_PAGE_IDS)).min(1, "Pick at least one page"),
+        enabled: z.boolean(),
+      })
+    )
+    .max(MAX_ANNOUNCEMENTS),
   /** Empty = use the built-in default text. */
   highlightLine: v.optionalText(LIMITS.highlightText.max).pipe(z.string().min(LIMITS.highlightText.min, "Too short").nullable()),
   heroBadge: v.optionalText(LIMITS.highlightText.max).pipe(z.string().min(LIMITS.highlightText.min, "Too short").nullable()),

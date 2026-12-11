@@ -12,7 +12,6 @@ import { getCurrentUser, hasValidPasswordResetCookie, isAdminUser } from "@/feat
 import { getServerRpcSecret, hashResetToken } from "@/features/email/crypto"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getServerSupabase } from "@/lib/supabase/server"
-import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Set a new password" }
 
@@ -56,7 +55,7 @@ export default function AdminResetPasswordPage({
   return (
     <main className={styles.authCenteredMain}>
       <div className={styles.authThemeCorner}><ThemeToggle /></div>
-      <div className={cn("adminCard", styles.authCardBox)}>
+      <div className={styles.authCardBox}>
         <div className={styles.authTopRow}>
           <LogoMark className={styles.logoMark44} />
           <span className={styles.authBadgeSuccess}>

@@ -132,3 +132,12 @@ Never stack dropdowns or give every filter its own button. `OrdersBrowser` (`com
 ## Tabs: one component, three looks (mandatory)
 
 Every tab row in the app is `SegmentedTabs` (`components/shared/segmented-tabs.tsx`); never write a tab style in a page CSS file. Pick `variant` by purpose: **segmented** (default, a sunken track with a raised active key, for 2-4 options that switch a view: List/Tiles, Needs action/All orders, theme), **underline** (text row with an underline for sections or queues with counts: order status, kinds of work; scrolls sideways on phones), **pills** (separate rounded chips for filters/categories). All support counts, `attention`, icons, keyboard arrows/Home/End with `role="tablist"`, visible focus and 44px phone touch height. A new tab look = a new `variant` in that component, so every page can reuse it. Every pill row (categories, FAQ, legal, profile sections, product options) is `<SegmentedTabs variant="pills">`; `PillTabs` is internal to that file and must not be imported anywhere else. `tone="tint"` = quiet outlined chip, `href` on an item = a link chip (`role="navigation"`). The vertical section lists in Admin Settings / Account / Launch are section hubs (rich rows with meta), not tabs.
+
+
+## Fixed / sticky UI under the header: respect the announcement banner
+
+The storefront `AnnouncementBar` sits ABOVE the sticky header and scrolls away. While it is visible it publishes its visible height as `--announcement-h` on `<html>` (0 when hidden or scrolled past). Anything pinned below the header at the top of the screen (toasts, floating bars, new popovers) must add it: `top: calc(var(--announcement-h, 0px) + var(--store-header-h) + 12px)`. Sonner already does (`components/ui/sonner.tsx`). Never hard-code the header height alone.
+
+## Login / auth forms
+
+Auth forms use the shared `TextField` (error text and spacing come from `FieldShell`; do not restyle them per page). Wrong email/password is a form-level red banner at the top of the form plus `invalid` (red outline, no text) on both fields; it is not also toasted. Skeleton placeholders (`ph-*` slugs) must never be prefetched (`prefetch={false}`) or they 404 in the console.

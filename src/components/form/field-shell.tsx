@@ -32,6 +32,7 @@ export function FieldShell({
   label,
   hideLabel,
   error,
+  invalid,
   hint,
   className,
   noErrorSpace,
@@ -41,6 +42,8 @@ export function FieldShell({
   label: string
   hideLabel?: boolean
   error?: string
+  /** Red outline without a message (the message is shown elsewhere, e.g. a form-level banner). */
+  invalid?: boolean
   hint?: ReactNode
   className?: string
   /** Skip the reserved error strip: for filters/search boxes that never show validation errors. */
@@ -53,7 +56,7 @@ export function FieldShell({
         {label}
       </Label>
       {/* The error is positioned against THIS box, so it always sits right under the input itself. It shakes (CSS) each time an error appears. */}
-      <div className={cn(styles.controlBox, !hideLabel && styles.controlBoxSpaced, error && styles.controlBoxError)}>
+      <div className={cn(styles.controlBox, !hideLabel && styles.controlBoxSpaced, (error || invalid) && styles.controlBoxError)}>
         {children}
         {error && (
           <p

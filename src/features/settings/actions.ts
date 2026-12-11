@@ -12,6 +12,7 @@ import { changedColumns } from "@/lib/changed-columns"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { BRAND_LOGO_FOLDER, brandLogoStoragePath } from "./logo"
 import { SETTINGS_TAG } from "./queries"
+import { ANNOUNCEMENT_PAGE_IDS } from "./announcement"
 import { parseCustomTheme } from "./theme"
 import { todayIST } from "@/lib/validation"
 import {
@@ -64,7 +65,6 @@ export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
     tagline: s.tagline,
     description: s.description,
     seo_keywords: s.keywords || null,
-    announcement: s.announcement,
     highlight_line: s.highlightLine,
     hero_badge: s.heroBadge,
     hero_headline: s.heroHeadline,
@@ -109,6 +109,10 @@ export async function saveStoreSettings(input: unknown): Promise<ActionResult> {
     theme_preset: s.themePreset,
     theme_custom: normalizedCustomTheme,
     // Don't send a null logo to a database that hasn't got the column yet (migration 0092 pending).
+    // Same guard for migration 0106 (announcements list).
+    ...(!currentRow || "announcements" in currentRow
+      ? { announcements: s.announcements.map((x) => ({ id: x.id, text: x.text, pages: ANNOUNCEMENT_PAGE_IDS.filter((p) => x.pages.includes(p)), enabled: x.enabled })) }
+      : {}),
     ...(s.logoUrl || !currentRow || "logo_url" in currentRow ? { logo_url: s.logoUrl } : {}),
     // Same guard for migration 0095 (favicon).
     ...(s.faviconUrl || !currentRow || "favicon_url" in currentRow ? { favicon_url: s.faviconUrl } : {}),

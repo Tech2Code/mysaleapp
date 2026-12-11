@@ -27,7 +27,9 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      <AnnouncementBar text={settings.announcement} />
+      <Suspense fallback={null}>
+        <AnnouncementBar announcements={settings.announcements} />
+      </Suspense>
       <Header categories={nav} />
       <main id="main" className={styles.storeMain}>
         {children}

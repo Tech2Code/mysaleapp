@@ -12,6 +12,8 @@ export type TextFieldProps = ComponentProps<"input"> & {
   label: string
   hideLabel?: boolean
   error?: string
+  /** Red outline without a message (the message is shown elsewhere, e.g. a form-level banner). */
+  invalid?: boolean
   hint?: ReactNode
   /** Short text or icon shown inside the left edge, e.g. "₹" or "+91". */
   leading?: ReactNode
@@ -56,6 +58,7 @@ export function TextField({
   label,
   hideLabel,
   error,
+  invalid,
   hint,
   leading,
   fixedPrefix,
@@ -89,14 +92,14 @@ export function TextField({
   }
 
   return (
-    <FieldShell id={id} label={label} hideLabel={hideLabel} error={error} hint={hint} className={containerClassName} noErrorSpace={noErrorSpace || pill}>
+    <FieldShell id={id} label={label} hideLabel={hideLabel} error={error} invalid={invalid} hint={hint} className={containerClassName} noErrorSpace={noErrorSpace || pill}>
       <div className={cn(styles.relativeWrap, fixedPrefix && styles.prefixRow)}>
         {fixedPrefix && <span aria-hidden className={styles.prefixBadge}>{fixedPrefix}</span>}
         {leading && <Leading>{leading}</Leading>}
         <Input
           id={id}
           list={listId}
-          aria-invalid={error ? true : undefined}
+          aria-invalid={error || invalid ? true : undefined}
           aria-describedby={describedBy(id, error, hint)}
           inputMode={props.inputMode ?? spec?.inputMode}
           maxLength={props.maxLength ?? spec?.maxLength}

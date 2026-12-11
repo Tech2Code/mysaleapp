@@ -9,7 +9,7 @@
 .skipLink:focus-visible { position: fixed; top: 12px; left: 12px; z-index: 60; border-radius: 9999px; background-color: var(--primary); padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--primary-foreground); box-shadow: var(--admin-shadow-sm); }
 /* Section: Admin Auth Pages (Login, Forgot Password, Reset Password) */
 .loginPage { display: grid; min-height: 100dvh; background-color: var(--admin-surface, var(--background)); }
-.loginPage .loginFormColumn { display: flex; flex-direction: column; justify-content: space-between; padding: 28px 16px; }
+.loginPage .loginFormColumn { display: flex; flex-direction: column; justify-content: space-between; padding: 16px 20px 20px; }
 .loginFormColumn .loginTopRow { margin: 0 auto; display: flex; width: 100%; max-width: 448px; align-items: center; justify-content: space-between; gap: 12px; }
 .loginBrandGroup { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .loginBrandGroup .logoMark40 { width: 40px; height: 40px; font-size: 20px; }
@@ -17,8 +17,8 @@
 .loginBrandGroup .workspaceSubtitle { margin: 2px 0 0 0; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: var(--muted-foreground); text-transform: uppercase; }
 .loginTopRow > :last-child { margin-left: auto; }
 .loginTopRow .loginBrandGroup .shopNameTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.loginFormColumn .loginCardWrap { margin: auto; width: 100%; max-width: 448px; padding: 28px 0; }
-.authCardBox { width: 100%; max-width: 448px; border-radius: var(--radiusModal, 16px); border: 1px solid color-mix(in oklab, var(--border) 90%, transparent); background-color: var(--card); padding: 24px; box-shadow: var(--admin-shadow-sm); }
+.loginFormColumn .loginCardWrap { margin: 0 auto auto; width: 100%; max-width: 448px; padding: 36px 0 24px; }
+.authCardBox { width: 100%; max-width: 448px; border: 0; background-color: transparent; padding: 0; box-shadow: none; }
 .authCardBox .authHeaderBlock { margin-bottom: 24px; display: flex; flex-direction: column; align-items: flex-start; }
 .authBadgePrimary { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent); background-color: color-mix(in oklab, var(--primary) 10%, transparent); padding: 4px 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.2px; color: var(--primary); }
 .authBadgeSuccess { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--success) 24%, transparent); background-color: color-mix(in oklab, var(--success) 12%, transparent); padding: 4px 12px; font-size: 11px; font-weight: 600; color: var(--success); }
@@ -61,8 +61,10 @@
 .authFormSkeleton { display: flex; flex-direction: column; gap: 16px; }
 .authFormSkeleton .authFormSkeletonField { height: 44px; border-radius: 12px; }
 /* Section: Auth & Password Reset Forms */
-.authFormStack { display: flex; flex-direction: column; gap: 8px; }
-.authFormStack .forgotLinkRow { display: flex; justify-content: flex-end; padding-top: 2px; font-size: 14px; }
+.authFormStack { display: flex; flex-direction: column; gap: 0; }
+.authFormStack .authFormAlert { margin: 0 0 12px 0; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--destructive) 30%, transparent); background-color: color-mix(in oklab, var(--destructive) 6%, transparent); display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--destructive); }
+.authFormStack .authFormAlertIcon { margin-top: 2px; width: 16px; height: 16px; flex-shrink: 0; }
+.authFormStack .forgotLinkRow { display: flex; justify-content: flex-end; padding: 8px 0 20px; font-size: 14px; }
 .forgotLinkRow .primaryHoverLink { font-weight: 500; color: var(--primary); }
 .forgotLinkRow .primaryHoverLink:hover { text-decoration: underline; }
 .authSubmitBtn { height: var(--controlHLg); width: 100%; gap: 8px; border-radius: var(--radiusControl); }
@@ -421,7 +423,8 @@
   .backNavRow .backNavLink { min-height: auto; }
   .adminPanelMainCol .adminMainContent { padding: 24px; }
   .loginPage .loginFormColumn { padding: 32px; }
-  .authCardBox { padding: 32px; }
+  .authCardBox { border-radius: var(--radiusModal, 16px); border: 1px solid var(--admin-border, var(--border)); background-color: var(--admin-card, var(--card)); padding: 32px; box-shadow: var(--admin-shadow-sm); }
+  .loginFormColumn .loginCardWrap { margin: auto; padding: 28px 0; }
   .authCardBox .loginHeading { font-size: 30px; }
   .adminTopbar { padding: 0 24px; }
   .adminTopbar .topbarRightActions { gap: 8px; }
@@ -495,6 +498,20 @@
   .bentoSpan12 { grid-column: span 12 / span 12; }
   .bentoCol5 { grid-column: span 5 / span 5; }
   .bentoCol7 { grid-column: span 7 / span 7; }
+}
+/* Section: Login fits one laptop screen (no scrollbar when the content fits the window) */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .loginPage .loginShowcaseAside { padding: 24px 40px; }
+  .loginShowcaseAside .showcaseInner { gap: 16px; padding: 8px 0; }
+  .showcaseHeader .showcaseTitle { font-size: 28px; line-height: 34px; }
+  .showcaseHeader .showcaseLead, .featureTextCol .featureCardBody { display: none; }
+  .showcaseCardsGrid .showcaseFeatureCard { align-items: center; padding: 12px 14px; }
+  .loginShowcaseAside .showcaseFooterBar { padding-top: 14px; }
+  .loginPage .loginFormColumn { padding-top: 20px; padding-bottom: 16px; }
+  .loginFormColumn .loginCardWrap { padding: 12px 0; }
+  .authCardBox { padding: 24px; }
+  .authCardBox .authHeaderBlock { margin-bottom: 16px; }
+  .authCardBox .loginHeading { margin-top: 12px; font-size: 26px; line-height: 32px; }
 }
 @media (pointer: coarse) {
   .navGroupBlock .navItemLink { height: 44px; }

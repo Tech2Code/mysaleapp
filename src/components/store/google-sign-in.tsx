@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   ArrowLeftIcon,
+  CircleAlertIcon,
   HeartIcon,
   KeyRoundIcon,
   Loader2Icon,
@@ -206,6 +207,8 @@ export function GoogleSignIn({
   }
   const [next, setNext] = useState("/")
   const [problem, setProblem] = useState<string | null>(null)
+  // Wrong email/password: shown as a banner at the top of the form, with both fields outlined (we never say which one is wrong).
+  const [signInError, setSignInError] = useState<string | null>(null)
   const [loadingGoogle, setLoadingGoogle] = useState(false)
   const [pending, startTransition] = useTransition()
   useBlockWhile(pending)
@@ -312,6 +315,7 @@ export function GoogleSignIn({
     }
     setMode(nextMode)
     setProblem(null)
+    setSignInError(null)
     setConfirmationEmail(null)
     setResetLinkSentTo(null)
   }
@@ -319,6 +323,7 @@ export function GoogleSignIn({
   const onSignIn = (e: React.FormEvent<HTMLFormElement>) => {
     void signInForm.handleSubmit((values) => {
       submittingRef.current = true
+      setSignInError(null)
       startTransition(async () => {
         const { ids: storedIds, ownerId } = useWishlist.getState()
         const localWishlistIds = ownerId === null ? storedIds : []
@@ -331,8 +336,11 @@ export function GoogleSignIn({
               signInForm.setError(field, { message: msgs[0] })
             }
           }
-          // Wrong credentials come without field errors: show it on the password field (it shakes) as well as the toast.
-          if (fieldErrors.length === 0) signInForm.setError("password", { message: res.error })
+          // Wrong credentials say nothing about which field is wrong, so show it as a form-level alert, not under the password field.
+          if (fieldErrors.length === 0) {
+            setSignInError(res.error)
+            return
+          }
           toast.error(res.error)
           return
         }
@@ -660,21 +668,29 @@ export function GoogleSignIn({
 
           {mode === "signin" ? (
             <form key="signin" onSubmit={onSignIn} noValidate className={styles.authForm}>
+              {signInError && (
+                <p role="alert" className={styles.credentialsAlert}>
+                  <CircleAlertIcon className={styles.credentialsAlertIcon} aria-hidden />
+                  {signInError}
+                </p>
+              )}
               <TextField
                 label="Email"
                 kind="email"
                 type="email"
                 autoComplete="email"
+                invalid={Boolean(signInError)}
                 error={signInForm.formState.errors.email?.message}
-                {...signInForm.register("email")}
+                {...signInForm.register("email", { onChange: () => setSignInError(null) })}
               />
               <TextField
                 label="Password"
                 type="password"
                 maxLength={LIMITS.password.max}
                 autoComplete="current-password"
+                invalid={Boolean(signInError)}
                 error={signInForm.formState.errors.password?.message}
-                {...signInForm.register("password")}
+                {...signInForm.register("password", { onChange: () => setSignInError(null) })}
               />
               <div className={styles.forgotRow}>
                 <button

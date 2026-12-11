@@ -1,10 +1,10 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Loader2Icon, LogInIcon } from "lucide-react"
+import { CircleAlertIcon, Loader2Icon, LogInIcon } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useLayoutEffect, useTransition } from "react"
+import { useEffect, useLayoutEffect, useState, useTransition } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -29,6 +29,7 @@ export function AdminLoginForm() {
   const [pending, startTransition] = useTransition()
   useBlockWhile(pending)
   const showSuccess = useBusySuccess()
+  const [formError, setFormError] = useState<string | null>(null)
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "" } })
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export function AdminLoginForm() {
 
   const onSubmit = form.handleSubmit((values) =>
     startTransition(async () => {
+      setFormError(null)
       const res = await signInAdmin(values)
       if (!res.ok) {
         const fieldErrors = Object.entries(res.fieldErrors ?? {})
@@ -62,8 +64,11 @@ export function AdminLoginForm() {
             form.setError(field, { message: msgs[0] })
           }
         }
-        // Wrong credentials come without field errors: show it on the password field (it shakes) as well as the toast.
-        if (fieldErrors.length === 0) form.setError("password", { message: res.error })
+        // Wrong credentials say nothing about which field is wrong, so show it as a form-level alert, not under the password field.
+        if (fieldErrors.length === 0) {
+          setFormError(res.error)
+          return
+        }
         toast.error(res.error)
         return
       }
@@ -78,13 +83,20 @@ export function AdminLoginForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className={styles.authFormStack}>
-      <TextField label="Email" kind="email" type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register("email")} />
+      {formError && (
+        <p role="alert" className={styles.authFormAlert}>
+          <CircleAlertIcon className={styles.authFormAlertIcon} aria-hidden />
+          {formError}
+        </p>
+      )}
+      <TextField label="Email" kind="email" type="email" autoComplete="email" invalid={Boolean(formError)} error={form.formState.errors.email?.message} {...form.register("email", { onChange: () => setFormError(null) })} />
       <TextField
         label="Password" maxLength={LIMITS.password.max}
         type="password"
         autoComplete="current-password"
+        invalid={Boolean(formError)}
         error={form.formState.errors.password?.message}
-        {...form.register("password")}
+        {...form.register("password", { onChange: () => setFormError(null) })}
       />
       <div className={styles.forgotLinkRow}>
         <Link href="/admin/forgot-password" className={styles.primaryHoverLink}>

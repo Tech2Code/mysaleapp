@@ -1889,7 +1889,7 @@ export function CheckoutForm({
                   <ul className={styles.orderItemsUl}>
                     {shown.map((l) => (
                       <li key={cartLineKey(l)}>
-                        <Link href={`/products/${l.slug}`} className={styles.orderLineLink}>
+                        <Link href={`/products/${l.slug}`} prefetch={l.slug.startsWith("ph-") ? false : undefined} className={styles.orderLineLink}>
                           <div className={styles.lineThumbWrap}>
                             <ProductImage src={l.image} alt={l.name} sizes="60px" className={styles.lineThumbImg} />
                             <span className={styles.qtyBubble}>{l.quantity}</span>

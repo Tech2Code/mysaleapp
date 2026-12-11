@@ -123,6 +123,7 @@ function CartLayout({
                 >
                   <Link
                     href={`/products/${item.slug}`}
+                    prefetch={item.slug.startsWith("ph-") ? false : undefined}
                     className={styles.lineThumbLink}
                   >
                     <ProductImage src={item.image} alt={item.name} sizes="112px" />
@@ -130,7 +131,7 @@ function CartLayout({
                   <div className={styles.lineBody}>
                     <div className={styles.lineHeader}>
                       <div className={styles.lineTitleGroup}>
-                        <Link href={`/products/${item.slug}`} className={styles.lineNameLink}>
+                        <Link href={`/products/${item.slug}`} prefetch={item.slug.startsWith("ph-") ? false : undefined} className={styles.lineNameLink}>
                           {item.name}
                         </Link>
                         {item.variantLabel && <span className={styles.variantPill}>{item.variantLabel}</span>}

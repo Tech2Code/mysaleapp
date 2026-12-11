@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   description:
     "BixiBay is your one-stop online store for home and kitchen essentials, décor, gifts, lifestyle and everyday finds. Easy UPI payment, careful packing and delivery across India.",
   keywords: ["online shopping India", "home and kitchen products", "home decor", "kitchen essentials", "gifts online India", "lifestyle products", "daily essentials", "home organisers"],
-  announcement: null,
+  announcements: [],
   highlightLine: "Carefully checked and packed before it ships",
   heroBadge: "Everyday essentials · Delivered across India",
   heroHeadline: "Everyday finds, for a home you love, delivered with care.",

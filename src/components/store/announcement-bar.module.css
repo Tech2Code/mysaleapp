@@ -1,7 +1,12 @@
 /* Section: Storefront Top Announcement Bar (Unified Primary Brand Strip, WCAG AA Guaranteed) */
-.announcementBanner { background-color: var(--primary); padding: 7px 16px; text-align: center; font-size: 12px; font-weight: 600; letter-spacing: 0.3px; color: var(--primary-foreground); }
+.announcementBanner { position: relative; background-color: var(--primary); padding: 7px 44px; text-align: center; font-size: 12px; font-weight: 600; letter-spacing: 0.3px; color: var(--primary-foreground); }
 .announcementBanner .bannerContent { display: inline-flex; align-items: center; gap: 6px; }
 .bannerContent .bannerIcon { width: 14px; height: 14px; flex-shrink: 0; color: currentColor; opacity: 0.9; }
+.announcementBanner .dismissBtn { position: absolute; top: 50%; right: 4px; display: grid; width: 32px; height: 32px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 9999px; background: transparent; color: currentColor; cursor: pointer; opacity: 0.85; transition: background-color 150ms ease, opacity 150ms ease; }
+.dismissBtn:hover { background-color: color-mix(in oklab, var(--primary-foreground) 16%, transparent); opacity: 1; }
+.dismissBtn:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.dismissBtn::after { content: ""; position: absolute; inset: -6px; }
+.dismissBtn .dismissIcon { width: 14px; height: 14px; }
 @media (min-width: 640px) {
   .announcementBanner { font-size: 13px; }
 }

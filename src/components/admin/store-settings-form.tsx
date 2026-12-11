@@ -9,6 +9,7 @@ import {
   ImageIcon,
   IndianRupeeIcon,
   MailIcon,
+  MegaphoneIcon,
   PaletteIcon,
   PhoneIcon,
   ReceiptIcon,
@@ -27,6 +28,7 @@ import { usePincodeLookup } from "@/components/shared/use-pincode-lookup"
 import { Button } from "@/components/ui/button"
 import { useFormDraft } from "@/hooks/use-form-draft"
 import { DraftBanner } from "./draft-banner"
+import { AnnouncementsEditor } from "./announcements-editor"
 import { BrandAssetsStudio } from "./brand-preview"
 import { siteConfig } from "@/config/site"
 import { DEFAULT_EMAIL_SETTINGS, type EmailSettingsPublic } from "@/features/email/schema"
@@ -130,7 +132,7 @@ function toFormValues(s: StoreSettings): StoreSettingsInput {
     tagline: s.tagline,
     description: s.description,
     keywords: s.keywords.join(", "),
-    announcement: s.announcement ?? "",
+    announcements: s.announcements,
     highlightLine: s.highlightLine,
     heroBadge: s.heroBadge,
     heroHeadline: s.heroHeadline,
@@ -187,7 +189,7 @@ const FIELD_TO_SECTION: Record<keyof StoreSettingsInput, StoreFormSectionId> = {
   shopName: "store",
   tagline: "store",
   description: "store",
-  announcement: "store",
+  announcements: "store",
   highlightLine: "store",
   heroBadge: "store",
   heroHeadline: "store",
@@ -334,8 +336,9 @@ function StoreSettingsFormInner({
   const [faviconUploading, setFaviconUploading] = useState(false)
   const draft = useFormDraft({ form, rootRef: paneRef, scope: "store-settings", baseline, keys: draftKeys })
   const df = dirtyFields as Record<string, unknown>
-  const shopDirty = hasDirty(df, "shopName", "tagline", "description", "announcement", "highlightLine", "heroBadge", "heroHeadline")
+  const shopDirty = hasDirty(df, "shopName", "tagline", "description", "highlightLine", "heroBadge", "heroHeadline")
   const socialDirty = hasDirty(df, "instagramUrl", "facebookUrl")
+  const announcementsDirty = hasDirty(df, "announcements")
   const logoNow = useWatch({ control: form.control, name: "logoUrl" })
   const faviconNow = useWatch({ control: form.control, name: "faviconUrl" })
   const logoDirty = hasDirty(df, "logoUrl", "faviconUrl")
@@ -474,7 +477,7 @@ function StoreSettingsFormInner({
             tagline: values.tagline,
             description: values.description,
             keywords: values.keywords,
-            announcement: values.announcement ?? "",
+            announcements: values.announcements,
             highlightLine: values.highlightLine ?? DEFAULT_SETTINGS.highlightLine,
             heroBadge: values.heroBadge ?? DEFAULT_SETTINGS.heroBadge,
             heroHeadline: values.heroHeadline ?? DEFAULT_SETTINGS.heroHeadline,
@@ -665,13 +668,6 @@ function StoreSettingsFormInner({
                 error={errors.description?.message}
                 {...form.register("description")}
               />
-              <TextAreaField
-                label="Announcement banner" maxLength={LIMITS.announcement.max}
-                rows={2}
-                hint="Optional. One line shown at the top of every page, e.g. “Diwali sale: free delivery on all orders”. Leave empty to hide it."
-                error={errors.announcement?.message}
-                {...form.register("announcement")}
-              />
               <div className={styles.twoColFields}>
                 <TextField
                   label="Product page highlight" maxLength={LIMITS.highlightText.max} fieldSize="md"
@@ -692,6 +688,15 @@ function StoreSettingsFormInner({
                 error={errors.heroHeadline?.message}
                 {...form.register("heroHeadline")}
               />
+            </Card>
+
+            <Card
+              title="Announcements"
+              description="Short messages at the top of your store. Pick which pages show each one, for example a sale on Home and Products only."
+              icon={MegaphoneIcon}
+              dirty={announcementsDirty}
+            >
+              <AnnouncementsEditor control={form.control} errors={errors} />
             </Card>
 
             <Card title="Social links" description="Shown in the footer and on the Contact page. Paste the full link." icon={GlobeIcon} dirty={socialDirty}>

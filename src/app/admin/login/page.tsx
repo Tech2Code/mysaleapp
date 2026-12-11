@@ -109,7 +109,7 @@ export default async function AdminLoginPage() {
         </div>
 
         <div className={styles.loginCardWrap}>
-          <div className={cn("adminCard", styles.authCardBox)}>
+          <div className={styles.authCardBox}>
             <div className={styles.authHeaderBlock}>
               <span className={styles.authBadgePrimary}>
                 <ShieldCheckIcon className={styles.icon14} aria-hidden /> Secure Admin Access

@@ -579,6 +579,7 @@ export function SearchDialog({ open, onOpenChange, categories }: { open: boolean
                     <Link
 
                       href={`/products/${h.slug}`}
+                      prefetch={h.slug.startsWith("ph-") ? false : undefined}
                       onClick={(e) => {
                         if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                           e.preventDefault()

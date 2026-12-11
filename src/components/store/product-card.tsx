@@ -25,6 +25,8 @@ export const ProductCard = memo(function ProductCard({ product, priority }: { pr
       if (addedTimerRef.current) clearTimeout(addedTimerRef.current)
     }
   }, [])
+  // Loading skeletons reuse this card with fake slugs: never prefetch those (they would 404 in the console).
+  const isPlaceholder = product.slug.startsWith("ph-")
   const off = discountPercent(product.price, product.compareAtPrice)
   const soldOut = product.stock <= 0
   const variants = product.variants ?? []
@@ -42,7 +44,7 @@ export const ProductCard = memo(function ProductCard({ product, priority }: { pr
       className={styles.productCard}
     >
       <div className={styles.mediaFrame}>
-        <Link href={`/products/${product.slug}`} prefetch={true} className={styles.imageLink} aria-label={product.name}>
+        <Link href={`/products/${product.slug}`} prefetch={!isPlaceholder} className={styles.imageLink} aria-label={product.name}>
           <ProductImage
             src={product.images[0]}
             alt={product.name}
@@ -90,7 +92,7 @@ export const ProductCard = memo(function ProductCard({ product, priority }: { pr
           (hasVariants ? (
           <Link
             href={`/products/${product.slug}`}
-            prefetch={true}
+            prefetch={!isPlaceholder}
             aria-label={`Select options for ${product.name}`}
             className={styles.quickAddBtn}
           >
@@ -137,7 +139,7 @@ export const ProductCard = memo(function ProductCard({ product, priority }: { pr
           </span>
         )}
         <h3 className={styles.productTitle}>
-          <Link href={`/products/${product.slug}`} prefetch={true} className={styles.titleLink}>
+          <Link href={`/products/${product.slug}`} prefetch={!isPlaceholder} className={styles.titleLink}>
             {product.name}
           </Link>
         </h3>

@@ -4,6 +4,7 @@ import { requireAdmin } from "@/features/auth/guards"
 import { getPublicSupabase } from "@/lib/supabase/public"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { formatPhoneDisplay } from "@/lib/format"
+import { parseAnnouncements } from "./announcement"
 import { DEFAULT_SETTINGS } from "./defaults"
 import { isBrandLogoUrl } from "./logo"
 import { brandFileReachable, getBrandLogo } from "./logo-default"
@@ -30,7 +31,7 @@ type SettingsRow = {
   tagline: string | null
   description: string | null
   seo_keywords: string | null
-  announcement: string | null
+  announcements?: unknown
   highlight_line: string | null
   hero_badge: string | null
   hero_headline: string | null
@@ -97,7 +98,7 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     tagline: data.tagline ?? d.tagline,
     description: data.description ?? d.description,
     keywords: keywords.length ? keywords : d.keywords,
-    announcement: data.announcement,
+    announcements: parseAnnouncements(data.announcements),
     highlightLine: data.highlight_line ?? d.highlightLine,
     heroBadge: data.hero_badge ?? d.heroBadge,
     heroHeadline: data.hero_headline ?? d.heroHeadline,

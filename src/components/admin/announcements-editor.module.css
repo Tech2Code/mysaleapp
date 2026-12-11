@@ -1,0 +1,29 @@
+/* Section: Announcements editor (Admin → Settings → Announcements) */
+.editor { display: flex; flex-direction: column; gap: 14px; }
+.editor .list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.list .item { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--border); border-radius: 12px; background-color: var(--card); padding: 12px 14px 14px; }
+.list .itemOff { background-color: color-mix(in oklab, var(--muted) 45%, var(--card)); }
+.item .itemHead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.itemHead .itemTitle { flex: 1; font-size: 13px; font-weight: 600; color: var(--foreground); }
+.itemHead .itemSwitch { width: auto; }
+.itemHead .removeBtn { width: 36px; height: 36px; color: var(--muted-foreground); }
+.itemHead .removeBtn:hover { color: var(--destructive); }
+.item .pages { margin: 0; border: 0; padding: 0; min-width: 0; }
+.pages .pagesLegend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 500; color: var(--foreground); }
+.pages .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips .chip { min-height: 36px; border: 1px solid var(--border); border-radius: 9999px; background-color: var(--background); padding: 0 14px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease; }
+.chips .chip:hover { color: var(--foreground); border-color: var(--border-strong, var(--foreground)); }
+.chips .chip:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.chips .chipOn { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--primary); font-weight: 600; }
+.pages .pagesError { margin: 6px 0 0 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--destructive); }
+.pages .overlapNote { margin: 8px 0 0 0; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.editor .emptyState { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1px dashed var(--border); border-radius: 12px; padding: 24px 16px; text-align: center; }
+.emptyState .emptyIcon { width: 22px; height: 22px; color: var(--muted-foreground); }
+.emptyState .emptyTitle { margin: 4px 0 0 0; font-size: 14px; font-weight: 600; color: var(--foreground); }
+.emptyState .emptyText { margin: 0; max-width: 420px; font-size: 13px; line-height: 19px; color: var(--muted-foreground); }
+.editor .footerRow { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.footerRow .addBtn { min-height: 40px; border-radius: 9999px; gap: 6px; }
+.footerRow .footerHint { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+@media (min-width: 640px) {
+  .editor .footerRow { flex-direction: row; align-items: center; gap: 14px; }
+}
